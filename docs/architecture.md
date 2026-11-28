@@ -81,5 +81,6 @@ Une adresse inconnue affiche « Page introuvable » dans la coquille (`app/NotFo
 | Accessibilité | axe | dans les tests d'écran (`seriousViolations`) et en Playwright |
 | Bout en bout | Playwright sur le serveur de développement et MSW | `sijil-web/e2e` |
 | Budget | `scripts/check-bundle-size.mjs` | bundle initial < 250 Ko gzip |
+| Règles d'écriture (ADR 0046) | ESLint : `max-lines` et la règle locale `eslint-rules/no-comments.mjs` | 300 lignes par fichier de `src` (500 pour un test), aucun commentaire ; dérogations provisoires dans `eslint-rules/exemptions-adr-0046.json`, tenues à jour par `scripts/check-code-rule-exemptions.mjs` |
 
 L'essai contre le BFF réel et Keycloak reste une validation manuelle ou de niveau B (B-015, B-021).

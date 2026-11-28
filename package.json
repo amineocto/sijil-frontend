@@ -10,7 +10,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "ci": "npm run contract:check && npm run ci --workspaces --if-present",
+    "code-rules:check": "node scripts/check-code-rule-exemptions.mjs",
+    "ci": "npm run contract:check && npm run code-rules:check && npm run ci --workspaces --if-present",
     "contract:check": "node scripts/check-contract.mjs",
     "contract:sync": "node scripts/check-contract.mjs --sync"
   },

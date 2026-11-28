@@ -8,6 +8,7 @@ Ce dossier garde une copie des ADR propres au front :
 |---|---|---|
 | [0037](0037-charte-awb-ui.md) | Front : charte et composants AWB (`@awb/ui`) à la place de Mantine | acceptée |
 | [0040](0040-icones-lucide-react.md) | Icônes de l'interface avec `lucide-react`, version figée | acceptée |
+| [0046](0046-fichiers-de-300-lignes-et-code-sans-commentaire.md) | Fichiers de 300 lignes au plus et code sans commentaire (les deux dépôts) | acceptée |
 
 ADR du backend qui concernent le front, à lire dans `sijil-kit/docs/adr/` :
 

@@ -3,6 +3,7 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import { codeRules } from "../eslint-rules/code-rules.mjs";
 
 export default tseslint.config(
   {
@@ -31,6 +32,7 @@ export default tseslint.config(
     },
   },
   jsxA11y.flatConfigs.strict,
+  ...codeRules("sijil-web"),
   {
     files: ["e2e/**/*.ts", "playwright.config.ts"],
     languageOptions: { globals: { ...globals.node } },
