@@ -3,13 +3,13 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { RequirementSetForm } from "@/features/catalogue/requirements/RequirementSetForm";
 import {
   cleaned,
   idOf,
   problemsOf,
-  RequirementSetForm,
   type Definition,
-} from "@/features/catalogue/requirements/RequirementSetForm";
+} from "@/features/catalogue/requirements/requirementSet";
 import { renderAt } from "@/test/render";
 import { server } from "@/test/setup";
 

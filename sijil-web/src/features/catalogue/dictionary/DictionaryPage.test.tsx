@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DATA_OFFICE, SESSION } from "@/mocks/catalogue-data";
-import { termProblems } from "@/features/catalogue/dictionary/TermDrawer";
+import { termProblems } from "@/features/catalogue/dictionary/termValues";
 import { renderAt, seriousViolations } from "@/test/render";
 import { stub } from "@/test/setup";
 

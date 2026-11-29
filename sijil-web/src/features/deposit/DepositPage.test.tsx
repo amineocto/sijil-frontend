@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { READER } from "@/mocks/data";
 import { renderAt, seriousViolations } from "@/test/render";
-import { receptionFollow } from "./DepositPage";
+import { receptionFollow } from "./ReceptionFollow";
 import { server, stub } from "@/test/setup";
 
 async function chooseCin(user: ReturnType<typeof userEvent.setup>) {

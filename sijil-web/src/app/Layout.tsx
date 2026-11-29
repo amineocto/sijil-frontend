@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState, type ComponentType, type SVGProps } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { Avatar } from "@awb/ui";
 import awbLogo from "@awb-logo";
 import { NavLink, Outlet, useLocation } from "react-router";
@@ -7,94 +7,13 @@ import { PartyLookup } from "@/features/dossier/PartyLookup";
 import { hasSeenTour, markTourSeen, tourSettings } from "@/features/tour/seen";
 import { profileLabel, tourSteps } from "@/features/tour/steps";
 import { logout } from "@/shared/logout";
-import {
-  canAdministerSharing,
-  canContribute,
-  canReview,
-  canSeeCatalogue,
-  useSession,
-  type Session,
-} from "@/shared/session";
+import { useSession, type Session } from "@/shared/session";
 import { Drawer } from "@/shared/ui/Drawer";
-import {
-  CatalogueIcon,
-  ChecklistIcon,
-  DictionaryIcon,
-  CompassIcon,
-  ChevronIcon,
-  LogoutIcon,
-  ReviewIcon,
-  SearchIcon,
-  ShareIcon,
-  UploadIcon,
-} from "@/shared/ui/icons";
+import { CompassIcon, ChevronIcon, LogoutIcon } from "@/shared/ui/icons";
 import { COMPACT, useMedia } from "@/shared/ui/media";
+import { NAV } from "@/app/navigation";
 
 const GuidedTour = lazy(() => import("@/features/tour/GuidedTour"));
-
-interface NavItem {
-  to: string;
-  label: string;
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
-  /** Repère de la visite guidée. */
-  tour: string;
-  end?: boolean;
-  visible: (session: Session | undefined) => boolean;
-}
-
-const NAV: NavItem[] = [
-  {
-    to: "/",
-    label: "Recherche",
-    icon: SearchIcon,
-    tour: "nav-recherche",
-    end: true,
-    visible: () => true,
-  },
-  {
-    to: "/depot",
-    label: "Déposer un document",
-    icon: UploadIcon,
-    tour: "nav-depot",
-    visible: (s) => canContribute(s),
-  },
-  {
-    to: "/catalogue",
-    label: "Catalogue",
-    icon: CatalogueIcon,
-    tour: "nav-catalogue",
-    end: true,
-    visible: (s) => canSeeCatalogue(s),
-  },
-  {
-    to: "/catalogue/exigences",
-    label: "Exigences",
-    icon: ChecklistIcon,
-    tour: "nav-exigences",
-    visible: (s) => canSeeCatalogue(s),
-  },
-  {
-    to: "/catalogue/dictionnaire",
-    label: "Dictionnaire",
-    icon: DictionaryIcon,
-    tour: "nav-dictionnaire",
-    visible: (s) => canSeeCatalogue(s),
-  },
-  {
-    to: "/catalogue/revues",
-    label: "File de revue",
-    icon: ReviewIcon,
-    tour: "nav-revues",
-    visible: (s) => canReview(s),
-  },
-  {
-    to: "/catalogue/partage",
-    label: "Partage 360",
-    icon: ShareIcon,
-    tour: "nav-partage",
-    visible: (s) => canAdministerSharing(s),
-  },
-];
 
 /** Visite guidée : ouverte à la première connexion de l'utilisateur, puis à la demande. */
 function useGuidedTour(user: string | undefined) {

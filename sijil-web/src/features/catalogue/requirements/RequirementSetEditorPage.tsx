@@ -10,12 +10,12 @@ import { Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { canContributeToCatalogue, canReview, useSession } from "@/shared/session";
 import { Button, ConfirmDialog, Heading, Notice, Panel, Tag, TextField } from "@/shared/ui";
+import { RequirementSetForm } from "@/features/catalogue/requirements/RequirementSetForm";
 import {
   cleaned,
   problemsOf,
-  RequirementSetForm,
   type Definition,
-} from "@/features/catalogue/requirements/RequirementSetForm";
+} from "@/features/catalogue/requirements/requirementSet";
 import { CODE_HINT, idProblem, UPPER_CODE } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 

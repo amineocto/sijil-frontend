@@ -1,0 +1,137 @@
+import { useQuery } from "@tanstack/react-query";
+import type { UseFormReturn } from "react-hook-form";
+import type { EditorValues } from "@/features/catalogue/draft-editor/form";
+import { api, call } from "@/shared/api";
+import { SelectField, TextField } from "@/shared/ui";
+import { CheckboxGroup, ChipsField, Switch } from "./controls";
+import { compact, objectOf, stringsOf, text, usePart, type Json } from "./part";
+
+type Form = UseFormReturn<EditorValues>;
+
+const EXTRACTIONS = [
+  { value: "NONE", label: "Aucune" },
+  { value: "MRZ", label: "Bande MRZ (pièce d'identité)" },
+  { value: "QR", label: "Code QR (non décodé pour l'instant)" },
+  { value: "SERVICE", label: "Service d'extraction" },
+];
+
+export function ProcessingEditor({ form }: { form: Form }) {
+  const origins = usePart<Json>(form, "origins");
+  const processing = usePart<Json>(form, "processing");
+  const o = objectOf(origins.value);
+  const p = objectOf(processing.value);
+  const detection = objectOf(p["detection"]);
+  const parcours = useQuery({
+    queryKey: ["parcours"],
+    queryFn: () => call(api.GET("/api/parcours")),
+  });
+  const updateOrigins = (patch: Json) => {
+    const next = compact({ ...o, ...patch });
+    origins.set(Object.keys(next).length ? next : undefined);
+  };
+  const updateProcessing = (patch: Json) => {
+    processing.set(compact({ ...p, ...patch }));
+  };
+  const updateDetection = (patch: Json) => {
+    updateProcessing({ detection: compact({ ...detection, ...patch }) });
+  };
+  return (
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-4" aria-labelledby="origines">
+        <h3 id="origines" className="text-base font-semibold text-gray-900">
+          Origines
+        </h3>
+        <CheckboxGroup
+          legend="Parcours qui déposent ce type"
+          options={(parcours.data ?? []).map((x) => ({ value: x.code, label: x.label }))}
+          values={stringsOf(o["parcours"])}
+          onChange={(next) => {
+            updateOrigins({ parcours: next.length ? next : undefined });
+          }}
+        />
+        <ChipsField
+          label="Canaux de collecte"
+          description="En majuscules, par exemple AGENCE, EN_LIGNE, CRC."
+          placeholder="AGENCE"
+          values={stringsOf(o["channels"])}
+          normalize={(c) => c.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}
+          onChange={(next) => {
+            updateOrigins({ channels: next.length ? next : undefined });
+          }}
+        />
+        <Switch
+          label="Collectable pour un prospect"
+          description="Avant l'identification du client : oui pour une CIN ou un justificatif de domicile, non pour un relevé de compte."
+          checked={o["prospect"] === true}
+          onChange={(prospect) => {
+            updateOrigins({ prospect });
+          }}
+        />
+      </section>
+      <section className="flex flex-col gap-4" aria-labelledby="apres-admission">
+        <h3 id="apres-admission" className="text-base font-semibold text-gray-900">
+          Après l&apos;admission
+        </h3>
+        <p className="text-sm text-gray-600">L&apos;antivirus est toujours appliqué.</p>
+        <Switch
+          label="Reconnaissance du texte (OCR)"
+          description="Rend le document trouvable en plein texte."
+          checked={p["ocr"] === true}
+          onChange={(ocr) => {
+            updateProcessing({ ocr });
+          }}
+        />
+        <SelectField
+          label="Extraction de champs"
+          options={EXTRACTIONS}
+          value={text(p["extraction"]) || "NONE"}
+          onChange={(e) => {
+            updateProcessing({ extraction: e.currentTarget.value });
+          }}
+        />
+        <Switch
+          label="Détection du type"
+          description="Signale un document déposé sous un autre type (« type à vérifier »)."
+          checked={detection["enabled"] === true}
+          onChange={(enabled) => {
+            updateDetection({ enabled });
+          }}
+        />
+        {detection["enabled"] === true && (
+          <div className="grid gap-4 border-s-2 border-orange-100 ps-4 md:grid-cols-2">
+            <ChipsField
+              label="Mots-clés qui signalent ce type"
+              placeholder="carte nationale"
+              values={stringsOf(detection["keywords"])}
+              onChange={(keywords) => {
+                updateDetection({ keywords: keywords.length ? keywords : undefined });
+              }}
+            />
+            <TextField
+              label="Code MRZ"
+              description="ID pour une CIN, P pour un passeport."
+              maxLength={2}
+              value={text(detection["mrz"])}
+              onChange={(e) => {
+                updateDetection({ mrz: e.currentTarget.value.toUpperCase() });
+              }}
+            />
+            <TextField
+              label="Score minimal"
+              description="Entre 0 et 1."
+              type="number"
+              min={0}
+              max={1}
+              step={0.05}
+              value={detection["minScore"] === undefined ? "" : text(detection["minScore"])}
+              onChange={(e) => {
+                const n = e.currentTarget.value;
+                updateDetection({ minScore: n === "" ? undefined : Number(n) });
+              }}
+            />
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

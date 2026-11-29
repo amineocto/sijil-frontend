@@ -1,0 +1,156 @@
+import { useMemo, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { api, call, isApiError } from "@/shared/api";
+import { sendFile } from "@/shared/deposit";
+import { fieldsOf, toMetadata, toValues } from "@/shared/metadata";
+import { MetadataFields } from "@/shared/MetadataFields";
+import type { DocumentView } from "@/shared/types";
+import { Button, FileField, ProgressBar, TextAreaField } from "@/shared/ui";
+import {
+  at,
+  fileProblem,
+  merged,
+  metadataProblems,
+  REASON,
+  serverProblems,
+  textProblem,
+} from "@/shared/validation";
+import { useRefusedSubmit } from "@/shared/refusedSubmit";
+import { Failure, useType } from "@/features/document/documentActionParts";
+
+export function EditMetadata({
+  document,
+  etag,
+  onDone,
+}: {
+  document: DocumentView;
+  etag: string;
+  onDone: () => void;
+}) {
+  const type = useType(document.documentType);
+  const [values, setValues] = useState(() => toValues(document.metadata));
+  const [reason, setReason] = useState("");
+  const fields = fieldsOf(type.data?.definition.metadataSchema);
+  const [checked, setChecked] = useState(false);
+  const local = {
+    ...metadataProblems(fields, values),
+    ...at("reason", textProblem(reason, { required: true, min: REASON.min, max: REASON.max })),
+  };
+  const {
+    container: formRef,
+    refuse,
+    summary: problemSummary,
+  } = useRefusedSubmit(Object.keys(local).length);
+  const save = useMutation({
+    mutationFn: () =>
+      call(
+        api.PATCH("/api/documents/{id}", {
+          params: { path: { id: document.id }, header: { "If-Match": etag } },
+          body: { metadata: toMetadata(fields, values), reason },
+        }),
+      ),
+    onSuccess: onDone,
+  });
+  const server = isApiError(save.error) ? serverProblems(save.error.errorsByField()) : {};
+  const errors = checked ? merged(local, server) : server;
+  return (
+    <form
+      ref={formRef}
+      aria-label="Modifier les métadonnées"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        setChecked(true);
+        if (Object.keys(local).length === 0) save.mutate();
+        else refuse();
+      }}
+    >
+      <div className="flex max-w-xl flex-col gap-4">
+        <MetadataFields fields={fields} values={values} errors={errors} onChange={setValues} />
+        <TextAreaField
+          label="Motif de la modification"
+          required
+          maxLength={REASON.max}
+          error={errors["reason"]?.join(", ")}
+          value={reason}
+          onChange={(e) => {
+            setReason(e.currentTarget.value);
+          }}
+        />
+        {problemSummary}
+        <Failure error={save.error} />
+        <div>
+          <Button type="submit" loading={save.isPending}>
+            Enregistrer
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+export function NewVersion({
+  document,
+  etag,
+  onDone,
+}: {
+  document: DocumentView;
+  etag: string;
+  onDone: () => void;
+}) {
+  const type = useType(document.documentType);
+  const [file, setFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState(0);
+  const idempotencyKeyOfThisFile = useMemo(() => (file ? crypto.randomUUID() : ""), [file]);
+  const [checked, setChecked] = useState(false);
+  const formats = type.data?.definition.formats ?? [];
+  const problem = fileProblem(file, formats, type.data?.definition.maxSizeMb ?? 50);
+  const { container: formRef, refuse, summary: problemSummary } = useRefusedSubmit(problem ? 1 : 0);
+  const send = useMutation({
+    mutationFn: async () => {
+      if (!file || !type.data) throw new Error("Choisissez un fichier.");
+      const session = await sendFile(type.data, file, idempotencyKeyOfThisFile, setProgress);
+      return call(
+        api.POST("/api/documents/{id}/versions", {
+          params: {
+            path: { id: document.id },
+            header: { "If-Match": etag, "Idempotency-Key": idempotencyKeyOfThisFile },
+          },
+          body: { uploadSession: session },
+        }),
+      );
+    },
+    onSuccess: onDone,
+  });
+  return (
+    <form
+      ref={formRef}
+      aria-label="Nouvelle version"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        setChecked(true);
+        if (!problem) send.mutate();
+        else refuse();
+      }}
+    >
+      <div className="flex max-w-xl flex-col gap-4">
+        <FileField
+          label="Fichier de la nouvelle version"
+          required
+          accept={formats.join(",")}
+          onFile={setFile}
+          error={checked ? problem : undefined}
+        />
+        {send.isPending && <ProgressBar value={progress} label="Envoi du fichier" />}
+        {problemSummary}
+        <Failure error={send.error} />
+        <div>
+          <Button type="submit" loading={send.isPending} disabled={!type.data}>
+            Envoyer
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+}

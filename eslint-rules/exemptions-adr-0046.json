@@ -1,14 +1,5 @@
 {
-  "length": [
-    "sijil-web/src/app/Layout.tsx",
-    "sijil-web/src/features/catalogue/dictionary/TermDrawer.tsx",
-    "sijil-web/src/features/catalogue/draft-editor/EditorPage.tsx",
-    "sijil-web/src/features/catalogue/draft-editor/rubrics/editors.tsx",
-    "sijil-web/src/features/catalogue/requirements/RequirementSetForm.tsx",
-    "sijil-web/src/features/deposit/DepositPage.tsx",
-    "sijil-web/src/features/document/DocumentActions.tsx",
-    "sijil-web/src/features/dossier/DossierPage.tsx"
-  ],
+  "length": [],
   "comments": [
     "sijil-web/e2e/catalogue-publication.e2e.ts",
     "sijil-web/e2e/depot.e2e.ts",

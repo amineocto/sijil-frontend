@@ -1,26 +1,17 @@
 import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { EmptyState, LoadingState } from "@sijil/ui-kit";
 import { api, call, isApiError } from "@/shared/api";
 import { sendFile } from "@/shared/deposit";
-import { PARTY_OPTIONS, statusLabel } from "@/shared/labels";
+import { PARTY_OPTIONS } from "@/shared/labels";
 import { fieldsOf, toMetadata } from "@/shared/metadata";
 import { MetadataFields } from "@/shared/MetadataFields";
 import { Page, Section } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { canContribute, useSession } from "@/shared/session";
-import type { Items, PartyType, Reception, TypeSummary, TypeVersion } from "@/shared/types";
-import {
-  Button,
-  FileField,
-  Notice,
-  ProgressBar,
-  SelectField,
-  TextField,
-  TextLink,
-  type Tone,
-} from "@/shared/ui";
+import type { Items, PartyType, TypeSummary, TypeVersion } from "@/shared/types";
+import { Button, FileField, Notice, ProgressBar, SelectField, TextField } from "@/shared/ui";
 import {
   at,
   fileProblem,
@@ -34,11 +25,7 @@ import {
 } from "@/shared/validation";
 import { queryKeys } from "@/shared/queryKeys";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
-
-/** Intervalle de suivi de la quarantaine. */
-export const RECEPTION_POLL_MS = 2000;
-/** Suivi automatique : quatre minutes à l'intervalle courant ; au-delà, vérification à la demande. */
-export const receptionFollow = { maxPolls: 120 };
+import { Follow } from "@/features/deposit/ReceptionFollow";
 
 /**
  * Écran « Dépôt » : type publié, métadonnées générées depuis son schéma, titulaire, fichier envoyé
@@ -254,73 +241,5 @@ function Form({ type }: { type: TypeVersion }) {
         </Button>
       </div>
     </form>
-  );
-}
-
-const RECEPTION_TONES: Record<string, Tone> = {
-  ACTIF: "success",
-  EN_QUARANTAINE: "info",
-};
-
-/** Suivi de la quarantaine : interroge le BFF jusqu'à l'admission ou au rejet. */
-function Follow({ id }: { id: string }) {
-  const client = useQueryClient();
-  const reception = useQuery({
-    queryKey: ["reception", id],
-    queryFn: () =>
-      call(
-        api.GET("/api/documents/{id}/reception", { params: { path: { id } } }),
-      ) as unknown as Promise<Reception>,
-    // Suivi borné : arrêt sur erreur et après receptionFollow.maxPolls relances (AUD-20261120-335).
-    refetchInterval: (query) =>
-      query.state.status !== "error" &&
-      query.state.dataUpdateCount < receptionFollow.maxPolls &&
-      (query.state.data?.status === "EN_QUARANTAINE" || !query.state.data)
-        ? RECEPTION_POLL_MS
-        : false,
-    retry: false,
-  });
-  const polls = client.getQueryState(["reception", id])?.dataUpdateCount ?? 0;
-  return (
-    <QueryState query={reception}>
-      {(r) =>
-        r.status === "EN_QUARANTAINE" && polls >= receptionFollow.maxPolls ? (
-          <Notice tone="warning" title="Contrôle plus long que prévu" role="status">
-            <div className="flex flex-col gap-3">
-              <span>
-                Le document est bien reçu ; son contrôle n'est pas encore terminé. Il sera
-                consultable dès son admission.
-              </span>
-              <div className="flex flex-wrap items-center gap-4">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  loading={reception.isFetching}
-                  onClick={() => {
-                    void reception.refetch();
-                  }}
-                >
-                  Vérifier à nouveau
-                </Button>
-                <TextLink to={`/documents/${id}`}>Ouvrir la fiche</TextLink>
-              </div>
-            </div>
-          </Notice>
-        ) : (
-          <Notice
-            tone={RECEPTION_TONES[r.status] ?? "danger"}
-            title={statusLabel(r.status)}
-            role="status"
-          >
-            {r.status === "EN_QUARANTAINE" && "Document reçu : contrôle en cours…"}
-            {r.status === "ACTIF" && (
-              <TextLink to={`/documents/${id}`}>Ouvrir le document</TextLink>
-            )}
-            {r.status === "REJETE_TECHNIQUE" &&
-              "Le fichier n'a pas passé le contrôle (format, antivirus ou empreinte)."}
-          </Notice>
-        )
-      }
-    </QueryState>
   );
 }
