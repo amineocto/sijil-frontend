@@ -19,7 +19,7 @@ export function PartyLookup({
   label?: string;
 }) {
   const navigate = useNavigate();
-  const [type, setType] = useState<PartyType>("CLIENT");
+  const [type, setType] = useState<PartyType>("CUSTOMER");
   const [id, setId] = useState("");
   const prefix = useId();
   return (

@@ -5,10 +5,10 @@ export type Requirement = Definition["requirements"][number];
 export type Scalar = string | number | boolean;
 
 export const ASSURANCE_LABELS: Record<string, string> = {
-  DECLARE: "Déclarée par le client",
-  CONTROLE_AUTO: "Contrôlée automatiquement",
-  VERIFIE_PARCOURS: "Vérifiée par le parcours",
-  SOURCE_OFFICIELLE: "Issue d'une source officielle",
+  DECLARED: "Déclarée par le client",
+  AUTO_CHECKED: "Contrôlée automatiquement",
+  DOMAIN_VERIFIED: "Vérifiée par le parcours",
+  OFFICIAL_SOURCE: "Issue d'une source officielle",
 };
 
 const ID = /^[a-z][a-z0-9_-]{0,31}$/;

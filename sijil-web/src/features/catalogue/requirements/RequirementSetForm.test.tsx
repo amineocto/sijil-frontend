@@ -108,27 +108,24 @@ describe("Formulaire d'un jeu d'exigences", () => {
 
     await user.selectOptions(within(card).getByLabelText("Parties concernées"), "ROLES");
     await user.click(within(card).getByRole("checkbox", { name: "Garant" }));
-    expect(value().requirements[0]?.for).toEqual({ roles: ["TITULAIRE", "GARANT"] });
+    expect(value().requirements[0]?.for).toEqual({ roles: ["HOLDER", "GUARANTOR"] });
     await user.click(within(card).getByRole("checkbox", { name: "Titulaire" }));
     await user.click(within(card).getByRole("checkbox", { name: "Garant" }));
     expect(within(card).getByText("Choisissez au moins un rôle")).toBeVisible();
 
     await user.selectOptions(within(card).getByLabelText("Parties concernées"), "LEVEL");
-    await user.selectOptions(within(card).getByLabelText("Niveau"), "COMPTE");
-    expect(value().requirements[0]?.for).toEqual({ level: "COMPTE" });
+    await user.selectOptions(within(card).getByLabelText("Niveau"), "ACCOUNT");
+    expect(value().requirements[0]?.for).toEqual({ level: "ACCOUNT" });
     await user.selectOptions(within(card).getByLabelText("Parties concernées"), "ALL");
     expect(value().requirements[0]?.for).toBeUndefined();
 
     await user.clear(within(card).getByLabelText(/Nombre de pièces/));
     await user.type(within(card).getByLabelText(/Nombre de pièces/), "3");
-    await user.selectOptions(
-      within(card).getByLabelText("Confiance minimale"),
-      "SOURCE_OFFICIELLE",
-    );
+    await user.selectOptions(within(card).getByLabelText("Confiance minimale"), "OFFICIAL_SOURCE");
     await user.click(within(card).getByRole("switch", { name: /déjà connue/ }));
     expect(value().requirements[0]).toMatchObject({
       count: 3,
-      minAssurance: "SOURCE_OFFICIELLE",
+      minAssurance: "OFFICIAL_SOURCE",
       reusable: false,
     });
 
@@ -154,10 +151,10 @@ describe("Formulaire d'un jeu d'exigences", () => {
       http.get("/api/requirement-sets", () =>
         HttpResponse.json([
           {
-            code: "AUTRE",
+            code: "OTHER",
             version: 1,
             domain: "eer",
-            status: "PUBLIE",
+            status: "PUBLISHED",
             definition: {
               label: "Autre jeu",
               requirements: [{ ...IDENTITY, when: { produit: "PEL", segment: "PRO" } }],

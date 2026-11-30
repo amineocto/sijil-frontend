@@ -1,9 +1,9 @@
 import type { PartyType } from "@/shared/types";
 
 const SEGMENTS: Record<PartyType, string> = {
-  CLIENT: "client",
-  PERSONNE: "personne",
-  COMPTE: "compte",
+  CUSTOMER: "client",
+  PERSON: "personne",
+  ACCOUNT: "compte",
 };
 
 /** Adresse du dossier d'une partie : `/dossiers/client/CLI-42`. */

@@ -31,7 +31,7 @@ describe("Soumission", () => {
       await screen.findByRole("button", { name: "Lancer les contrôles et soumettre" }),
     );
     expect(await screen.findByRole("status")).toHaveTextContent("état « En revue »");
-    expect(stub.types.find((t) => t.code === "CIN")?.versions[0]?.status).toBe("EN_REVUE");
+    expect(stub.types.find((t) => t.code === "CIN")?.versions[0]?.status).toBe("IN_REVIEW");
   });
 
   it("n'a rien à soumettre pour une version publiée", async () => {

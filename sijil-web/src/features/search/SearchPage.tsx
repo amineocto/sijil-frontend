@@ -41,7 +41,7 @@ export const CompletenessSearchPage = () => <SearchPage mode="completude" />;
 
 function FolderLookup() {
   const navigate = useNavigate();
-  const [type, setType] = useState<PartyType>("CLIENT");
+  const [type, setType] = useState<PartyType>("CUSTOMER");
   const [id, setId] = useState("");
   const [checked, setChecked] = useState(false);
   const problem = textProblem(id, { required: true, max: 64 });

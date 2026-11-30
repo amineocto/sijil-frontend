@@ -23,9 +23,9 @@ import {
 import { DataTable } from "@/shared/ui/page";
 
 const VALIDITY_FILTERS = [
-  { value: "VALIDE", label: "Valides" },
+  { value: "VALID", label: "Valides" },
   { value: "BIENTOT", label: "À renouveler (30 jours)" },
-  { value: "EXPIREE", label: "Expirées" },
+  { value: "EXPIRED", label: "Expirées" },
   { value: "SANS_ECHEANCE", label: "Sans échéance" },
 ];
 
@@ -190,7 +190,7 @@ function Miniature({ document, label }: { document: DocumentView; label: string 
 
 function States({ document, otherDomain }: { document: DocumentView; otherDomain: boolean }) {
   const tags = [
-    document.status !== "ACTIF" && (
+    document.status !== "ACTIVE" && (
       <Tag key="s" variant="info">
         <CodeIcon icons={LIFECYCLE_ICONS} code={document.status} />
         {statusLabel(document.status)}
@@ -218,12 +218,12 @@ function States({ document, otherDomain }: { document: DocumentView; otherDomain
 
 const VALIDITY: Record<Validity["state"], { variant: TagVariant; text: (v: Validity) => string }> =
   {
-    VALIDE: { variant: "success", text: (v) => `Valide jusqu'au ${until(v)}` },
+    VALID: { variant: "success", text: (v) => `Valide jusqu'au ${until(v)}` },
     BIENTOT: {
       variant: "warning",
       text: (v) => (v.state === "BIENTOT" ? `Expire dans ${String(v.days)} j` : ""),
     },
-    EXPIREE: { variant: "danger", text: (v) => `Expirée le ${until(v)}` },
+    EXPIRED: { variant: "danger", text: (v) => `Expirée le ${until(v)}` },
     SANS_ECHEANCE: { variant: "default", text: () => "Sans échéance" },
   };
 

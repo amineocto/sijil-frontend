@@ -14,7 +14,7 @@ export function CompletenessPanel() {
     queryFn: () => call(api.GET("/api/requirement-sets", {})),
   });
   const run = useMutation({ mutationFn: evaluate });
-  const published = (sets.data ?? []).filter((s) => s.status !== "BROUILLON" || s.version > 1);
+  const published = (sets.data ?? []).filter((s) => s.status !== "DRAFT" || s.version > 1);
 
   return (
     <div className="flex max-w-5xl flex-col gap-6">

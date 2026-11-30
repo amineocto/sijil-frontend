@@ -33,7 +33,7 @@ describe("Recherche plein texte", () => {
     ).not.toBeNull();
     expect(await screen.findAllByRole("img", { name: /Vignette/ })).not.toHaveLength(0);
     expect(query.get("q")).toBe("carte");
-    expect(query.get("partyType")).toBe("CLIENT");
+    expect(query.get("partyType")).toBe("CUSTOMER");
     expect(await seriousViolations(container)).toEqual([]);
   });
 
@@ -66,7 +66,7 @@ describe("Recherche plein texte", () => {
       id: `v360-${String(n)}`,
       type: { code: "CIN", label: `CIN ${String(n)}` },
       createdAt: "2026-11-20T08:00:00Z",
-      sensitivity: "SENSIBLE",
+      sensitivity: "SENSITIVE",
       source: { system: "SIJIL", sijilId: `doc-${String(n)}` },
     });
     server.use(
@@ -103,7 +103,7 @@ describe("Recherche plein texte", () => {
       id: `v360-${String(n)}`,
       type: { code: "CIN", label: `CIN ${String(n)}` },
       createdAt: "2026-11-20T08:00:00Z",
-      sensitivity: "SENSIBLE",
+      sensitivity: "SENSITIVE",
       source: { system: "SIJIL", sijilId: `doc-${String(n)}` },
     });
     server.use(

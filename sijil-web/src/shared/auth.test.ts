@@ -47,7 +47,7 @@ describe("Session du BFF", () => {
     );
     const assign = vi.spyOn(navigation, "assign").mockImplementation(() => undefined);
 
-    rememberFolder("T00002", "CLIENT", "C123456");
+    rememberFolder("T00002", "CUSTOMER", "C123456");
 
     await logout();
 

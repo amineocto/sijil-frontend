@@ -7,9 +7,9 @@ import { canContributeToCatalogue, useSession } from "@/shared/session";
 import { ButtonLink, Tag, TextLink } from "@/shared/ui";
 
 export const SET_STATUS_LABELS: Record<string, string> = {
-  BROUILLON: "Brouillon",
-  PUBLIE: "Publié",
-  REMPLACE: "Remplacé",
+  DRAFT: "Brouillon",
+  PUBLISHED: "Publié",
+  REPLACED: "Remplacé",
 };
 
 /** Écran « Exigences » (L7-04) : jeux d'exigences documentaires des parcours. */

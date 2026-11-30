@@ -11,7 +11,7 @@ describe("Recherche", () => {
       name: "Ouvrir un dossier depuis la recherche",
     });
     expect(await seriousViolations(container)).toEqual([]);
-    await user.selectOptions(within(form).getByRole("combobox", { name: "Partie" }), "COMPTE");
+    await user.selectOptions(within(form).getByRole("combobox", { name: "Partie" }), "ACCOUNT");
     await user.type(within(form).getByRole("textbox", { name: /Identifiant/ }), " CPT 7 ");
     await user.click(within(form).getByRole("button", { name: "Ouvrir le dossier" }));
 
@@ -33,7 +33,7 @@ describe("Recherche", () => {
   it("propose les dossiers récemment ouverts", async () => {
     sessionStorage.setItem(
       "sijil-recent-folders:T00002",
-      JSON.stringify([{ type: "CLIENT", id: "C123456", openedAt: "2026-11-24T09:00:00Z" }]),
+      JSON.stringify([{ type: "CUSTOMER", id: "C123456", openedAt: "2026-11-24T09:00:00Z" }]),
     );
     renderAt("/");
     const recents = await screen.findByRole("region", { name: "Dossiers récemment ouverts" });

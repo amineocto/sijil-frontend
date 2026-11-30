@@ -11,9 +11,9 @@ import { at, EXTERNAL_ID, EXTERNAL_ID_HINT, idProblem, isIsoDate } from "@/share
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 
 const KINDS = [
-  { value: "CLIENT", label: "Client" },
-  { value: "PERSONNE", label: "Personne" },
-  { value: "COMPTE", label: "Compte" },
+  { value: "CUSTOMER", label: "Client" },
+  { value: "PERSON", label: "Personne" },
+  { value: "ACCOUNT", label: "Compte" },
 ];
 const ROLES = Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }));
 
@@ -28,7 +28,7 @@ interface EvaluationFormProps {
 /** Parties du dossier, contexte (« clé=valeur ») et date d'évaluation. */
 export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFormProps) {
   const [parties, setParties] = useState<CompletenessParty[]>([
-    { kind: "PERSONNE", externalId: "", role: "TITULAIRE" },
+    { kind: "PERSON", externalId: "", role: "HOLDER" },
   ]);
   const [context, setContext] = useState("");
   const [date, setDate] = useState("");
@@ -116,7 +116,7 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
             variant="ghost"
             disabled={parties.length >= 10}
             onClick={() => {
-              setParties([...parties, { kind: "PERSONNE", externalId: "", role: "CO_TITULAIRE" }]);
+              setParties([...parties, { kind: "PERSON", externalId: "", role: "CO_HOLDER" }]);
             }}
           >
             Ajouter une partie

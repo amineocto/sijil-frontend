@@ -175,9 +175,9 @@ export function RequirementCard({
             setFieldsDroppingUndefinedOnes({
               for:
                 next === "ROLES"
-                  ? { roles: ["TITULAIRE"] }
+                  ? { roles: ["HOLDER"] }
                   : next === "LEVEL"
-                    ? { level: "CLIENT" }
+                    ? { level: "CUSTOMER" }
                     : undefined,
             });
           }}
@@ -186,7 +186,7 @@ export function RequirementCard({
           <SelectField
             label="Niveau"
             options={Object.entries(PARTY_TYPE_LABELS).map(([value, label]) => ({ value, label }))}
-            value={r.for?.level ?? "CLIENT"}
+            value={r.for?.level ?? "CUSTOMER"}
             onChange={(e) => {
               setFieldsDroppingUndefinedOnes({ for: { level: e.currentTarget.value } });
             }}

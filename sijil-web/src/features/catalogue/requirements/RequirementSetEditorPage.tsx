@@ -28,9 +28,9 @@ const TEMPLATE: Definition = {
       id: "piece-d-identite",
       label: "Pièce d'identité",
       anyOf: ["CIN", "PASSEPORT"],
-      for: { roles: ["TITULAIRE"] },
+      for: { roles: ["HOLDER"] },
       freshness: "VALID_ON_DATE",
-      minAssurance: "CONTROLE_AUTO",
+      minAssurance: "AUTO_CHECKED",
     },
   ],
 };
@@ -65,7 +65,7 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
   const [definition, setDefinition] = useState<Definition>(set?.definition ?? TEMPLATE);
   const [checked, setChecked] = useState(false);
   const [key] = useState(() => crypto.randomUUID());
-  const draft = set === undefined || set.status === "BROUILLON";
+  const draft = set === undefined || set.status === "DRAFT";
   const editable = draft && canContributeToCatalogue(session.data, set?.domain);
   const codeProblem =
     set === undefined ? idProblem(code, UPPER_CODE, { hint: CODE_HINT }) : undefined;
@@ -171,7 +171,7 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
               Enregistrer le brouillon
             </Button>
           )}
-          {set?.status === "BROUILLON" && canReview(session.data) && (
+          {set?.status === "DRAFT" && canReview(session.data) && (
             <Button
               variant="secondary"
               loading={publish.isPending}
@@ -184,7 +184,7 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
             </Button>
           )}
         </div>
-        {set?.status === "BROUILLON" && canReview(session.data) && hasUnsavedChanges && (
+        {set?.status === "DRAFT" && canReview(session.data) && hasUnsavedChanges && (
           <p className="text-sm text-gray-600">
             Enregistrez le brouillon avant de publier : la publication porte sur la version
             enregistrée.

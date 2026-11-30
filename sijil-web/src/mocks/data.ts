@@ -23,7 +23,7 @@ export const CIN: TypeVersion = {
     formats: ["application/pdf", "image/png", "image/jpeg"],
     maxSizeMb: 5,
     origins: { channels: ["AGENCE"] },
-    parties: { roles: ["TITULAIRE"] },
+    parties: { roles: ["HOLDER"] },
     metadataSchema: {
       required: ["numero"],
       properties: {
@@ -45,8 +45,10 @@ export const CIN: TypeVersion = {
 export function initialDocuments(): DocumentView[] {
   return [
     {
-      ...document("2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11", "eer", "SENSIBLE", { numero: "AB12345" }),
-      verification: { status: "A_VERIFIER", detectedType: "PASSEPORT" },
+      ...document("2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11", "eer", "SENSITIVE", {
+        numero: "AB12345",
+      }),
+      verification: { status: "TO_VERIFY", detectedType: "PASSEPORT" },
       sharedInPortfolio: false,
     },
     {
@@ -69,11 +71,11 @@ export function document(
     documentType: "CIN",
     typeVersion: 2,
     domain,
-    status: "ACTIF",
+    status: "ACTIVE",
     sensitivity,
     currentVersion: 1,
     createdAt: "2026-11-12T09:30:00Z",
-    parties: [{ type: "CLIENT", id: "CLI-42", role: "TITULAIRE" }],
+    parties: [{ type: "CUSTOMER", id: "CLI-42", role: "HOLDER" }],
     metadata,
     content: { mediaType: "application/pdf", size: 48_213, sha256: "0".repeat(64) },
   };

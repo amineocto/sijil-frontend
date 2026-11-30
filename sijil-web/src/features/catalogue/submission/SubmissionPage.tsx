@@ -56,7 +56,7 @@ function Submission({ draft }: { draft: Schemas["Editor"] }) {
       </Notice>
     );
   }
-  if (draft.status !== "BROUILLON") {
+  if (draft.status !== "DRAFT") {
     return (
       <Notice tone="info" title="Rien à soumettre" role="note">
         La version {draft.version} est à l&apos;état « {STATUS_LABELS[draft.status]} ».

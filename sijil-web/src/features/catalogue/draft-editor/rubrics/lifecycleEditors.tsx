@@ -69,10 +69,10 @@ export function ValidityEditor({ form }: { form: Form }) {
 
 const START_EVENTS = [
   { value: "CREATION", label: "Création du document" },
-  { value: "FIN_RELATION", label: "Fin de la relation client" },
-  { value: "ECHEANCE_CONTRAT", label: "Échéance du contrat" },
+  { value: "END_OF_RELATIONSHIP", label: "Fin de la relation client" },
+  { value: "CONTRACT_END", label: "Échéance du contrat" },
   { value: "EXPIRATION", label: "Expiration du document" },
-  { value: "EVENEMENT_METIER", label: "Événement métier" },
+  { value: "BUSINESS_EVENT", label: "Événement métier" },
 ];
 
 const ON_EXPIRY = [
@@ -107,11 +107,11 @@ export function RetentionEditor({ form }: { form: Form }) {
           const startEvent = e.currentTarget.value || undefined;
           update({
             startEvent,
-            eventCode: startEvent === "EVENEMENT_METIER" ? r["eventCode"] : undefined,
+            eventCode: startEvent === "BUSINESS_EVENT" ? r["eventCode"] : undefined,
           });
         }}
       />
-      {r["startEvent"] === "EVENEMENT_METIER" && (
+      {r["startEvent"] === "BUSINESS_EVENT" && (
         <TextField
           label="Code de l'événement métier"
           value={text(r["eventCode"])}

@@ -111,7 +111,7 @@ export const RUBRIC_ICONS: Record<string, LucideIcon> = {
 export const TYPE_STATUS_ICONS: Record<string, LucideIcon> = {
   BROUILLON: PencilLine,
   SOUMIS: Send,
-  EN_REVUE: Eye,
+  IN_REVIEW: Eye,
   PUBLIE: CircleCheck,
   DEPRECIE: TriangleAlert,
   RETIRE: Ban,
@@ -139,14 +139,14 @@ export const FAMILY_ICONS: Record<string, LucideIcon> = {
 
 /** État du cycle de vie d'un document. */
 export const LIFECYCLE_ICONS: Record<string, LucideIcon> = {
-  EN_QUARANTAINE: ShieldQuestion,
+  QUARANTINED: ShieldQuestion,
   ACTIF: CircleCheck,
-  REJETE_TECHNIQUE: CircleX,
-  SUPPRIME_LOGIQUE: Trash2,
-  ARCHIVE_FROID: Snowflake,
-  RESTAURATION_EN_COURS: Archive,
-  ACTIF_TEMPORAIRE: Archive,
-  RETENTION_ECHUE: Hourglass,
+  TECHNICALLY_REJECTED: CircleX,
+  SOFT_DELETED: Trash2,
+  COLD_ARCHIVED: Snowflake,
+  RESTORING: Archive,
+  TEMPORARILY_ACTIVE: Archive,
+  RETENTION_EXPIRED: Hourglass,
 };
 
 /** Icône d'un code, à la taille du texte voisin ; rien si le code n'a pas d'icône. */

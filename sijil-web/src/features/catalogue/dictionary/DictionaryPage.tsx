@@ -41,7 +41,7 @@ export function DictionaryPage() {
     );
   };
   // Le Data Office modifie un terme non retiré ; les autres profils le consultent.
-  const editable = (t: Term) => governs && t.status !== "RETIRE";
+  const editable = (t: Term) => governs && t.status !== "WITHDRAWN";
   const edit = (t: Term) => (
     <Button
       variant="secondary"
@@ -184,6 +184,6 @@ function TermName({ term }: { term: Term }) {
 
 function StatusTag({ term }: { term: Term }) {
   const variant =
-    term.status === "ACTIF" ? "success" : term.status === "DEPRECIE" ? "warning" : "default";
+    term.status === "ACTIVE" ? "success" : term.status === "DEPRECATED" ? "warning" : "default";
   return <Tag variant={variant}>{STATUS_LABELS[term.status]}</Tag>;
 }

@@ -84,7 +84,7 @@ describe("Revue d'une version", () => {
     await user.click(within(confirmation).getByRole("button", { name: "Annuler" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(stub.types.find((t) => t.code === "ATTESTATION_SALAIRE")?.versions[0]?.status).toBe(
-      "EN_REVUE",
+      "IN_REVIEW",
     );
 
     await user.click(screen.getByRole("button", { name: "Approuver et publier" }));
@@ -94,7 +94,7 @@ describe("Revue d'une version", () => {
 
     expect(await screen.findByRole("status")).toHaveTextContent("état « Publié »");
     const version = stub.types.find((t) => t.code === "ATTESTATION_SALAIRE")?.versions[0];
-    expect(version?.status).toBe("PUBLIE");
+    expect(version?.status).toBe("PUBLISHED");
     expect(version?.effectiveFrom).toBe(today());
   });
 

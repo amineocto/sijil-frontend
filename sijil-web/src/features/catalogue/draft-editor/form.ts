@@ -2,8 +2,8 @@ import { z } from "zod";
 import type { Definition } from "@/shared/api";
 import { JSON_KEYS, topLevelKey } from "@/features/catalogue/shared/rubriques";
 
-export const LEVELS = ["CLIENT", "PERSONNE", "COMPTE"] as const;
-export const SENSITIVITIES = ["STANDARD", "SENSIBLE", "RESTREINT"] as const;
+export const LEVELS = ["CUSTOMER", "PERSON", "ACCOUNT"] as const;
+export const SENSITIVITIES = ["STANDARD", "SENSITIVE", "RESTRICTED"] as const;
 
 const jsonText = z.string().refine(
   (text) => {

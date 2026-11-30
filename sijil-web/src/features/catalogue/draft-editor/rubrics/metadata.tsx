@@ -70,7 +70,7 @@ export function MetadataEditor({ form }: { form: UseFormReturn<EditorValues> }) 
   const mandatory = stringsOf(schema["required"]);
   const byCode = new Map((terms.data ?? []).map((t) => [t.code, t]));
   const available = (terms.data ?? []).filter(
-    (t) => t.status === "ACTIF" && !names.includes(t.code),
+    (t) => t.status === "ACTIVE" && !names.includes(t.code),
   );
 
   return (
@@ -146,7 +146,7 @@ export function MetadataEditor({ form }: { form: UseFormReturn<EditorValues> }) 
                     Data Office.
                   </p>
                 )}
-                {term && term.status !== "ACTIF" && (
+                {term && term.status !== "ACTIVE" && (
                   <p className="flex flex-wrap items-center gap-2 text-sm text-amber-800">
                     <Tag variant="warning">{STATUS_LABELS[term.status]}</Tag>
                     Ce terme n&apos;est plus admis dans une nouvelle version : remplacez-le.

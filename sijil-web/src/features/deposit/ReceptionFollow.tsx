@@ -9,8 +9,8 @@ export const RECEPTION_POLL_MS = 2000;
 export const receptionFollow = { maxPolls: 120 };
 
 const RECEPTION_TONES: Record<string, Tone> = {
-  ACTIF: "success",
-  EN_QUARANTAINE: "info",
+  ACTIVE: "success",
+  QUARANTINED: "info",
 };
 
 export function Follow({ id }: { id: string }) {
@@ -24,7 +24,7 @@ export function Follow({ id }: { id: string }) {
     refetchInterval: (query) =>
       query.state.status !== "error" &&
       query.state.dataUpdateCount < receptionFollow.maxPolls &&
-      (query.state.data?.status === "EN_QUARANTAINE" || !query.state.data)
+      (query.state.data?.status === "QUARANTINED" || !query.state.data)
         ? RECEPTION_POLL_MS
         : false,
     retry: false,
@@ -33,7 +33,7 @@ export function Follow({ id }: { id: string }) {
   return (
     <QueryState query={reception}>
       {(r) =>
-        r.status === "EN_QUARANTAINE" && polls >= receptionFollow.maxPolls ? (
+        r.status === "QUARANTINED" && polls >= receptionFollow.maxPolls ? (
           <Notice tone="warning" title="Contrôle plus long que prévu" role="status">
             <div className="flex flex-col gap-3">
               <span>
@@ -61,11 +61,11 @@ export function Follow({ id }: { id: string }) {
             title={statusLabel(r.status)}
             role="status"
           >
-            {r.status === "EN_QUARANTAINE" && "Document reçu : contrôle en cours…"}
-            {r.status === "ACTIF" && (
+            {r.status === "QUARANTINED" && "Document reçu : contrôle en cours…"}
+            {r.status === "ACTIVE" && (
               <TextLink to={`/documents/${id}`}>Ouvrir le document</TextLink>
             )}
-            {r.status === "REJETE_TECHNIQUE" &&
+            {r.status === "TECHNICALLY_REJECTED" &&
               "Le fichier n'a pas passé le contrôle (format, antivirus ou empreinte)."}
           </Notice>
         )

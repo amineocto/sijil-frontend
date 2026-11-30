@@ -61,15 +61,15 @@ describe("Éditeur de brouillon", () => {
 
     await user.clear(label);
     await user.type(label, "RIB du client");
-    await user.selectOptions(screen.getByLabelText("Famille"), "COMPTE");
-    await user.selectOptions(screen.getByLabelText("Niveau de rattachement"), "COMPTE");
+    await user.selectOptions(screen.getByLabelText("Famille"), "ACCOUNT");
+    await user.selectOptions(screen.getByLabelText("Niveau de rattachement"), "ACCOUNT");
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Brouillon enregistré");
     expect(draftOf("RIB")?.definition).toEqual({
       labels: { fr: "RIB du client" },
-      family: "COMPTE",
-      level: "COMPTE",
+      family: "ACCOUNT",
+      level: "ACCOUNT",
     });
 
     // Second enregistrement : l'ETag renvoyé par le premier est utilisé (sinon 412).
@@ -99,7 +99,10 @@ describe("Éditeur de brouillon", () => {
     const panel = screen.getByRole("tabpanel", { name: "Rétention" });
 
     await user.type(within(panel).getByLabelText(/Politique de rétention/), "kyc_10a");
-    await user.selectOptions(within(panel).getByLabelText(/Point de départ/), "FIN_RELATION");
+    await user.selectOptions(
+      within(panel).getByLabelText(/Point de départ/),
+      "END_OF_RELATIONSHIP",
+    );
     await user.type(within(panel).getByLabelText("Durée de conservation : nombre"), "10");
     await user.selectOptions(within(panel).getByLabelText(/À l'échéance/), "NONE");
     await user.type(within(panel).getByLabelText(/Base légale/), "Loi 43-05");
@@ -109,7 +112,7 @@ describe("Éditeur de brouillon", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Brouillon enregistré");
     expect(draftOf("RIB")?.definition["retention"]).toEqual({
       policy: "KYC_10A",
-      startEvent: "FIN_RELATION",
+      startEvent: "END_OF_RELATIONSHIP",
       duration: "P10Y",
       onExpiry: "NONE",
       legalBasis: "Loi 43-05",
@@ -231,7 +234,7 @@ describe("Éditeur de brouillon", () => {
 
   it("présente une version soumise en lecture seule", async () => {
     const draft = draftOf("RIB");
-    if (draft) draft.status = "SOUMIS";
+    if (draft) draft.status = "SUBMITTED";
     renderAt("/catalogue/types/RIB/brouillon");
     expect(await screen.findByText("Version non modifiable")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Enregistrer" })).not.toBeInTheDocument();
@@ -241,14 +244,14 @@ describe("Éditeur de brouillon", () => {
     const values = toValues({
       labels: { fr: "A", ar: "ب" },
       level: "INCONNU",
-      sensitivity: "SENSIBLE",
+      sensitivity: "SENSITIVE",
       formats: ["application/pdf"],
     });
     expect(values.level).toBe("");
     expect(values.json["formats"]).toContain("application/pdf");
     expect(toDefinition(values)).toEqual({
       labels: { fr: "A", ar: "ب" },
-      sensitivity: "SENSIBLE",
+      sensitivity: "SENSITIVE",
       formats: ["application/pdf"],
     });
     expect(fieldOfPointer("/labels/fr")).toBe("labelFr");

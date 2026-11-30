@@ -85,7 +85,7 @@ export class SijilStub extends CatalogueStub {
               {
                 number: d.currentVersion,
                 receivedAt: d.createdAt,
-                status: "ACTIF",
+                status: "ACTIVE",
                 current: true,
                 mediaType: d.content.mediaType,
                 size: d.content.size,
@@ -156,7 +156,7 @@ export class SijilStub extends CatalogueStub {
         if (!d) return problem(404, "Document inconnu.");
         d.currentVersion += 1;
         return HttpResponse.json(
-          { documentId: d.id, version: d.currentVersion, status: "EN_QUARANTAINE" },
+          { documentId: d.id, version: d.currentVersion, status: "QUARANTINED" },
           { status: 202 },
         );
       }),
@@ -168,7 +168,7 @@ export class SijilStub extends CatalogueStub {
         this.deleted.push(id);
         return HttpResponse.json({
           documentId: id,
-          status: "SUPPRIME_LOGIQUE",
+          status: "SOFT_DELETED",
           revision: this.revision(id) + 1,
         });
       }),
@@ -177,7 +177,7 @@ export class SijilStub extends CatalogueStub {
         this.deleted = this.deleted.filter((d) => d !== id);
         return HttpResponse.json({
           documentId: id,
-          status: "ACTIF",
+          status: "ACTIVE",
           revision: this.revision(id) + 2,
         });
       }),
@@ -223,7 +223,7 @@ export class SijilStub extends CatalogueStub {
       return d
         ? HttpResponse.json({
             id,
-            status: "ACTIF",
+            status: "ACTIVE",
             lastVersion: 1,
             pendingVersion: false,
             revision: 2,
@@ -235,7 +235,7 @@ export class SijilStub extends CatalogueStub {
       Reflect.deleteProperty(this.pending, id);
       return HttpResponse.json({
         id,
-        status: "ACTIF",
+        status: "ACTIVE",
         lastVersion: 1,
         pendingVersion: false,
         revision: 2,
@@ -244,7 +244,7 @@ export class SijilStub extends CatalogueStub {
     this.pending[id] = polls + 1;
     return HttpResponse.json({
       id,
-      status: "EN_QUARANTAINE",
+      status: "QUARANTINED",
       lastVersion: 1,
       pendingVersion: false,
       revision: 1,
@@ -263,8 +263,8 @@ export class SijilStub extends CatalogueStub {
       documentType: "CIN",
       typeVersion: 2,
       domain: this.session.domains[0] ?? "eer",
-      status: "ACTIF",
-      sensitivity: "SENSIBLE",
+      status: "ACTIVE",
+      sensitivity: "SENSITIVE",
       currentVersion: 1,
       createdAt: new Date().toISOString(),
       parties: body.parties,
@@ -273,7 +273,7 @@ export class SijilStub extends CatalogueStub {
     });
     this.pending[id] = 0;
     return HttpResponse.json(
-      { id, status: "EN_QUARANTAINE", documentType: "CIN", typeVersion: 2, version: 1 },
+      { id, status: "QUARANTINED", documentType: "CIN", typeVersion: 2, version: 1 },
       { status: 202 },
     );
   }
@@ -315,10 +315,10 @@ function completeness(request: CompletenessRequest): CompletenessResult {
   const parties = request.parties.map((party) => {
     const known = party.externalId === "P0012345";
     const state: CompletenessResult["requirements"][number]["parties"][number]["state"] = !known
-      ? "MANQUANTE"
+      ? "MISSING"
       : date > "2031-03-10"
-        ? "EXPIREE"
-        : "SATISFAITE";
+        ? "EXPIRED"
+        : "SATISFIED";
     return {
       party,
       state,
@@ -329,7 +329,7 @@ function completeness(request: CompletenessRequest): CompletenessResult {
               id: "doc-cin-1",
               type: "CIN",
               source: "FILENET",
-              status: "VALIDE",
+              status: "VALID",
               createdAt: "2025-03-12T03:41:00Z",
               expiresAt: "2031-03-10",
             },
@@ -341,14 +341,14 @@ function completeness(request: CompletenessRequest): CompletenessResult {
     requirementSet: request.requirementSet ?? "SIMULATION",
     version: request.requirementSet ? 1 : 0,
     evaluationDate: date,
-    complete: parties.every((p) => p.state === "SATISFAITE"),
+    complete: parties.every((p) => p.state === "SATISFIED"),
     partial: false,
     hiddenByAccessPolicy: 0,
     requirements: [
       { id: "identite", label: "Pièce d'identité", anyOf: ["CIN", "PASSEPORT"], parties },
     ],
     toRequest: parties
-      .filter((p) => p.state !== "SATISFAITE")
+      .filter((p) => p.state !== "SATISFIED")
       .map((p) => ({
         requirementId: "identite",
         party: p.party,

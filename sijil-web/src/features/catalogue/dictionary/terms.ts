@@ -15,15 +15,15 @@ export const FORMAT_LABELS: Record<TermFormat, string> = {
 };
 
 export const PERSONAL_DATA_LABELS: Record<Schemas["PersonalData"], string> = {
-  AUCUNE: "Aucune",
-  PERSONNELLE: "Personnelle",
-  SENSIBLE: "Sensible",
+  NONE: "Aucune",
+  PERSONAL: "Personnelle",
+  SENSITIVE: "Sensible",
 };
 
 export const STATUS_LABELS: Record<Schemas["MetadataTermStatus"], string> = {
-  ACTIF: "Actif",
-  DEPRECIE: "Déprécié",
-  RETIRE: "Retiré",
+  ACTIVE: "Actif",
+  DEPRECATED: "Déprécié",
+  WITHDRAWN: "Retiré",
 };
 
 /** Dictionnaire complet, lu une fois par écran. */

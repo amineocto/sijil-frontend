@@ -64,7 +64,7 @@ export function ReviewPage() {
 function Review({ reviewed, sheet }: { reviewed: Schemas["Editor"]; sheet: Schemas["TypeSheet"] }) {
   const [done, setDone] = useState<Schemas["Editor"]>();
   const previous = sheet.versions.find(
-    (v) => v.version < reviewed.version && ["PUBLIE", "DEPRECIE"].includes(v.status),
+    (v) => v.version < reviewed.version && ["PUBLISHED", "DEPRECATED"].includes(v.status),
   );
   return (
     <div className="flex flex-col gap-6">
@@ -82,7 +82,7 @@ function Review({ reviewed, sheet }: { reviewed: Schemas["Editor"]; sheet: Schem
           La version {done.version} est à l&apos;état « {STATUS_LABELS[done.status]} ».{" "}
           <TextLink to="/catalogue/revues">Retour à la file de revue</TextLink>
         </Notice>
-      ) : reviewed.status === "EN_REVUE" ? (
+      ) : reviewed.status === "IN_REVIEW" ? (
         <Decision reviewed={reviewed} onDone={setDone} />
       ) : (
         <Notice tone="info" title="Rien à revoir" role="note">

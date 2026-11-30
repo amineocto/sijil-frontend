@@ -13,9 +13,9 @@ import { Button, Heading, Notice, Panel, ProgressBar, SelectField } from "@/shar
 /** Pièces satisfaites sur pièces exigées (hors exigences non applicables). */
 export function score(result: CompletenessResult): { satisfied: number; total: number } {
   const states = result.requirements.flatMap((r) => r.parties.map((p) => p.state));
-  const applicable = states.filter((s) => s !== "NON_APPLICABLE");
+  const applicable = states.filter((s) => s !== "NOT_APPLICABLE");
   return {
-    satisfied: applicable.filter((s) => s === "SATISFAITE").length,
+    satisfied: applicable.filter((s) => s === "SATISFIED").length,
     total: applicable.length,
   };
 }
@@ -38,12 +38,12 @@ export function FolderCompleteness({
     queryFn: () => call(api.GET("/api/requirement-sets", {})),
   });
   const run = useMutation({ mutationFn: evaluate });
-  const published = (sets.data ?? []).filter((s) => s.status !== "BROUILLON" || s.version > 1);
+  const published = (sets.data ?? []).filter((s) => s.status !== "DRAFT" || s.version > 1);
   const result = run.data;
   const missing =
     result?.requirements.flatMap((r) =>
       r.parties
-        .filter((p) => p.state !== "SATISFAITE" && p.state !== "NON_APPLICABLE")
+        .filter((p) => p.state !== "SATISFIED" && p.state !== "NOT_APPLICABLE")
         .map((p) => `${r.label ?? r.id} (${STATE_LABELS[p.state].toLowerCase()})`),
     ) ?? [];
   const progress = result ? score(result) : null;
@@ -60,7 +60,7 @@ export function FolderCompleteness({
           setDetail(false);
           run.mutate({
             requirementSet: code,
-            parties: [{ kind: partyType, externalId: partyId, role: "TITULAIRE" }],
+            parties: [{ kind: partyType, externalId: partyId, role: "HOLDER" }],
           });
         }}
       >

@@ -93,7 +93,7 @@ function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
     }
     setUnplaced(notPlaced);
   };
-  const editable = initial.status === "BROUILLON";
+  const editable = initial.status === "DRAFT";
 
   return (
     <form

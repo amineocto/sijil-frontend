@@ -76,7 +76,7 @@ function Folder({
   }, [user, partyType, partyId]);
   const party = `${PARTY_TYPE_LABELS[partyType] ?? partyType} ${partyId}`;
   const holder =
-    partyType === "COMPTE" ? "compte" : partyType === "PERSONNE" ? "titulaire" : "client";
+    partyType === "ACCOUNT" ? "compte" : partyType === "PERSON" ? "titulaire" : "client";
   const openedDocument = documents.data?.documents.find((d) => d.id === opened);
   const base = folderPath(partyType, partyId);
 
@@ -168,7 +168,7 @@ function Summary({ documents }: { documents: DocumentView[] }) {
   const today = new Date();
   const domains = [...new Set(documents.map((d) => d.domain))].sort();
   const soon = documents.filter((d) => validity(d, today).state === "BIENTOT").length;
-  const expired = documents.filter((d) => validity(d, today).state === "EXPIREE").length;
+  const expired = documents.filter((d) => validity(d, today).state === "EXPIRED").length;
   return (
     <>
       {domains.length > 0 && <Tag variant="info">Parcours {domains.join(" · ")}</Tag>}

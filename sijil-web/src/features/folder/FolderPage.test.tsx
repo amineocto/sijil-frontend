@@ -32,7 +32,7 @@ describe("Dossier client", () => {
     expect(rows.some((r) => r.textContent.includes("Type à vérifier"))).toBe(true);
     expect(screen.getByRole("link", { name: "Déposer pour ce client" })).toHaveAttribute(
       "href",
-      "/depot?partieType=CLIENT&partie=CLI-42",
+      "/depot?partieType=CUSTOMER&partie=CLI-42",
     );
     expect(screen.getByRole("link", { name: "Complétude" })).toHaveAttribute(
       "href",
@@ -58,7 +58,7 @@ describe("Dossier client", () => {
     const pieces = await screen.findByRole("region", { name: "Pièces du dossier" });
     await within(pieces).findByRole("table", { name: "Pièces" });
 
-    await user.selectOptions(within(pieces).getByRole("combobox", { name: "Validité" }), "EXPIREE");
+    await user.selectOptions(within(pieces).getByRole("combobox", { name: "Validité" }), "EXPIRED");
     expect(within(pieces).getByRole("status")).toHaveTextContent("1 sur 2");
     expect(within(pieces).getByText("Expirée le 31/01/2020")).toBeInTheDocument();
 

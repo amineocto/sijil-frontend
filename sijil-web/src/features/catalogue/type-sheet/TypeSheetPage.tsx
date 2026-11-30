@@ -54,7 +54,7 @@ function Sheet({ sheet }: { sheet: Schemas["TypeSheet"] }) {
       ),
     onSuccess: () => void navigate(`/catalogue/types/${sheet.code}/brouillon`),
   });
-  const draftInProgress = latest?.status === "BROUILLON";
+  const draftInProgress = latest?.status === "DRAFT";
   const definition = latest?.definition as
     { labels?: { fr?: string }; description?: string } | undefined;
   const label = definition?.labels?.fr;
@@ -186,7 +186,7 @@ function VersionDiff({ versions }: { versions: Version[] }) {
  * (la plus récente publiée), ou toute autre version choisie.
  */
 function DefinitionSection({ versions }: { versions: Version[] }) {
-  const current = versions.find((v) => v.status === "PUBLIE") ?? versions[0];
+  const current = versions.find((v) => v.status === "PUBLISHED") ?? versions[0];
   const [chosen, setChosen] = useState(String(current?.version ?? ""));
   const shownVersion = versions.find((v) => String(v.version) === chosen);
   if (!shownVersion) return null;

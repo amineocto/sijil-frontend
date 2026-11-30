@@ -8,7 +8,7 @@ const expiring = (date: string) => document("d", "eer", "STANDARD", { dateExpira
 describe("Dossier : règles d'affichage", () => {
   it("lit la validité dans la date d'expiration, avec un seuil d'alerte à 30 jours", () => {
     expect(validity(expiring("2031-03-14"), TODAY)).toEqual({
-      state: "VALIDE",
+      state: "VALID",
       until: "2031-03-14",
     });
     expect(validity(expiring("2026-12-15"), TODAY)).toEqual({
@@ -18,7 +18,7 @@ describe("Dossier : règles d'affichage", () => {
     });
     expect(validity(expiring("2026-11-24"), TODAY).state).toBe("BIENTOT");
     expect(validity(expiring("2026-11-23"), TODAY)).toEqual({
-      state: "EXPIREE",
+      state: "EXPIRED",
       until: "2026-11-23",
     });
     expect(validity(document("d", "eer", "STANDARD", {}), TODAY).state).toBe("SANS_ECHEANCE");
@@ -47,8 +47,8 @@ describe("Dossier : règles d'affichage", () => {
   });
 
   it("met la partie dans l'adresse du dossier et l'en relit", () => {
-    expect(folderPath("CLIENT", "CLI/42")).toBe("/dossiers/client/CLI%2F42");
-    expect(partyTypeOf("personne")).toBe("PERSONNE");
+    expect(folderPath("CUSTOMER", "CLI/42")).toBe("/dossiers/client/CLI%2F42");
+    expect(partyTypeOf("personne")).toBe("PERSON");
     expect(partyTypeOf("inconnu")).toBeUndefined();
   });
 });

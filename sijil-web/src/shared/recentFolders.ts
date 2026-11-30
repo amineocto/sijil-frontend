@@ -3,7 +3,7 @@ import type { PartyType } from "@/shared/types";
 const KEY_PREFIX = "sijil-recent-folders:";
 const LEGACY_SHARED_KEY = "sijil-recent-folders";
 const MAX = 6;
-const PARTY_TYPES = ["CLIENT", "PERSONNE", "COMPTE"];
+const PARTY_TYPES = ["CUSTOMER", "PERSON", "ACCOUNT"];
 
 export interface RecentFolder {
   type: PartyType;

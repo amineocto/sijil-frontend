@@ -490,7 +490,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Écran « File de revue » : types dont une version est EN_REVUE */
+        /** Écran « File de revue » : types dont une version est IN_REVIEW */
         get: operations["listReviews"];
         put?: never;
         post?: never;
@@ -616,9 +616,9 @@ export interface components {
         /** @enum {unknown} */
         MetadataFormat: "TEXT" | "DATE" | "INTEGER" | "NUMBER" | "BOOLEAN" | "ENUM";
         /** @enum {unknown} */
-        MetadataTermStatus: "ACTIF" | "DEPRECIE" | "RETIRE";
+        MetadataTermStatus: "ACTIVE" | "DEPRECATED" | "WITHDRAWN";
         /** @enum {unknown} */
-        PersonalData: "AUCUNE" | "PERSONNELLE" | "SENSIBLE";
+        PersonalData: "NONE" | "PERSONAL" | "SENSITIVE";
         NewMetadataTerm: {
             code: string;
             labelFr: string;
@@ -676,7 +676,7 @@ export interface components {
             roles: ("sijil-lecteur" | "sijil-contributeur" | "sijil-admin" | "sijil-bris-de-glace" | "catalogue-lecteur" | "catalogue-contributeur" | "catalogue-reviseur" | "catalogue-admin-domaine" | "catalogue-data-office")[];
         };
         /** @enum {string} */
-        TypeStatus: "BROUILLON" | "SOUMIS" | "EN_REVUE" | "PUBLIE" | "DEPRECIE" | "RETIRE";
+        TypeStatus: "DRAFT" | "SUBMITTED" | "IN_REVIEW" | "PUBLISHED" | "DEPRECATED" | "WITHDRAWN";
         Domain: {
             code: string;
             label: string;
@@ -793,7 +793,7 @@ export interface components {
             version: number;
             domain: string;
             /** @enum {unknown} */
-            status: "BROUILLON" | "PUBLIE" | "REMPLACE";
+            status: "DRAFT" | "PUBLISHED" | "REPLACED";
             definition: components["schemas"]["RequirementSetDefinition"];
             draftedBy: string;
             /** Format: date-time */
@@ -806,10 +806,10 @@ export interface components {
         };
         CompletenessParty: {
             /** @enum {unknown} */
-            kind: "CLIENT" | "PERSONNE" | "COMPTE";
+            kind: "CUSTOMER" | "PERSON" | "ACCOUNT";
             externalId: string;
             /** @enum {unknown} */
-            role: "TITULAIRE" | "CO_TITULAIRE" | "GARANT" | "MANDATAIRE" | "REPRESENTANT_LEGAL" | "AUTRE";
+            role: "HOLDER" | "CO_HOLDER" | "GUARANTOR" | "PROXY" | "LEGAL_REPRESENTATIVE" | "OTHER";
         };
         CompletenessRequest: {
             requirementSet?: string;
@@ -823,7 +823,7 @@ export interface components {
             collectedDocumentIds?: string[];
         };
         /** @enum {string} */
-        CompletenessState: "SATISFAITE" | "MANQUANTE" | "EXPIREE" | "INSUFFISANTE" | "NON_APPLICABLE";
+        CompletenessState: "SATISFIED" | "MISSING" | "EXPIRED" | "INSUFFICIENT" | "NOT_APPLICABLE";
         /** @description Forme reprise de `vision360-api.yaml` (CompletenessResult). */
         CompletenessResult: {
             requirementSet: string;
@@ -896,7 +896,7 @@ export interface components {
         /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
         AccessPurpose: string;
         /**
-         * @description Motif de bris de glace saisi par l'utilisateur pour du RESTREINT, relayé seulement pour le
+         * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
          *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
          */
         BreakGlassReason: string;
@@ -980,7 +980,7 @@ export interface operations {
     searchDocuments: {
         parameters: {
             query: {
-                partyType: "CLIENT" | "PERSONNE" | "COMPTE";
+                partyType: "CUSTOMER" | "PERSON" | "ACCOUNT";
                 partyId: string;
                 documentType?: string;
                 cursor?: string;
@@ -989,7 +989,7 @@ export interface operations {
                 /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
-                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTREINT, relayé seulement pour le
+                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
                  *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
@@ -1085,7 +1085,7 @@ export interface operations {
                 /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
-                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTREINT, relayé seulement pour le
+                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
                  *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
@@ -1250,7 +1250,7 @@ export interface operations {
                 /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
-                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTREINT, relayé seulement pour le
+                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
                  *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
@@ -1283,7 +1283,7 @@ export interface operations {
         parameters: {
             query: {
                 q: string;
-                partyType: "CLIENT" | "PERSONNE" | "COMPTE";
+                partyType: "CUSTOMER" | "PERSON" | "ACCOUNT";
                 partyId: string;
                 cursor?: string;
             };
@@ -1345,7 +1345,7 @@ export interface operations {
                 /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
-                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTREINT, relayé seulement pour le
+                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
                  *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
@@ -1416,7 +1416,7 @@ export interface operations {
                 /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
-                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTREINT, relayé seulement pour le
+                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
                  *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
@@ -1450,7 +1450,7 @@ export interface operations {
                 /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
-                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTREINT, relayé seulement pour le
+                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
                  *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];

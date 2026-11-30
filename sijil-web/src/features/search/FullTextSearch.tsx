@@ -34,7 +34,7 @@ interface Criteria {
  * (AUD-20261120-374).
  */
 export function FullTextSearch() {
-  const [draft, setDraft] = useState<Criteria>({ q: "", partyType: "CLIENT", partyId: "" });
+  const [draft, setDraft] = useState<Criteria>({ q: "", partyType: "CUSTOMER", partyId: "" });
   const [criteria, setCriteria] = useState<Criteria | null>(null);
   const results = useInfiniteQuery({
     queryKey: ["fulltext", criteria],

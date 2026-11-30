@@ -136,7 +136,7 @@ export class CatalogueStub {
   }
 
   private reviews() {
-    const items = this.types.filter((t) => latest(t).status === "EN_REVUE").map(summary);
+    const items = this.types.filter((t) => latest(t).status === "IN_REVIEW").map(summary);
     return HttpResponse.json<Schemas["TypePage"]>({ items, hasMore: false, nextCursor: null });
   }
 
@@ -155,13 +155,13 @@ export class CatalogueStub {
     if (version.submittedBy === this.session.user) {
       return problem(403, "Vous ne pouvez pas revoir une version que vous avez soumise");
     }
-    if (version.status !== "EN_REVUE") return problem(409, "Version qui n'est plus en revue");
+    if (version.status !== "IN_REVIEW") return problem(409, "Version qui n'est plus en revue");
     if (ifMatch !== etagOf(type, version)) return problem(412, "Version modifiée entre-temps");
     if (body.decision === "APPROVE") {
-      version.status = "PUBLIE";
+      version.status = "PUBLISHED";
       version.effectiveFrom = body.effectiveFrom ?? null;
     } else {
-      version.status = "BROUILLON";
+      version.status = "DRAFT";
       version.reviewReason = body.reason ?? null;
     }
     version.reviewedBy = this.session.user;
@@ -181,7 +181,7 @@ export class CatalogueStub {
     const draft = type && latest(type);
     if (!type || !draft) return notFound();
     if (!this.session.domains.includes(type.ownerDomain)) return problem(403, "Accès refusé");
-    if (draft.status !== "BROUILLON") return problem(409, "Version non modifiable");
+    if (draft.status !== "DRAFT") return problem(409, "Version non modifiable");
     if (ifMatch !== etagOf(type, draft)) return problem(412, "Version modifiée entre-temps");
     const labels = update.definition["labels"] as { fr?: unknown } | undefined;
     if (typeof labels?.fr !== "string" || labels.fr.trim() === "") {
@@ -234,7 +234,7 @@ export class CatalogueStub {
           filenetProperty: null,
           values: [],
           ...body,
-          status: "ACTIF",
+          status: "ACTIVE",
           revision: 0,
           updatedBy: this.session.user,
           updatedAt: new Date().toISOString(),
@@ -326,7 +326,7 @@ export class CatalogueStub {
           code: body.code,
           version: 1,
           domain: this.session.domains[0] ?? "eer",
-          status: "BROUILLON",
+          status: "DRAFT",
           definition: body.definition,
           draftedBy: this.session.user,
           draftedAt: new Date().toISOString(),
@@ -353,7 +353,7 @@ export class CatalogueStub {
         if (!this.session.roles.includes("catalogue-reviseur")) return problem(403, "Accès refusé");
         if (set.draftedBy === this.session.user)
           return problem(403, "Le réviseur d'un jeu d'exigences n'en est pas rédacteur.");
-        set.status = "PUBLIE";
+        set.status = "PUBLISHED";
         set.publishedBy = this.session.user;
         set.publishedAt = new Date().toISOString();
         return HttpResponse.json(set);
@@ -387,7 +387,7 @@ export class CatalogueStub {
     const type = this.findType(code);
     const current = type && latest(type);
     if (!type || !current) return notFound();
-    if (["BROUILLON", "SOUMIS", "EN_REVUE"].includes(current.status)) {
+    if (["DRAFT", "SUBMITTED", "IN_REVIEW"].includes(current.status)) {
       return problem(409, "Un brouillon est déjà en cours");
     }
     const draft = blankDraft(current.version + 1, current.definition);
@@ -404,8 +404,8 @@ export class CatalogueStub {
       (key) => ({ field: `/${key}`, code: "REQUIRED" }),
     );
     if (errors.length > 0) return problem(422, "Contrôles en échec", errors);
-    // Comme le catalogue : contrôles réussis, la version passe directement EN_REVUE.
-    draft.status = "EN_REVUE";
+    // Comme le catalogue : contrôles réussis, la version passe directement IN_REVIEW.
+    draft.status = "IN_REVIEW";
     draft.submittedBy = this.session.user;
     draft.revision += 1;
     return HttpResponse.json(editorOf(type, draft));
@@ -455,7 +455,7 @@ function editorOf(type: MockType, version: MockVersion): Schemas["Editor"] {
 function blankDraft(version: number, definition: Definition): MockVersion {
   return {
     version,
-    status: "BROUILLON",
+    status: "DRAFT",
     effectiveFrom: null,
     submittedBy: null,
     reviewedBy: null,

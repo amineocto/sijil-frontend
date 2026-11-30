@@ -63,9 +63,9 @@ function term(code: string, labelFr: string, terms: Partial<Term> = {}): Term {
     values: [],
     minimum: null,
     maximum: null,
-    personalData: "AUCUNE",
+    personalData: "NONE",
     filenetProperty: null,
-    status: "ACTIF",
+    status: "ACTIVE",
     revision: 0,
     updatedBy: "reprise-adr-0038",
     updatedAt: "2026-11-25T10:00:00Z",
@@ -80,12 +80,12 @@ export function initialTerms(): Term[] {
       format: "DATE",
       definition: "Date au-delà de laquelle la pièce n'est plus valable.",
     }),
-    term("dateFin", "Date de fin", { format: "DATE", status: "DEPRECIE" }),
+    term("dateFin", "Date de fin", { format: "DATE", status: "DEPRECATED" }),
     term("montant", "Montant", { format: "NUMBER", minimum: 0 }),
-    term("numero", "Numéro de la pièce", { maxLength: 200, personalData: "PERSONNELLE" }),
+    term("numero", "Numéro de la pièce", { maxLength: 200, personalData: "PERSONAL" }),
     term("numeroCin", "Numéro de CIN", {
       pattern: "^[A-Z]{1,2}[0-9]{1,6}$",
-      personalData: "PERSONNELLE",
+      personalData: "PERSONAL",
     }),
     term("paysEmission", "Pays d'émission", { format: "ENUM", values: ["MAR", "FRA", "ESP"] }),
   ];
@@ -123,8 +123,8 @@ export const DOMAIN: Schemas["Domain"][] = [
 export const COMPLETE_DEFINITION: Definition = {
   labels: { fr: "Carte d'identité nationale", ar: "البطاقة الوطنية للتعريف" },
   family: "IDENTITE",
-  level: "PERSONNE",
-  parties: { roles: ["TITULAIRE"] },
+  level: "PERSON",
+  parties: { roles: ["HOLDER"] },
   metadataSchema: {
     type: "object",
     required: ["numero"],
@@ -138,14 +138,14 @@ export const COMPLETE_DEFINITION: Definition = {
     },
   },
   validity: { expiresAt: "FROM_METADATA", field: "dateExpiration" },
-  retention: { startEvent: "FIN_RELATION", duration: "P10Y", onExpiry: "NONE" },
+  retention: { startEvent: "END_OF_RELATIONSHIP", duration: "P10Y", onExpiry: "NONE" },
   storage: { bucket: "eer", lossyRecompression: false },
   versioning: { allowed: true, max: 20 },
   formats: ["application/pdf", "image/jpeg"],
   maxSizeMb: 10,
   origins: { channels: ["AGENCE"], domains: ["eer"] },
   processing: { ocr: true },
-  sensitivity: "SENSIBLE",
+  sensitivity: "SENSITIVE",
   visibility: { portfolio: true, subsidiaries: false },
   reuse: { allowed: true },
   filenet: { documentClass: "EER_PER_DOC", typeValue: "CIN" },
@@ -166,7 +166,7 @@ export const REQUIRED_FOR_SUBMISSION = [
 export function initialTypes(): MockType[] {
   const published: MockVersion = {
     version: 1,
-    status: "PUBLIE",
+    status: "PUBLISHED",
     effectiveFrom: "2026-01-01",
     submittedBy: "contributeur.demo",
     reviewedBy: "reviseur.demo",
@@ -184,7 +184,7 @@ export function initialTypes(): MockType[] {
         {
           ...published,
           version: 2,
-          status: "BROUILLON",
+          status: "DRAFT",
           effectiveFrom: null,
           reviewedBy: null,
           reviewReason: "Préciser la base légale de la rétention.",
@@ -211,7 +211,7 @@ export function initialTypes(): MockType[] {
         {
           ...published,
           version: 2,
-          status: "EN_REVUE",
+          status: "IN_REVIEW",
           effectiveFrom: null,
           submittedBy: "contributeur.credit",
           reviewedBy: null,
@@ -259,7 +259,7 @@ export function initialTypes(): MockType[] {
       versions: [
         {
           version: 1,
-          status: "BROUILLON",
+          status: "DRAFT",
           effectiveFrom: null,
           submittedBy: null,
           reviewedBy: null,
@@ -280,7 +280,7 @@ export function initialRequirementSets(): Schemas["RequirementSet"][] {
       code: "CREDIT_IMMO_PARTICULIER",
       version: 1,
       domain: "credit-immo",
-      status: "PUBLIE",
+      status: "PUBLISHED",
       definition: {
         label: "Crédit immobilier particulier",
         requirements: [
@@ -288,9 +288,9 @@ export function initialRequirementSets(): Schemas["RequirementSet"][] {
             id: "identite",
             label: "Pièce d'identité",
             anyOf: ["CIN", "PASSEPORT"],
-            for: { roles: ["TITULAIRE", "CO_TITULAIRE"] },
+            for: { roles: ["HOLDER", "CO_HOLDER"] },
             freshness: "VALID_ON_DATE",
-            minAssurance: "CONTROLE_AUTO",
+            minAssurance: "AUTO_CHECKED",
           },
         ],
       },
@@ -304,7 +304,7 @@ export function initialRequirementSets(): Schemas["RequirementSet"][] {
       code: "EER_OUVERTURE",
       version: 1,
       domain: "eer",
-      status: "BROUILLON",
+      status: "DRAFT",
       definition: {
         label: "Ouverture de compte",
         requirements: [{ id: "identite", anyOf: ["CIN"], freshness: "VALID_ON_DATE" }],

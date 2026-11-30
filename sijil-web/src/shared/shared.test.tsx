@@ -83,7 +83,7 @@ describe("code partagé", () => {
     expect(formatSize(12)).toBe("12 o");
     expect(formatSize(2048)).toBe("2 Ko");
     expect(formatSize(3 * 1024 * 1024)).toBe("3.0 Mo");
-    expect(statusLabel("ACTIF")).toBe("Actif");
+    expect(statusLabel("ACTIVE")).toBe("Actif");
     expect(statusLabel("INCONNU")).toBe("INCONNU");
   });
 

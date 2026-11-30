@@ -79,7 +79,7 @@ describe("Fiche d'un type", () => {
     expect(
       fieldChanges(
         { retention: { duration: "P5Y", startEvent: "CREATION" }, sensitivity: "STANDARD" },
-        { retention: { duration: "P10Y", startEvent: "CREATION" }, sensitivity: "SENSIBLE" },
+        { retention: { duration: "P10Y", startEvent: "CREATION" }, sensitivity: "SENSITIVE" },
       ),
     ).toEqual([
       { rubric: "Rétention", field: "Rétention › Durée", before: "5 ans", after: "10 ans" },

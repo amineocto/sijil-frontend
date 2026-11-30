@@ -33,9 +33,9 @@ export const EMPTY: Values = {
   values: [],
   minimum: "",
   maximum: "",
-  personalData: "AUCUNE",
+  personalData: "NONE",
   filenetProperty: "",
-  status: "ACTIF",
+  status: "ACTIVE",
 };
 
 export function valuesOf(t: Term): Values {

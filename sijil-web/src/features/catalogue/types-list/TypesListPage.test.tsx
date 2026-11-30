@@ -24,7 +24,7 @@ describe("Liste des types", () => {
 
   it("applique les filtres depuis l'URL et les y reflète", async () => {
     const user = userEvent.setup();
-    const { router } = renderAt("/catalogue?status=PUBLIE");
+    const { router } = renderAt("/catalogue?status=PUBLISHED");
     await screen.findByRole("link", { name: "OFFRE_PRET" });
     expect(screen.queryByRole("link", { name: "CIN" })).not.toBeInTheDocument();
 
@@ -96,7 +96,7 @@ function generated(i: number): MockType {
     versions: [
       {
         version: 1,
-        status: "BROUILLON",
+        status: "DRAFT",
         effectiveFrom: null,
         submittedBy: null,
         reviewedBy: null,

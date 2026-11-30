@@ -168,7 +168,7 @@ describe("Rubriques de l'éditeur : saisie", () => {
 
   it("règle la visibilité, la réutilisation et la correspondance FileNet", async () => {
     const { user, panel } = await openRubric("Sensibilité et visibilité");
-    await user.selectOptions(within(panel).getByLabelText(/Sensibilité/), "SENSIBLE");
+    await user.selectOptions(within(panel).getByLabelText(/Sensibilité/), "SENSITIVE");
     await user.click(within(panel).getByRole("switch", { name: /portefeuille client/ }));
     await user.click(within(panel).getByRole("switch", { name: /filiales/ }));
     await user.click(within(panel).getByRole("switch", { name: /Réutilisable/ }));
@@ -179,7 +179,7 @@ describe("Rubriques de l'éditeur : saisie", () => {
     await save(user);
 
     expect(definition()).toMatchObject({
-      sensitivity: "SENSIBLE",
+      sensitivity: "SENSITIVE",
       visibility: { portfolio: true, subsidiaries: true },
       reuse: { allowed: true },
       filenet: { documentClass: "Kyc", typeValue: "RIB" },

@@ -128,7 +128,7 @@ describe("Dépôt", () => {
       http.get("/api/documents/:id/reception", ({ params }) =>
         HttpResponse.json({
           id: params["id"],
-          status: "REJETE_TECHNIQUE",
+          status: "TECHNICALLY_REJECTED",
           lastVersion: 1,
           pendingVersion: false,
           revision: 2,
@@ -151,7 +151,7 @@ describe("Dépôt", () => {
         calls += 1;
         return HttpResponse.json({
           id: params["id"],
-          status: calls > 1 ? "ACTIF" : "EN_QUARANTAINE",
+          status: calls > 1 ? "ACTIVE" : "QUARANTINED",
           lastVersion: 1,
           pendingVersion: false,
           revision: calls,

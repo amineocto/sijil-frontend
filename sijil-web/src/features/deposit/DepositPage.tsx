@@ -127,7 +127,7 @@ function Form({ type }: { type: TypeVersion }) {
   const [partyType, setPartyType] = useState<PartyType>(
     PARTY_OPTIONS.some((o) => o.value === params.get("partieType"))
       ? (params.get("partieType") as PartyType)
-      : "CLIENT",
+      : "CUSTOMER",
   );
   const [partyId, setPartyId] = useState(params.get("partie") ?? "");
   const [file, setFile] = useState<File | null>(null);
@@ -145,7 +145,7 @@ function Form({ type }: { type: TypeVersion }) {
           params: { header: { "Idempotency-Key": key } },
           body: {
             uploadSession: session,
-            parties: [{ type: partyType, id: partyId.trim(), role: "TITULAIRE" }],
+            parties: [{ type: partyType, id: partyId.trim(), role: "HOLDER" }],
             metadata: toMetadata(fields, values),
           },
         }),

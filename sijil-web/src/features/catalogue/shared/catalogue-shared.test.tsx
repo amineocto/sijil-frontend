@@ -41,7 +41,7 @@ describe("code partagé", () => {
     expect(rubriqueOf("/formats/0").label).toBe("Stockage");
     expect(rubriqueOf("/inconnu").label).toBe("Identité");
     expect(errorLabel("REQUIRED")).toBe("obligatoire");
-    expect(errorLabel("AUTRE")).toBe("AUTRE");
+    expect(errorLabel("OTHER")).toBe("OTHER");
   });
 
   it("réserve la contribution aux contributeurs du parcours", () => {

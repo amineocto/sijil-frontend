@@ -8,19 +8,19 @@ export type CompletenessParty = Schemas["CompletenessParty"];
 export type CompletenessState = Schemas["CompletenessState"];
 
 export const STATE_LABELS: Record<CompletenessState, string> = {
-  SATISFAITE: "Satisfaite",
-  MANQUANTE: "Manquante",
-  EXPIREE: "Expirée",
-  INSUFFISANTE: "Insuffisante",
-  NON_APPLICABLE: "Sans objet",
+  SATISFIED: "Satisfaite",
+  MISSING: "Manquante",
+  EXPIRED: "Expirée",
+  INSUFFICIENT: "Insuffisante",
+  NOT_APPLICABLE: "Sans objet",
 };
 
 export const STATE_COLORS: Record<CompletenessState, TagVariant> = {
-  SATISFAITE: "success",
-  MANQUANTE: "danger",
-  EXPIREE: "warning",
-  INSUFFISANTE: "warning",
-  NON_APPLICABLE: "default",
+  SATISFIED: "success",
+  MISSING: "danger",
+  EXPIRED: "warning",
+  INSUFFICIENT: "warning",
+  NOT_APPLICABLE: "default",
 };
 
 export const ROLE_LABELS: Record<CompletenessParty["role"], string> = PARTY_ROLE_LABELS;

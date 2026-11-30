@@ -45,7 +45,7 @@ export function TermForm({
   } = useRefusedSubmit(Object.keys(problems).length);
   const [confirmingWithdrawal, setConfirmingWithdrawal] = useState(false);
   const withdrawsTheTerm =
-    current !== undefined && current.status !== "RETIRE" && v.status === "RETIRE";
+    current !== undefined && current.status !== "WITHDRAWN" && v.status === "WITHDRAWN";
   const shown = (key: string) => (checked ? problems[key] : undefined);
 
   const save = useMutation({

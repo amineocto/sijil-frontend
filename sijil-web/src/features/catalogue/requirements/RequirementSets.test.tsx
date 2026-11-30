@@ -59,9 +59,9 @@ describe("Exigences documentaires (L7-04)", () => {
           id: "piece-d-identite",
           label: "Pièce d'identité",
           anyOf: ["CIN", "PASSEPORT"],
-          for: { roles: ["TITULAIRE"] },
+          for: { roles: ["HOLDER"] },
           freshness: "VALID_ON_DATE",
-          minAssurance: "CONTROLE_AUTO",
+          minAssurance: "AUTO_CHECKED",
         },
         {
           id: "releve-d-identite-bancaire",

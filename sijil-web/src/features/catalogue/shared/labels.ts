@@ -2,22 +2,22 @@ import type { TagVariant } from "@/shared/ui";
 import type { TypeStatus } from "@/shared/api";
 
 export const STATUS_LABELS: Record<TypeStatus, string> = {
-  BROUILLON: "Brouillon",
-  SOUMIS: "Soumis",
-  EN_REVUE: "En revue",
-  PUBLIE: "Publié",
-  DEPRECIE: "Déprécié",
-  RETIRE: "Retiré",
+  DRAFT: "Brouillon",
+  SUBMITTED: "Soumis",
+  IN_REVIEW: "En revue",
+  PUBLISHED: "Publié",
+  DEPRECATED: "Déprécié",
+  WITHDRAWN: "Retiré",
 };
 
 /** Variante de l'étiquette `@awb/ui` de chaque statut. */
 export const STATUS_COLORS: Record<TypeStatus, TagVariant> = {
-  BROUILLON: "default",
-  SOUMIS: "info",
-  EN_REVUE: "primary",
-  PUBLIE: "success",
-  DEPRECIE: "warning",
-  RETIRE: "danger",
+  DRAFT: "default",
+  SUBMITTED: "info",
+  IN_REVIEW: "primary",
+  PUBLISHED: "success",
+  DEPRECATED: "warning",
+  WITHDRAWN: "danger",
 };
 
 const ERROR_LABELS: Record<string, string> = {

@@ -23,7 +23,7 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
 
     await user.type(screen.getByLabelText("Rechercher"), "date");
     expect(within(table).getAllByRole("row")).toHaveLength(3);
-    await user.selectOptions(screen.getByLabelText("Statut"), "DEPRECIE");
+    await user.selectOptions(screen.getByLabelText("Statut"), "DEPRECATED");
     expect(within(table).getByRole("row", { name: /dateFin/ })).toBeVisible();
     expect(within(table).queryByRole("row", { name: /dateExpiration/ })).toBeNull();
     await user.type(screen.getByLabelText("Rechercher"), "zzz");
@@ -61,7 +61,7 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     await user.selectOptions(within(form).getByLabelText(/^Format/), "ENUM");
     await user.type(within(form).getByLabelText("Valeurs permises"), "CELIBATAIRE{Enter}");
     await user.type(within(form).getByLabelText("Valeurs permises"), "MARIE{Enter}");
-    await user.selectOptions(within(form).getByLabelText(/^Donnée personnelle/), "SENSIBLE");
+    await user.selectOptions(within(form).getByLabelText(/^Donnée personnelle/), "SENSITIVE");
     await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent(
@@ -70,7 +70,7 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     expect(stub.terms.find((t) => t.code === "situationFamiliale")).toMatchObject({
       format: "ENUM",
       values: ["CELIBATAIRE", "MARIE"],
-      personalData: "SENSIBLE",
+      personalData: "SENSITIVE",
       updatedBy: "data-office.demo",
     });
 
@@ -100,13 +100,13 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     await user.type(within(form).getByLabelText("Longueur maximale"), "8");
     await user.type(within(form).getByLabelText(/^Définition/), "Numéro de la CIN électronique.");
     await user.type(within(form).getByLabelText(/^Propriété FileNet/), "AWB_NumCin");
-    await user.selectOptions(within(form).getByLabelText(/^Statut/), "DEPRECIE");
+    await user.selectOptions(within(form).getByLabelText(/^Statut/), "DEPRECATED");
     await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("est déprécié");
     expect(stub.terms.find((t) => t.code === "numeroCin")).toMatchObject({
       revision: 1,
-      status: "DEPRECIE",
+      status: "DEPRECATED",
       maxLength: 8,
       definition: "Numéro de la CIN électronique.",
       filenetProperty: "AWB_NumCin",
@@ -128,21 +128,21 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
 
     await user.click(await screen.findByRole("button", { name: "Modifier numeroCin" }));
     const form = await screen.findByRole("form", { name: "Modification du terme numeroCin" });
-    await user.selectOptions(within(form).getByLabelText(/^Statut/), "RETIRE");
+    await user.selectOptions(within(form).getByLabelText(/^Statut/), "WITHDRAWN");
     await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
 
     const confirmation = screen.getByRole("alertdialog", { name: /^Retirer le terme / });
     expect(confirmation).toHaveTextContent("Cette action est définitive");
     await user.click(within(confirmation).getByRole("button", { name: "Annuler" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    expect(stub.terms.find((t) => t.code === "numeroCin")?.status).toBe("ACTIF");
+    expect(stub.terms.find((t) => t.code === "numeroCin")?.status).toBe("ACTIVE");
 
     await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
     await user.click(
       within(screen.getByRole("alertdialog")).getByRole("button", { name: "Retirer le terme" }),
     );
     await screen.findByRole("status");
-    expect(stub.terms.find((t) => t.code === "numeroCin")?.status).toBe("RETIRE");
+    expect(stub.terms.find((t) => t.code === "numeroCin")?.status).toBe("WITHDRAWN");
   });
 
   it("contrôle un terme comme le contrat avant l'envoi", () => {
@@ -158,9 +158,9 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
       values: [],
       minimum: "",
       maximum: "",
-      personalData: "AUCUNE" as const,
+      personalData: "NONE" as const,
       filenetProperty: "",
-      status: "ACTIF" as const,
+      status: "ACTIVE" as const,
     };
     expect(termProblems(base, true)).toEqual({});
     expect(termProblems({ ...base, code: "Numero", maxLength: "0", pattern: "[a-" }, true)).toEqual(

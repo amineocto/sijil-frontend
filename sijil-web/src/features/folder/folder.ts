@@ -4,7 +4,7 @@ import type { DocumentView } from "@/shared/types";
 export const FAMILY_LABELS: Record<string, string> = {
   IDENTITE: "Identité",
   REVENUS: "Revenus",
-  COMPTE: "Compte",
+  ACCOUNT: "Compte",
   CONTRAT: "Contrats",
   CREDIT: "Crédit",
   GARANTIE: "Garanties",
@@ -30,9 +30,9 @@ export interface FamilyGroup {
 export const SOON_DAYS = 30;
 
 export type Validity =
-  | { state: "VALIDE"; until: string }
+  | { state: "VALID"; until: string }
   | { state: "BIENTOT"; until: string; days: number }
-  | { state: "EXPIREE"; until: string }
+  | { state: "EXPIRED"; until: string }
   | { state: "SANS_ECHEANCE" };
 
 /** Validité d'une pièce d'après sa métadonnée `dateExpiration` (date ISO), au jour donné. */
@@ -43,9 +43,9 @@ export function validity(document: DocumentView, today: Date): Validity {
   const until = new Date(`${raw}T00:00:00Z`);
   const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
   const days = Math.round((until.getTime() - start) / 86_400_000);
-  if (days < 0) return { state: "EXPIREE", until: raw };
+  if (days < 0) return { state: "EXPIRED", until: raw };
   if (days < SOON_DAYS) return { state: "BIENTOT", until: raw, days };
-  return { state: "VALIDE", until: raw };
+  return { state: "VALID", until: raw };
 }
 
 export function familyLabel(family: string): string {

@@ -1,8 +1,8 @@
 /** Formes rendues par le BFF, reprises de `contracts/sijil-api.yaml` et `sijil-catalogue.yaml`. */
 
-export type PartyType = "CLIENT" | "PERSONNE" | "COMPTE";
+export type PartyType = "CUSTOMER" | "PERSON" | "ACCOUNT";
 export type PartyRole =
-  "TITULAIRE" | "CO_TITULAIRE" | "GARANT" | "MANDATAIRE" | "REPRESENTANT_LEGAL" | "AUTRE";
+  "HOLDER" | "CO_HOLDER" | "GUARANTOR" | "PROXY" | "LEGAL_REPRESENTATIVE" | "OTHER";
 
 export interface Party {
   type: PartyType;
@@ -16,14 +16,14 @@ export interface DocumentView {
   typeVersion: number;
   domain: string;
   status: string;
-  sensitivity: "STANDARD" | "SENSIBLE" | "RESTREINT";
+  sensitivity: "STANDARD" | "SENSITIVE" | "RESTRICTED";
   currentVersion: number;
   createdAt: string;
   parties: Party[];
   metadata: Record<string, unknown>;
   content: { mediaType: string; size: number; sha256: string };
   /** Écart entre le type déclaré et le type détecté par les traitements (lot 5). */
-  verification?: { status: "A_VERIFIER"; detectedType: string };
+  verification?: { status: "TO_VERIFY"; detectedType: string };
   /** Restitué dans le portefeuille client 360 (ADR 0025) ; fiche seulement. */
   sharedInPortfolio?: boolean;
 }
@@ -50,7 +50,7 @@ export interface DocumentPage {
 export interface Version {
   number: number;
   receivedAt: string;
-  status: "EN_QUARANTAINE" | "ACTIF" | "REJETE_TECHNIQUE";
+  status: "QUARANTINED" | "ACTIVE" | "TECHNICALLY_REJECTED";
   current: boolean;
   mediaType: string;
   size: number;

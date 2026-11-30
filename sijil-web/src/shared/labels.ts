@@ -1,30 +1,30 @@
 export const STATUS_LABELS: Record<string, string> = {
-  EN_QUARANTAINE: "En contrôle",
-  ACTIF: "Actif",
-  REJETE_TECHNIQUE: "Rejeté au contrôle",
-  SUPPRIME_LOGIQUE: "Supprimé",
-  RETENTION_ECHUE: "Rétention échue",
+  QUARANTINED: "En contrôle",
+  ACTIVE: "Actif",
+  TECHNICALLY_REJECTED: "Rejeté au contrôle",
+  SOFT_DELETED: "Supprimé",
+  RETENTION_EXPIRED: "Rétention échue",
 };
 
 export const SENSITIVITY_LABELS: Record<string, string> = {
   STANDARD: "Standard",
-  SENSIBLE: "Sensible",
-  RESTREINT: "Restreint",
+  SENSITIVE: "Sensible",
+  RESTRICTED: "Restreint",
 };
 
 export const PARTY_TYPE_LABELS: Record<string, string> = {
-  CLIENT: "Client",
-  PERSONNE: "Personne",
-  COMPTE: "Compte",
+  CUSTOMER: "Client",
+  PERSON: "Personne",
+  ACCOUNT: "Compte",
 };
 
 export const PARTY_ROLE_LABELS: Record<string, string> = {
-  TITULAIRE: "Titulaire",
-  CO_TITULAIRE: "Co-titulaire",
-  GARANT: "Garant",
-  MANDATAIRE: "Mandataire",
-  REPRESENTANT_LEGAL: "Représentant légal",
-  AUTRE: "Autre",
+  HOLDER: "Titulaire",
+  CO_HOLDER: "Co-titulaire",
+  GUARANTOR: "Garant",
+  PROXY: "Mandataire",
+  LEGAL_REPRESENTATIVE: "Représentant légal",
+  OTHER: "Autre",
 };
 
 /** Choix du type de partie, dans l'ordre des libellés. */
