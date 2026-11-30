@@ -98,7 +98,7 @@ describe("Éditeur de brouillon", () => {
     await user.click(screen.getByRole("tab", { name: "Rétention" }));
     const panel = screen.getByRole("tabpanel", { name: "Rétention" });
 
-    await user.type(within(panel).getByLabelText(/Politique de rétention/), "kyc_10a");
+    await user.type(within(panel).getByLabelText(/Politique de rétention/), "kyc_10y");
     await user.selectOptions(
       within(panel).getByLabelText(/Point de départ/),
       "END_OF_RELATIONSHIP",
@@ -111,7 +111,7 @@ describe("Éditeur de brouillon", () => {
 
     expect(await screen.findByRole("status")).toHaveTextContent("Brouillon enregistré");
     expect(draftOf("RIB")?.definition["retention"]).toEqual({
-      policy: "KYC_10A",
+      policy: "KYC_10Y",
       startEvent: "END_OF_RELATIONSHIP",
       duration: "P10Y",
       onExpiry: "NONE",

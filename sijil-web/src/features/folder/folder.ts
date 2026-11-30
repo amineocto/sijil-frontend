@@ -7,10 +7,10 @@ export const FAMILY_LABELS: Record<string, string> = {
   ACCOUNT: "Compte",
   CONTRACT: "Contrats",
   CREDIT: "Crédit",
-  GARANTIE: "Garanties",
-  ENTREPRISE: "Entreprise",
-  MANDAT: "Mandats",
-  CONTENTIEUX: "Contentieux",
+  COLLATERAL: "Garanties",
+  COMPANY: "Entreprise",
+  MANDATE: "Mandats",
+  LITIGATION: "Contentieux",
 };
 
 const OTHER = "AUTRES";

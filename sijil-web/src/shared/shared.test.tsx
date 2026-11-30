@@ -59,7 +59,7 @@ describe("code partagé", () => {
     expect(fields.map((f) => [f.name, f.kind, f.required])).toEqual([
       ["documentNumber", "text", true],
       ["expirationDate", "date", false],
-      ["nationalite", "choice", false],
+      ["nationality", "choice", false],
       ["pages", "number", false],
       ["recto", "boolean", false],
     ]);
@@ -78,7 +78,7 @@ describe("code partagé", () => {
 
   it("rend lisibles les noms de champ sans libellé et les dates ISO", () => {
     expect(humanize("expirationDate")).toBe("Expiration date");
-    expect(humanize("numero_titre")).toBe("Numero titre");
+    expect(humanize("title_number")).toBe("Title number");
     expect(displayValue("2030-06-30")).toBe("30/06/2030");
     expect(displayValue("AB123456")).toBe("AB123456");
     expect(displayValue(1200.5)).toBe("1200.5");

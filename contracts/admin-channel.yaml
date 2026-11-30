@@ -8,7 +8,7 @@ info:
 
     BFF unique du front `sijil-web` (documents et catalogue), endpoints par écran (09-fronts.md,
     L4E-02, L3B-02, ADR 0032). 2.0.0 : la session réunit les rôles des documents et du catalogue,
-    et `parcours` devient une liste ; les écrans du catalogue (`/api/parcours`, `/api/types/**`,
+    et `domains` est une liste ; les écrans du catalogue (`/api/domains`, `/api/types/**`,
     `/api/reviews`) viennent de l'ancien `sijil-catalogue-bff`, aux mêmes chemins.
 
     Authentification (ADR 0011, O4) :

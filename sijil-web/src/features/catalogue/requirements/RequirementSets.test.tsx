@@ -22,18 +22,18 @@ describe("Exigences documentaires (L7-04)", () => {
   it("crée un brouillon et ouvre son éditeur", async () => {
     const user = userEvent.setup();
     const { router } = renderAt("/catalogue/exigences/nouveau");
-    await user.type(await screen.findByLabelText(/Code du jeu/), "pret_auto");
+    await user.type(await screen.findByLabelText(/Code du jeu/), "car_loan");
     await user.type(screen.getByLabelText(/Libellé du jeu/), "Prêt automobile");
     await user.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
 
-    expect(await screen.findByText("Jeu PRET_AUTO, version 1")).toBeVisible();
-    expect(router.state.location.pathname).toBe("/catalogue/exigences/PRET_AUTO/versions/1");
+    expect(await screen.findByText("Jeu CAR_LOAN, version 1")).toBeVisible();
+    expect(router.state.location.pathname).toBe("/catalogue/exigences/CAR_LOAN/versions/1");
   });
 
   it("décrit les exigences dans un formulaire et signale ce qui manque", async () => {
     const user = userEvent.setup();
     renderAt("/catalogue/exigences/nouveau");
-    await user.type(await screen.findByLabelText(/Code du jeu/), "pret_auto");
+    await user.type(await screen.findByLabelText(/Code du jeu/), "car_loan");
     await user.click(screen.getByRole("button", { name: "Ajouter une exigence" }));
     const card = screen.getByRole("region", { name: "Exigence 2" });
     await user.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
@@ -51,8 +51,8 @@ describe("Exigences documentaires (L7-04)", () => {
     await user.selectOptions(within(filled).getByLabelText("Fraîcheur"), "PERIOD");
     await user.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
 
-    await screen.findByText("Jeu PRET_AUTO, version 1");
-    expect(stub.requirementSets.find((r) => r.code === "PRET_AUTO")?.definition).toEqual({
+    await screen.findByText("Jeu CAR_LOAN, version 1");
+    expect(stub.requirementSets.find((r) => r.code === "CAR_LOAN")?.definition).toEqual({
       label: "Prêt automobile",
       requirements: [
         {

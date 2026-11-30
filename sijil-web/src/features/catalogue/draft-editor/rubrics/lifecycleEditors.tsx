@@ -91,7 +91,7 @@ export function RetentionEditor({ form }: { form: Form }) {
     <div className="grid gap-4 md:grid-cols-2">
       <TextField
         label="Politique de rétention"
-        description="Facultative : code d'une politique validée par la conformité, par exemple KYC_10A. Si vous en citez une, ses termes remplacent ceux saisis ici à la soumission."
+        description="Facultative : code d'une politique validée par la conformité, par exemple KYC_10Y. Si vous en citez une, ses termes remplacent ceux saisis ici à la soumission."
         value={text(r["policy"])}
         onChange={(e) => {
           update({ policy: e.currentTarget.value.toUpperCase() });

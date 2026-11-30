@@ -42,7 +42,7 @@ export function idProblem(
 }
 
 export const CODE_HINT =
-  "Majuscule d'abord, puis majuscules, chiffres ou _ (2 à 64), par exemple CARTE_SEJOUR";
+  "Majuscule d'abord, puis majuscules, chiffres ou _ (2 à 64), par exemple RESIDENCE_PERMIT";
 export const PARTY_ID_HINT = "Lettres, chiffres, _ - ou : (64 au plus), sans espace";
 export const EXTERNAL_ID_HINT = "Lettres, chiffres, _ ou - (32 au plus), sans espace";
 

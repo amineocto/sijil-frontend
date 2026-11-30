@@ -38,6 +38,26 @@ describe("Fiche document", () => {
     expect(await screen.findByText("Aucun usage")).toBeInTheDocument();
   });
 
+  it("libelle les métadonnées avec le titre que le type définit", async () => {
+    renderAt(OWN);
+
+    const metadata = await screen.findByRole("table", { name: "Métadonnées" });
+
+    expect(await within(metadata).findByRole("rowheader", { name: "Numéro" })).toBeInTheDocument();
+    expect(within(metadata).queryByText("Document number")).not.toBeInTheDocument();
+  });
+
+  it("garde un libellé de repli quand le type n'est pas lisible", async () => {
+    server.use(http.get("/api/document-types/:code", () => HttpResponse.json({}, { status: 404 })));
+    renderAt(OWN);
+
+    const metadata = await screen.findByRole("table", { name: "Métadonnées" });
+
+    expect(
+      await within(metadata).findByRole("rowheader", { name: "Document number" }),
+    ).toBeInTheDocument();
+  });
+
   it("signale un document partagé dans le portefeuille client 360 (ADR 0025)", async () => {
     const first = renderAt(OWN);
     expect(await screen.findByRole("table", { name: "Métadonnées" })).toBeInTheDocument();

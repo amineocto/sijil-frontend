@@ -42,7 +42,7 @@ const RULES: {
   {
     pointer: "/retention/policy",
     label: "Politique de rétention",
-    check: (v) => pattern(v, UPPER_CODE, "Majuscules, chiffres et _ , par exemple KYC_10A"),
+    check: (v) => pattern(v, UPPER_CODE, "Majuscules, chiffres et _ , par exemple KYC_10Y"),
   },
   {
     pointer: "/retention/eventCode",

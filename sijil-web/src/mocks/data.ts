@@ -34,7 +34,7 @@ export const CIN: TypeVersion = {
           pattern: "^[A-Z]{1,2}[0-9]{1,6}$",
         },
         expirationDate: { type: "string", format: "date", title: "Date d'expiration" },
-        nationalite: { type: "string", title: "Nationalité", enum: ["MA", "FR", "ES"] },
+        nationality: { type: "string", title: "Nationalité", enum: ["MA", "FR", "ES"] },
         pages: { type: "integer", title: "Nombre de pages" },
         recto: { type: "boolean", title: "Recto seulement" },
       },

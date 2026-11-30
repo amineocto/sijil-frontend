@@ -5,7 +5,7 @@ import { LoadingState } from "@sijil/ui-kit";
 import { AccessFields, accessProblem } from "@/shared/AccessFields";
 import { accessHeaders, type Access } from "@/shared/access";
 import { api, callWithETag, isApiError } from "@/shared/api";
-import { displayValue, humanize } from "@/shared/metadata";
+import { displayValue } from "@/shared/metadata";
 import {
   formatDate,
   formatSize,
@@ -21,6 +21,7 @@ import { DocumentActions } from "@/features/document/DocumentActions";
 import { typeLabel } from "@/features/folder/folder";
 import { useTypeIndex } from "@/features/folder/typeIndex";
 import { DocumentHistory } from "@/features/document/DocumentHistory";
+import { useMetadataLabel } from "@/features/document/metadataLabels";
 import { Preview } from "@/features/document/Preview";
 import { Button, Heading, Notice, Panel, Table, Tabs, Tag, Td, Th } from "@/shared/ui";
 import { KeyValues, Page, Section } from "@/shared/ui/page";
@@ -137,6 +138,7 @@ function Sheet({
 }) {
   const session = useSession();
   const types = useTypeIndex();
+  const metadataLabel = useMetadataLabel(document.documentType);
   if (session.isPending) return <LoadingState />;
   const heading = title ?? typeLabel(document.documentType, types);
   const tags = (
@@ -188,7 +190,7 @@ function Sheet({
                 {Object.entries(document.metadata).map(([name, value]) => (
                   <tr key={name}>
                     <Th scope="row" className="w-2/5 bg-white font-medium text-gray-600">
-                      {humanize(name)}
+                      {metadataLabel(name)}
                     </Th>
                     <Td>{displayValue(value)}</Td>
                   </tr>

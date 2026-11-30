@@ -128,13 +128,13 @@ export const SENSITIVITY_ICONS: Record<string, LucideIcon> = {
 export const FAMILY_ICONS: Record<string, LucideIcon> = {
   IDENTITY: IdCard,
   INCOME: Wallet,
-  COMPTE: Landmark,
+  ACCOUNT: Landmark,
   CREDIT: HandCoins,
   CONTRACT: FileSignature,
-  GARANTIE: House,
-  ENTREPRISE: Building2,
-  MANDAT: UserCheck,
-  CONTENTIEUX: Gavel,
+  COLLATERAL: House,
+  COMPANY: Building2,
+  MANDATE: UserCheck,
+  LITIGATION: Gavel,
 };
 
 /** État du cycle de vie d'un document. */

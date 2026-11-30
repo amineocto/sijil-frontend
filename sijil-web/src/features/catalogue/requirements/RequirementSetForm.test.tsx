@@ -215,7 +215,7 @@ describe("Formulaire d'un jeu d'exigences", () => {
     );
     const user = userEvent.setup();
     renderAt("/catalogue/exigences/nouveau");
-    await user.type(await screen.findByLabelText(/Code du jeu/), "pret_auto");
+    await user.type(await screen.findByLabelText(/Code du jeu/), "car_loan");
     await user.type(screen.getByLabelText(/Libellé du jeu/), "Prêt automobile");
     await user.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
 
