@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useNavigate } from "react-router";
-import { dossierPath } from "@/features/dossier/paths";
+import { folderPath } from "@/features/folder/paths";
 import { PARTY_OPTIONS } from "@/shared/labels";
 import type { PartyType } from "@/shared/types";
 import { Chevron, SearchIcon } from "@/shared/ui/icons";
@@ -31,7 +31,7 @@ export function PartyLookup({
       onSubmit={(event) => {
         event.preventDefault();
         const value = id.trim();
-        if (value) void navigate(dossierPath(type, value));
+        if (value) void navigate(folderPath(type, value));
       }}
     >
       <label className="sr-only" htmlFor={`${prefix}-type`}>

@@ -8,7 +8,7 @@ import {
   VisibilityEditor,
 } from "@/features/catalogue/draft-editor/rubrics/editors";
 import { MetadataEditor } from "@/features/catalogue/draft-editor/rubrics/metadata";
-import { FAMILY_LABELS } from "@/features/dossier/dossier";
+import { FAMILY_LABELS } from "@/features/folder/folder";
 import { PARTY_TYPE_LABELS, SENSITIVITY_LABELS } from "@/shared/labels";
 import { Notice, SelectField, Tabs, TextAreaField, TextField } from "@/shared/ui";
 import { CodeIcon, RUBRIC_ICONS } from "@/shared/ui/icons";

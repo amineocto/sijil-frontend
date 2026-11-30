@@ -31,13 +31,13 @@ const screens: RouteObject[] = [
   {
     path: "dossiers/:partyType/:partyId",
     lazy: async () => ({
-      Component: (await import("@/features/dossier/DossierPage")).DossierPage,
+      Component: (await import("@/features/folder/FolderPage")).FolderPage,
     }),
   },
   {
     path: "dossiers/:partyType/:partyId/completude",
     lazy: async () => ({
-      Component: (await import("@/features/dossier/DossierPage")).DossierCompletenessPage,
+      Component: (await import("@/features/folder/FolderPage")).FolderCompletenessPage,
     }),
   },
   {

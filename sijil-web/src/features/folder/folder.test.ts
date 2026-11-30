@@ -1,6 +1,6 @@
 import { document } from "@/mocks/data";
-import { groupByFamily, typeLabel, validity } from "./dossier";
-import { dossierPath, partyTypeOf } from "./paths";
+import { groupByFamily, typeLabel, validity } from "./folder";
+import { folderPath, partyTypeOf } from "./paths";
 
 const TODAY = new Date("2026-11-24T10:00:00Z");
 const expiring = (date: string) => document("d", "eer", "STANDARD", { dateExpiration: date });
@@ -47,7 +47,7 @@ describe("Dossier : règles d'affichage", () => {
   });
 
   it("met la partie dans l'adresse du dossier et l'en relit", () => {
-    expect(dossierPath("CLIENT", "CLI/42")).toBe("/dossiers/client/CLI%2F42");
+    expect(folderPath("CLIENT", "CLI/42")).toBe("/dossiers/client/CLI%2F42");
     expect(partyTypeOf("personne")).toBe("PERSONNE");
     expect(partyTypeOf("inconnu")).toBeUndefined();
   });

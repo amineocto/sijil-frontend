@@ -7,7 +7,7 @@ const SEGMENTS: Record<PartyType, string> = {
 };
 
 /** Adresse du dossier d'une partie : `/dossiers/client/CLI-42`. */
-export function dossierPath(type: PartyType, id: string): string {
+export function folderPath(type: PartyType, id: string): string {
   return `/dossiers/${SEGMENTS[type]}/${encodeURIComponent(id)}`;
 }
 

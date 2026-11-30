@@ -1,6 +1,6 @@
 import { RUBRIQUES, topLevelKey } from "@/features/catalogue/shared/rubriques";
 import { canonical } from "@/features/catalogue/type-sheet/diff";
-import { FAMILY_LABELS } from "@/features/dossier/dossier";
+import { FAMILY_LABELS } from "@/features/folder/folder";
 import { PARTY_ROLE_LABELS, PARTY_TYPE_LABELS, SENSITIVITY_LABELS } from "@/shared/labels";
 
 /** Un champ modifié entre deux définitions, dit dans les mots de l'éditeur (pas de JSON). */

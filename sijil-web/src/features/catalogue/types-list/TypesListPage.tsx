@@ -5,7 +5,7 @@ import { EmptyState } from "@sijil/ui-kit";
 import { api, call, type TypeStatus } from "@/shared/api";
 import { STATUS_LABELS } from "@/features/catalogue/shared/labels";
 import { DataTable, Page } from "@/shared/ui/page";
-import { familyLabel } from "@/features/dossier/dossier";
+import { familyLabel } from "@/features/folder/folder";
 import { QueryState } from "@/shared/QueryState";
 import { canContributeToCatalogue, useSession } from "@/shared/session";
 import { StatusBadge } from "@/features/catalogue/shared/StatusBadge";

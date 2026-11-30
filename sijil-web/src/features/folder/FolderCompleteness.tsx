@@ -24,7 +24,7 @@ export function score(result: CompletenessResult): { satisfied: number; total: n
  * Complétude du dossier : un jeu d'exigences publié, évalué pour la partie du dossier (titulaire),
  * en jauge, avec les pièces qui manquent et le détail à la demande.
  */
-export function DossierCompleteness({
+export function FolderCompleteness({
   partyType,
   partyId,
 }: {

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { TypeInfo } from "@/features/dossier/dossier";
+import type { TypeInfo } from "@/features/folder/folder";
 import { api, call } from "@/shared/api";
 
 /** Pages de types lues au plus. */

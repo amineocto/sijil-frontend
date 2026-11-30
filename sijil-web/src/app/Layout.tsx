@@ -3,7 +3,7 @@ import { Avatar } from "@awb/ui";
 import awbLogo from "@awb-logo";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useCollapsedMenu } from "@/app/menu";
-import { PartyLookup } from "@/features/dossier/PartyLookup";
+import { PartyLookup } from "@/features/folder/PartyLookup";
 import { hasSeenTour, markTourSeen, tourSettings } from "@/features/tour/seen";
 import { profileLabel, tourSteps } from "@/features/tour/steps";
 import { logout } from "@/shared/logout";

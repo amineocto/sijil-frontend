@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Avatar } from "@awb/ui";
 import { Link, useNavigate } from "react-router";
 import { CompletenessPanel } from "@/features/completeness/CompletenessPanel";
-import { dossierPath } from "@/features/dossier/paths";
-import { recentDossiers } from "@/shared/recentDossiers";
+import { folderPath } from "@/features/folder/paths";
+import { recentFolders } from "@/shared/recentFolders";
 import { FullTextSearch } from "@/features/search/FullTextSearch";
 import { formatDate, PARTY_OPTIONS, PARTY_TYPE_LABELS } from "@/shared/labels";
 import { useSession } from "@/shared/session";
@@ -13,7 +13,7 @@ import { Page, Section } from "@/shared/ui/page";
 import { textProblem } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 
-export type SearchMode = "dossier" | "texte" | "completude";
+export type SearchMode = "folder" | "texte" | "completude";
 
 const TABS = [
   { label: "Dossier", to: "/", end: true },
@@ -26,10 +26,10 @@ const TABS = [
  * le contenu des documents, ou évaluer la complétude d'un dossier à plusieurs parties. Chaque mode
  * est un onglet d'écran, avec son adresse.
  */
-export function SearchPage({ mode = "dossier" }: { mode?: SearchMode }) {
+export function SearchPage({ mode = "folder" }: { mode?: SearchMode }) {
   return (
     <Page title="Rechercher" tabs={TABS} tabsLabel="Modes de recherche" width="wide">
-      {mode === "dossier" && <DossierLookup />}
+      {mode === "folder" && <FolderLookup />}
       {mode === "texte" && <FullTextSearch />}
       {mode === "completude" && <CompletenessPanel />}
     </Page>
@@ -39,7 +39,7 @@ export function SearchPage({ mode = "dossier" }: { mode?: SearchMode }) {
 export const FullTextSearchPage = () => <SearchPage mode="texte" />;
 export const CompletenessSearchPage = () => <SearchPage mode="completude" />;
 
-function DossierLookup() {
+function FolderLookup() {
   const navigate = useNavigate();
   const [type, setType] = useState<PartyType>("CLIENT");
   const [id, setId] = useState("");
@@ -47,7 +47,7 @@ function DossierLookup() {
   const problem = textProblem(id, { required: true, max: 64 });
   const { container: formRef, refuse, summary: problemSummary } = useRefusedSubmit(problem ? 1 : 0);
   const session = useSession();
-  const recents = recentDossiers(session.data?.user);
+  const recents = recentFolders(session.data?.user);
   return (
     <>
       <Section title="Ouvrir un dossier">
@@ -63,7 +63,7 @@ function DossierLookup() {
           onSubmit={(event) => {
             event.preventDefault();
             setChecked(true);
-            if (!problem) void navigate(dossierPath(type, id.trim()));
+            if (!problem) void navigate(folderPath(type, id.trim()));
             else refuse();
           }}
         >
@@ -91,9 +91,9 @@ function DossierLookup() {
         {problemSummary}
       </Section>
       {recents.length > 0 && (
-        <section aria-labelledby="dossiers-recents">
+        <section aria-labelledby="recent-folders">
           <h2
-            id="dossiers-recents"
+            id="recent-folders"
             className="mb-3 text-xs font-bold tracking-wide text-gray-600 uppercase"
           >
             Dossiers récemment ouverts
@@ -104,7 +104,7 @@ function DossierLookup() {
               return (
                 <li key={`${r.type}-${r.id}`}>
                   <Link
-                    to={dossierPath(r.type, r.id)}
+                    to={folderPath(r.type, r.id)}
                     className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-xs transition-all hover:border-orange-300 hover:shadow-md focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:outline-none"
                   >
                     <Avatar

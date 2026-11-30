@@ -32,7 +32,7 @@ describe("Recherche", () => {
 
   it("propose les dossiers récemment ouverts", async () => {
     sessionStorage.setItem(
-      "sijil-dossiers-recents:T00002",
+      "sijil-recent-folders:T00002",
       JSON.stringify([{ type: "CLIENT", id: "C123456", openedAt: "2026-11-24T09:00:00Z" }]),
     );
     renderAt("/");

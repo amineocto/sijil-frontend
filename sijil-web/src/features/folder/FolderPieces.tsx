@@ -6,7 +6,7 @@ import {
   validity,
   type TypeInfo,
   type Validity,
-} from "@/features/dossier/dossier";
+} from "@/features/folder/folder";
 import { formatDate, SENSITIVITY_LABELS, statusLabel } from "@/shared/labels";
 import { useSession } from "@/shared/session";
 import { Thumbnail } from "@/shared/Thumbnail";

@@ -4,7 +4,7 @@ import {
   PeriodField,
   Switch,
 } from "@/features/catalogue/draft-editor/rubrics/controls";
-import { useTypeIndex } from "@/features/dossier/typeIndex";
+import { useTypeIndex } from "@/features/folder/typeIndex";
 import { PARTY_ROLE_LABELS, PARTY_TYPE_LABELS } from "@/shared/labels";
 import { Button, Heading, SelectField, Tag, TextField } from "@/shared/ui";
 import { DeleteIcon } from "@/shared/ui/icons";

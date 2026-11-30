@@ -35,7 +35,7 @@ ui-kit/src/     @sijil/ui-kit : thème, états, client HTTP et ApiError, i18n
 | `/`, `/recherche` | `search` | Recherche d'un client, d'une personne ou d'un compte |
 | `/recherche/plein-texte` | `search` | Recherche plein texte |
 | `/recherche/completude`, `/dossiers/:type/:id/completude` | `completeness` | Complétude d'un dossier face à un jeu d'exigences |
-| `/dossiers/:type/:id` | `dossier` | Documents d'une partie, par famille |
+| `/dossiers/:type/:id` | `folder` | Documents d'une partie, par famille |
 | `/depot` | `deposit` | Dépôt : type, métadonnées générées depuis le schéma, fichier, quarantaine |
 | `/documents/:id` | `document` | Fiche, aperçu, versions, historique, actions ; finalité et bris de glace |
 | `/catalogue` | `catalogue/types-list` | Types de document |
@@ -51,7 +51,7 @@ La visite guidée (`features/tour`) présente les écrans selon le profil de l'u
 
 Une adresse inconnue affiche « Page introuvable » dans la coquille (`app/NotFoundPage.tsx`). Un écran qui échoue au rendu ou au chargement affiche `app/RouteError.tsx`, avec « Recharger la page », à la place de l'écran par défaut du routeur.
 
-**Dossiers récemment ouverts** (`shared/recentDossiers.ts`) : gardés par utilisateur, dans le stockage de session du navigateur seulement, et effacés à la déconnexion. Ce sont des identifiants de clients : rien n'en est écrit dans le stockage durable.
+**Dossiers récemment ouverts** (`shared/recentFolders.ts`) : gardés par utilisateur, dans le stockage de session du navigateur seulement, et effacés à la déconnexion. Ce sont des identifiants de clients : rien n'en est écrit dans le stockage durable.
 
 ## Données
 
