@@ -103,7 +103,7 @@ describe("Exigences documentaires (L7-04)", () => {
 
   it("ne publie pas un brouillon dont des modifications ne sont pas enregistrées", async () => {
     const user = userEvent.setup();
-    stub.session = { ...SESSION, roles: [...SESSION.roles, "catalogue-reviseur"] };
+    stub.session = { ...SESSION, roles: [...SESSION.roles, "catalogue-reviewer"] };
     renderAt("/catalogue/exigences/EER_OUVERTURE/versions/1");
 
     const publish = await screen.findByRole("button", { name: "Publier" });

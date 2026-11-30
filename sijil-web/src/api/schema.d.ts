@@ -308,7 +308,7 @@ export interface paths {
         };
         /**
          * Écran « Partage 360 » (ADR 0025, ajout 2.2.0) ; types éligibles au portefeuille client et leur partage par ce parcours
-         * @description Réservé au rôle `catalogue-admin-domaine`, pour un parcours de l'utilisateur (403 sinon) ;
+         * @description Réservé au rôle `catalogue-domain-admin`, pour un parcours de l'utilisateur (403 sinon) ;
          *     le catalogue vérifie de nouveau le rôle et le parcours sur le jeton échangé.
          */
         get: operations["listTypeSharing"];
@@ -353,7 +353,7 @@ export interface paths {
         /**
          * Complétude documentaire d'un dossier (panneau de la fiche, simulateur de l'éditeur)
          * @description Relais de `POST /v1/completeness-evaluations` de la façade, avec les droits de l'utilisateur.
-         *     Une `definition` simulée exige le rôle `catalogue-contributeur` (ADR 0033 §7).
+         *     Une `definition` simulée exige le rôle `catalogue-contributor` (ADR 0033 §7).
          */
         post: operations["evaluateCompleteness"];
         delete?: never;
@@ -669,11 +669,11 @@ export interface components {
         };
         Session: {
             user: string;
-            profil?: string | null;
+            profileCode?: string | null;
             /** @description Parcours pour lesquels l'utilisateur contribue. */
             domains: string[];
             /** @description Rôles des écrans, documents et catalogue (ADR 0032). */
-            roles: ("sijil-lecteur" | "sijil-contributeur" | "sijil-admin" | "sijil-bris-de-glace" | "catalogue-lecteur" | "catalogue-contributeur" | "catalogue-reviseur" | "catalogue-admin-domaine" | "catalogue-data-office")[];
+            roles: ("sijil-reader" | "sijil-contributor" | "sijil-admin" | "sijil-break-glass" | "catalogue-reader" | "catalogue-contributor" | "catalogue-reviewer" | "catalogue-domain-admin" | "catalogue-data-office")[];
         };
         /** @enum {string} */
         TypeStatus: "DRAFT" | "SUBMITTED" | "IN_REVIEW" | "PUBLISHED" | "DEPRECATED" | "WITHDRAWN";
@@ -897,7 +897,7 @@ export interface components {
         AccessPurpose: string;
         /**
          * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-         *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
+         *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
          */
         BreakGlassReason: string;
     };
@@ -990,7 +990,7 @@ export interface operations {
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
                  * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-                 *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
             };
@@ -1086,7 +1086,7 @@ export interface operations {
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
                  * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-                 *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
             };
@@ -1251,7 +1251,7 @@ export interface operations {
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
                  * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-                 *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
             };
@@ -1346,7 +1346,7 @@ export interface operations {
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
                  * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-                 *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
             };
@@ -1417,7 +1417,7 @@ export interface operations {
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
                  * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-                 *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
             };
@@ -1451,7 +1451,7 @@ export interface operations {
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
                  * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-                 *     rôle `sijil-bris-de-glace` (403 sinon, ADR 0011).
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
             };

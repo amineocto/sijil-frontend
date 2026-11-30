@@ -14,10 +14,10 @@ const stub = new SijilStub();
 
 restore();
 const demo = new URLSearchParams(globalThis.location.search).get("demo");
-if (demo === "lecteur") stub.session = READER;
-if (demo === "reviseur") stub.session = REVIEWER;
-if (demo === "contributeur") stub.session = SESSION;
-if (demo === "admin-domaine") stub.session = DOMAIN_ADMIN;
+if (demo === "reader") stub.session = READER;
+if (demo === "reviewer") stub.session = REVIEWER;
+if (demo === "contributor") stub.session = SESSION;
+if (demo === "domain-admin") stub.session = DOMAIN_ADMIN;
 if (demo === "data-office") stub.session = DATA_OFFICE;
 save();
 

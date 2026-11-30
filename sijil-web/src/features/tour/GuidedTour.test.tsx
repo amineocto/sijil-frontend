@@ -40,11 +40,11 @@ describe("Visite guidée", () => {
     );
     expect(profileLabel(DATA_OFFICE)).toBe("Data Office");
     expect(profileLabel(CONTRIBUTOR)).toBe("contributeur du parcours eer (documents et catalogue)");
-    expect(profileLabel({ ...CONTRIBUTOR, roles: ["catalogue-contributeur"] })).toBe(
+    expect(profileLabel({ ...CONTRIBUTOR, roles: ["catalogue-contributor"] })).toBe(
       "rédacteur du catalogue pour le parcours eer",
     );
     expect(profileLabel(READER)).toBe("lecteur");
-    expect(profileLabel({ ...READER, roles: [...READER.roles, "sijil-bris-de-glace"] })).toBe(
+    expect(profileLabel({ ...READER, roles: [...READER.roles, "sijil-break-glass"] })).toBe(
       "lecteur, habilité au bris de glace",
     );
   });

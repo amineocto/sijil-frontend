@@ -49,7 +49,7 @@ describe("Réutilisation", () => {
   });
 
   it("dit qu'aucun parcours ne réutilise un type et ne propose rien à un lecteur", async () => {
-    stub.session = { user: "lecteur", roles: ["catalogue-lecteur"], domains: [] };
+    stub.session = { user: "reader", roles: ["catalogue-reader"], domains: [] };
     renderAt("/catalogue/types/OFFRE_PRET");
     expect(await screen.findByText("Aucun autre parcours ne réutilise ce type.")).toBeVisible();
     expect(

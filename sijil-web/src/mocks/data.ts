@@ -3,16 +3,16 @@ import type { DocumentView, TypeVersion } from "@/shared/types";
 
 export const CONTRIBUTOR: Session = {
   user: "T00002",
-  profil: "CONSEILLER",
+  profileCode: "CONSEILLER",
   domains: ["eer"],
-  roles: ["catalogue-contributeur", "catalogue-lecteur", "sijil-contributeur"],
+  roles: ["catalogue-contributor", "catalogue-reader", "sijil-contributor"],
 };
 
 export const READER: Session = {
   user: "L0001",
-  profil: null,
+  profileCode: null,
   domains: [],
-  roles: ["catalogue-lecteur", "sijil-lecteur"],
+  roles: ["catalogue-reader", "sijil-reader"],
 };
 
 export const CIN: TypeVersion = {

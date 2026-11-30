@@ -88,11 +88,11 @@ describe("code partagé", () => {
   });
 
   it("réserve les modifications aux contributeurs du parcours propriétaire", () => {
-    const session = { user: "u", domains: ["eer"], roles: ["sijil-contributeur" as const] };
+    const session = { user: "u", domains: ["eer"], roles: ["sijil-contributor" as const] };
     expect(canContribute(session)).toBe(true);
     expect(canContribute(session, "eer")).toBe(true);
     expect(canContribute(session, "credit-immo")).toBe(false);
-    expect(canContribute({ user: "l", domains: [], roles: ["sijil-lecteur"] })).toBe(false);
+    expect(canContribute({ user: "l", domains: [], roles: ["sijil-reader"] })).toBe(false);
     expect(canContribute(undefined)).toBe(false);
   });
 });

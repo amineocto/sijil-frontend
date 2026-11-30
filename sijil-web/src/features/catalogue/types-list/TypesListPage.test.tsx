@@ -76,11 +76,11 @@ describe("Liste des types", () => {
   });
 
   it("ne propose la création qu'aux contributeurs", async () => {
-    stub.session = { user: "lecteur", roles: ["catalogue-lecteur"], domains: [] };
+    stub.session = { user: "reader", roles: ["catalogue-reader"], domains: [] };
     renderAt("/catalogue");
     await screen.findByRole("table");
     await waitFor(() => {
-      expect(screen.getByLabelText("Utilisateur connecté")).toHaveTextContent("lecteur");
+      expect(screen.getByLabelText("Utilisateur connecté")).toHaveTextContent("reader");
     });
     expect(screen.queryByRole("link", { name: "Nouveau type" })).not.toBeInTheDocument();
   });

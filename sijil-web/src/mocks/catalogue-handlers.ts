@@ -118,7 +118,7 @@ export class CatalogueStub {
     const type = this.findType(code);
     if (!type) return notFound();
     const domain = this.session.domains[0];
-    if (!domain || !this.session.roles.includes("catalogue-contributeur")) {
+    if (!domain || !this.session.roles.includes("catalogue-contributor")) {
       return problem(403, "Accès refusé");
     }
     if (type.ownerDomain === domain) return problem(422, "Type de votre parcours");
@@ -151,7 +151,7 @@ export class CatalogueStub {
     const type = this.findType(code);
     const version = type?.versions.find((v) => v.version === number);
     if (!type || !version) return notFound();
-    if (!this.session.roles.includes("catalogue-reviseur")) return problem(403, "Accès refusé");
+    if (!this.session.roles.includes("catalogue-reviewer")) return problem(403, "Accès refusé");
     if (version.submittedBy === this.session.user) {
       return problem(403, "Vous ne pouvez pas revoir une version que vous avez soumise");
     }
@@ -278,7 +278,7 @@ export class CatalogueStub {
 
   private sharingHandlers() {
     const allowed = (domain: string) =>
-      this.session.roles.includes("catalogue-admin-domaine") &&
+      this.session.roles.includes("catalogue-domain-admin") &&
       this.session.domains.includes(domain);
     return [
       http.get("/api/domains/:domain/sharing", ({ params }) =>
@@ -350,7 +350,7 @@ export class CatalogueStub {
       http.post(`${path}/publication`, ({ params }) => {
         const set = this.findSet(String(params["code"]), Number(params["version"]));
         if (!set) return problem(404, "Jeu d'exigences inconnu");
-        if (!this.session.roles.includes("catalogue-reviseur")) return problem(403, "Accès refusé");
+        if (!this.session.roles.includes("catalogue-reviewer")) return problem(403, "Accès refusé");
         if (set.draftedBy === this.session.user)
           return problem(403, "Le réviseur d'un jeu d'exigences n'en est pas rédacteur.");
         set.status = "PUBLISHED";

@@ -15,7 +15,7 @@ const PNG = Uint8Array.from(
 );
 
 /** Point d'envoi de la quarantaine : une autre origine que le BFF, comme l'ECS (AUD-20261120-317). */
-export const UPLOAD_URL = "https://stockage.example.test/quarantaine/objet";
+export const UPLOAD_URL = "https://stockage.example.test/quarantine/objet";
 
 const UPLOAD_CORS = {
   "Access-Control-Allow-Origin": "*",

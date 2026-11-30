@@ -33,7 +33,7 @@ test("un contributeur rédige et soumet, un réviseur approuve, le type est publ
   page,
 }) => {
   // Contributeur du parcours eer : brouillon, enregistrement, soumission.
-  await page.goto("/catalogue/types/CIN?demo=contributeur");
+  await page.goto("/catalogue/types/CIN?demo=contributor");
   await page.getByRole("link", { name: "Modifier le brouillon" }).click();
   const label = page.getByLabel(/Libellé français/);
   await label.fill("Carte nationale d'identité électronique");
@@ -47,7 +47,7 @@ test("un contributeur rédige et soumet, un réviseur approuve, le type est publ
   await expect(page.getByRole("link", { name: "File de revue" })).toHaveCount(0);
 
   // Réviseur : file de revue, différences, approbation à la date du jour.
-  await page.goto("/catalogue/revues?demo=reviseur");
+  await page.goto("/catalogue/revues?demo=reviewer");
   await page.getByRole("link", { name: "CIN v2" }).click();
   await expect(
     page

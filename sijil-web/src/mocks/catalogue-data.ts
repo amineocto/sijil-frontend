@@ -23,28 +23,28 @@ export interface MockType {
 
 export const SESSION: Schemas["Session"] = {
   user: "contributeur.demo",
-  roles: ["catalogue-lecteur", "catalogue-contributeur"],
+  roles: ["catalogue-reader", "catalogue-contributor"],
   domains: ["eer"],
 };
 
 /** Réviseur du catalogue, sans parcours de contribution. */
 export const REVIEWER: Schemas["Session"] = {
   user: "reviseur.demo",
-  roles: ["catalogue-lecteur", "catalogue-reviseur"],
+  roles: ["catalogue-reader", "catalogue-reviewer"],
   domains: [],
 };
 
 /** Administrateur du domaine `eer` : partage des types dans le portefeuille client (ADR 0025). */
 export const DOMAIN_ADMIN: Schemas["Session"] = {
   user: "admin-domaine.demo",
-  roles: ["catalogue-lecteur", "catalogue-admin-domaine"],
+  roles: ["catalogue-reader", "catalogue-domain-admin"],
   domains: ["eer"],
 };
 
 /** Data Office : tient le dictionnaire de métadonnées (ADR 0038). */
 export const DATA_OFFICE: Schemas["Session"] = {
   user: "data-office.demo",
-  roles: ["catalogue-lecteur", "catalogue-data-office"],
+  roles: ["catalogue-reader", "catalogue-data-office"],
   domains: [],
 };
 

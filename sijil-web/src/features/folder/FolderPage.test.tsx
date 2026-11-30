@@ -146,7 +146,7 @@ describe("Dossier client", () => {
   });
 
   it("relaie le motif de bris de glace pour le rôle dédié", async () => {
-    stub.session = { ...READER, roles: ["sijil-lecteur", "sijil-bris-de-glace"] };
+    stub.session = { ...READER, roles: ["sijil-reader", "sijil-break-glass"] };
     let reason: string | null = null;
     server.use(
       http.get("/api/documents", ({ request }) => {
