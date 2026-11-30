@@ -180,7 +180,7 @@ export function serverMessage(code: string): string {
 }
 
 /**
- * Erreurs du serveur par champ du formulaire : `metadata/numero` → `numero`, `parties/0/id` →
+ * Erreurs du serveur par champ du formulaire : `metadata/documentNumber` → `documentNumber`, `parties/0/id` →
  * `parties/0/id` ; les codes deviennent des phrases.
  */
 export function serverProblems(byField: Record<string, string[]>): Record<string, string[]> {

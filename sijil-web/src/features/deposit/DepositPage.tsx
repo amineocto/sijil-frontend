@@ -125,8 +125,8 @@ function Form({ type }: { type: TypeVersion }) {
   // Titulaire prérempli depuis le dossier client (« Déposer pour ce client »).
   const [params] = useSearchParams();
   const [partyType, setPartyType] = useState<PartyType>(
-    PARTY_OPTIONS.some((o) => o.value === params.get("partieType"))
-      ? (params.get("partieType") as PartyType)
+    PARTY_OPTIONS.some((o) => o.value === params.get("partyType"))
+      ? (params.get("partyType") as PartyType)
       : "CUSTOMER",
   );
   const [partyId, setPartyId] = useState(params.get("partie") ?? "");

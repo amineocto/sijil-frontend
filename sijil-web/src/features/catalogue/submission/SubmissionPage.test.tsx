@@ -35,7 +35,7 @@ describe("Soumission", () => {
   });
 
   it("n'a rien à soumettre pour une version publiée", async () => {
-    renderAt("/catalogue/types/OFFRE_PRET/soumission");
+    renderAt("/catalogue/types/LOAN_OFFER/soumission");
     expect(await screen.findByText("Rien à soumettre")).toBeVisible();
   });
 

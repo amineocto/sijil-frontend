@@ -128,7 +128,7 @@ describe("Éditeur de brouillon", () => {
 
     await user.selectOptions(
       await within(panel).findByLabelText("Métadonnée du dictionnaire"),
-      "dateExpiration",
+      "expirationDate",
     );
     await user.click(within(panel).getByRole("button", { name: "Ajouter" }));
     const field = within(panel).getByRole("listitem", { name: /Métadonnée 1 : Date d'expiration/ });
@@ -144,7 +144,7 @@ describe("Éditeur de brouillon", () => {
     );
     await user.selectOptions(
       within(validity).getByLabelText("Métadonnée qui porte la date d'expiration"),
-      "dateExpiration",
+      "expirationDate",
     );
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
 
@@ -152,14 +152,14 @@ describe("Éditeur de brouillon", () => {
     const definition = draftOf("RIB")?.definition;
     expect(definition?.["metadataSchema"]).toEqual({
       type: "object",
-      required: ["dateExpiration"],
+      required: ["expirationDate"],
       properties: {
-        dateExpiration: { type: "string", format: "date", title: "Date d'expiration" },
+        expirationDate: { type: "string", format: "date", title: "Date d'expiration" },
       },
     });
     expect(definition?.["validity"]).toEqual({
       expiresAt: "FROM_METADATA",
-      field: "dateExpiration",
+      field: "expirationDate",
     });
   });
 

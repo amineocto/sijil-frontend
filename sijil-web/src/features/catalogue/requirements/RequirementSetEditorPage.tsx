@@ -25,9 +25,9 @@ const TEMPLATE: Definition = {
   label: "",
   requirements: [
     {
-      id: "piece-d-identite",
+      id: "identity-document",
       label: "Pièce d'identité",
-      anyOf: ["CIN", "PASSEPORT"],
+      anyOf: ["CIN", "PASSPORT"],
       for: { roles: ["HOLDER"] },
       freshness: "VALID_ON_DATE",
       minAssurance: "AUTO_CHECKED",
@@ -134,7 +134,7 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
           {set === undefined && (
             <TextField
               label="Code du jeu"
-              description="Majuscules, chiffres et _ ; par exemple CREDIT_IMMO_PARTICULIER"
+              description="Majuscules, chiffres et _ ; par exemple HOME_LOAN_INDIVIDUAL"
               required
               maxLength={64}
               error={checked ? codeProblem : undefined}

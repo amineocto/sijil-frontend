@@ -12,8 +12,8 @@ describe("Liste des types", () => {
     const table = await screen.findByRole("table");
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(5);
-    expect(rows[2]).toHaveTextContent("CIN");
-    expect(rows[2]).toHaveTextContent("Brouillon");
+    expect(rows[1]).toHaveTextContent("CIN");
+    expect(rows[1]).toHaveTextContent("Brouillon");
     expect(screen.getByRole("link", { name: "CIN" })).toHaveAttribute(
       "href",
       "/catalogue/types/CIN",
@@ -25,7 +25,7 @@ describe("Liste des types", () => {
   it("applique les filtres depuis l'URL et les y reflète", async () => {
     const user = userEvent.setup();
     const { router } = renderAt("/catalogue?status=PUBLISHED");
-    await screen.findByRole("link", { name: "OFFRE_PRET" });
+    await screen.findByRole("link", { name: "LOAN_OFFER" });
     expect(screen.queryByRole("link", { name: "CIN" })).not.toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText("Statut"), "");
@@ -34,7 +34,7 @@ describe("Liste des types", () => {
 
     await screen.findByRole("link", { name: "RIB" });
     expect(router.state.location.search).toBe("?q=rib");
-    expect(screen.queryByRole("link", { name: "OFFRE_PRET" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "LOAN_OFFER" })).not.toBeInTheDocument();
   });
 
   it("charge la page suivante par curseur", async () => {

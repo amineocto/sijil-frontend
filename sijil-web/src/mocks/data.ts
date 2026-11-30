@@ -3,7 +3,7 @@ import type { DocumentView, TypeVersion } from "@/shared/types";
 
 export const CONTRIBUTOR: Session = {
   user: "T00002",
-  profileCode: "CONSEILLER",
+  profileCode: "ADVISOR",
   domains: ["eer"],
   roles: ["catalogue-contributor", "catalogue-reader", "sijil-contributor"],
 };
@@ -22,18 +22,18 @@ export const CIN: TypeVersion = {
     labels: { fr: "Carte d'identité nationale" },
     formats: ["application/pdf", "image/png", "image/jpeg"],
     maxSizeMb: 5,
-    origins: { channels: ["AGENCE"] },
+    origins: { channels: ["BRANCH"] },
     parties: { roles: ["HOLDER"] },
     metadataSchema: {
-      required: ["numero"],
+      required: ["documentNumber"],
       properties: {
-        numero: {
+        documentNumber: {
           type: "string",
           title: "Numéro",
           maxLength: 20,
           pattern: "^[A-Z]{1,2}[0-9]{1,6}$",
         },
-        dateExpiration: { type: "string", format: "date", title: "Date d'expiration" },
+        expirationDate: { type: "string", format: "date", title: "Date d'expiration" },
         nationalite: { type: "string", title: "Nationalité", enum: ["MA", "FR", "ES"] },
         pages: { type: "integer", title: "Nombre de pages" },
         recto: { type: "boolean", title: "Recto seulement" },
@@ -46,14 +46,14 @@ export function initialDocuments(): DocumentView[] {
   return [
     {
       ...document("2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11", "eer", "SENSITIVE", {
-        numero: "AB12345",
+        documentNumber: "AB12345",
       }),
-      verification: { status: "TO_VERIFY", detectedType: "PASSEPORT" },
+      verification: { status: "TO_VERIFY", detectedType: "PASSPORT" },
       sharedInPortfolio: false,
     },
     {
-      ...document("7b0e9f3a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "credit-immo", "STANDARD", {
-        numero: "CD67890",
+      ...document("7b0e9f3a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "home-loan", "STANDARD", {
+        documentNumber: "CD67890",
       }),
       sharedInPortfolio: true,
     },

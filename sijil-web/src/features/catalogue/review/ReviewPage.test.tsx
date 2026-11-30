@@ -6,7 +6,7 @@ import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
 import { reviewSchema, today } from "@/features/catalogue/review/form";
 
-const REVIEW = "/catalogue/types/ATTESTATION_SALAIRE/versions/2/revue";
+const REVIEW = "/catalogue/types/SALARY_CERTIFICATE/versions/2/revue";
 
 function asReviewer() {
   stub.session = REVIEWER;
@@ -25,7 +25,7 @@ describe("File de revue", () => {
     asReviewer();
     const { container } = renderAt("/catalogue/revues");
 
-    const link = await screen.findByRole("link", { name: "ATTESTATION_SALAIRE v2" });
+    const link = await screen.findByRole("link", { name: "SALARY_CERTIFICATE v2" });
     expect(link).toHaveAttribute("href", REVIEW);
     expect(screen.getByRole("link", { name: "File de revue" })).toBeVisible();
     expect(await seriousViolations(container)).toEqual([]);
@@ -33,7 +33,7 @@ describe("File de revue", () => {
 
   it("dit quand rien n'attend de revue", async () => {
     asReviewer();
-    stub.types = stub.types.filter((t) => t.code !== "ATTESTATION_SALAIRE");
+    stub.types = stub.types.filter((t) => t.code !== "SALARY_CERTIFICATE");
     renderAt("/catalogue/revues");
     expect(await screen.findByText("Aucune version en attente de revue")).toBeVisible();
   });
@@ -76,14 +76,14 @@ describe("Revue d'une version", () => {
     await user.click(screen.getByRole("radio", { name: "Approuver et publier" }));
     await user.click(screen.getByRole("button", { name: "Approuver et publier" }));
     const confirmation = screen.getByRole("alertdialog", {
-      name: "Publier la version 2 du type ATTESTATION_SALAIRE ?",
+      name: "Publier la version 2 du type SALARY_CERTIFICATE ?",
     });
     expect(confirmation).toHaveTextContent("Une version publiée ne se modifie plus");
 
     // Annuler ne publie rien.
     await user.click(within(confirmation).getByRole("button", { name: "Annuler" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    expect(stub.types.find((t) => t.code === "ATTESTATION_SALAIRE")?.versions[0]?.status).toBe(
+    expect(stub.types.find((t) => t.code === "SALARY_CERTIFICATE")?.versions[0]?.status).toBe(
       "IN_REVIEW",
     );
 
@@ -93,7 +93,7 @@ describe("Revue d'une version", () => {
     );
 
     expect(await screen.findByRole("status")).toHaveTextContent("état « Publié »");
-    const version = stub.types.find((t) => t.code === "ATTESTATION_SALAIRE")?.versions[0];
+    const version = stub.types.find((t) => t.code === "SALARY_CERTIFICATE")?.versions[0];
     expect(version?.status).toBe("PUBLISHED");
     expect(version?.effectiveFrom).toBe(today());
   });
@@ -112,9 +112,9 @@ describe("Revue d'une version", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
 
     expect(await screen.findByRole("status")).toHaveTextContent("état « Brouillon »");
-    expect(
-      stub.types.find((t) => t.code === "ATTESTATION_SALAIRE")?.versions[0]?.reviewReason,
-    ).toBe("Préciser la finalité.");
+    expect(stub.types.find((t) => t.code === "SALARY_CERTIFICATE")?.versions[0]?.reviewReason).toBe(
+      "Préciser la finalité.",
+    );
   });
 
   it("rend le refus des quatre yeux : on ne revoit pas sa propre soumission", async () => {
@@ -134,7 +134,7 @@ describe("Revue d'une version", () => {
     const user = userEvent.setup();
     renderAt(REVIEW);
     await screen.findByRole("button", { name: "Enregistrer la décision" });
-    const version = stub.types.find((t) => t.code === "ATTESTATION_SALAIRE")?.versions[0];
+    const version = stub.types.find((t) => t.code === "SALARY_CERTIFICATE")?.versions[0];
     if (version) version.revision += 1;
 
     await approveAndConfirm(user);
@@ -143,13 +143,13 @@ describe("Revue d'une version", () => {
   });
 
   it("n'a rien à revoir pour une version publiée, et montre une première version entière", async () => {
-    renderAt("/catalogue/types/OFFRE_PRET/versions/1/revue");
+    renderAt("/catalogue/types/LOAN_OFFER/versions/1/revue");
     expect(await screen.findByText("Rien à revoir")).toBeVisible();
     expect(screen.getByText("Définition proposée (première version)")).toBeVisible();
   });
 
   it("signale une version inconnue", async () => {
-    renderAt("/catalogue/types/ATTESTATION_SALAIRE/versions/9/revue");
+    renderAt("/catalogue/types/SALARY_CERTIFICATE/versions/9/revue");
     expect(await screen.findByRole("alert")).toHaveTextContent("Type inconnu");
   });
 

@@ -7,14 +7,14 @@ describe("Nouveau type", () => {
   it("crée la version 1 en brouillon puis ouvre l'éditeur", async () => {
     const user = userEvent.setup();
     const { container, router } = renderAt("/catalogue/types/nouveau");
-    await user.type(await screen.findByLabelText(/Code/), "PASSEPORT");
+    await user.type(await screen.findByLabelText(/Code/), "PASSPORT");
     await user.type(screen.getByLabelText(/Libellé français/), "Passeport");
     expect(await seriousViolations(container)).toEqual([]);
     await user.click(screen.getByRole("button", { name: "Créer le brouillon" }));
 
-    await screen.findByRole("heading", { name: "Brouillon du type PASSEPORT" });
-    expect(router.state.location.pathname).toBe("/catalogue/types/PASSEPORT/brouillon");
-    expect(stub.types.find((t) => t.code === "PASSEPORT")?.ownerDomain).toBe("eer");
+    await screen.findByRole("heading", { name: "Brouillon du type PASSPORT" });
+    expect(router.state.location.pathname).toBe("/catalogue/types/PASSPORT/brouillon");
+    expect(stub.types.find((t) => t.code === "PASSPORT")?.ownerDomain).toBe("eer");
   });
 
   it("refuse un code mal formé ou déjà pris", async () => {

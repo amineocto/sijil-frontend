@@ -9,7 +9,7 @@ describe("Contrôles de forme d'une définition", () => {
         storage: { bucket: "eer" },
         formats: ["application/pdf"],
         maxSizeMb: 10,
-        origins: { channels: ["AGENCE"], domains: ["eer"] },
+        origins: { channels: ["BRANCH"], domains: ["eer"] },
         processing: { detection: { minScore: 0.8, keywords: ["CIN"], mrz: "ID" } },
         filenet: { documentClass: "PieceIdentite", typeValue: "CIN" },
       }),

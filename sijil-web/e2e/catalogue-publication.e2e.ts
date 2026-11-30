@@ -62,7 +62,7 @@ test("un contributeur rédige et soumet, un réviseur approuve, le type est publ
 
   // Le type est publié : il quitte la file de revue, la v2 est la version publiée.
   await page.getByRole("link", { name: "Retour à la file de revue" }).click();
-  await expect(page.getByRole("link", { name: "ATTESTATION_SALAIRE v2" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "SALARY_CERTIFICATE v2" })).toBeVisible();
   await expect(page.getByRole("link", { name: "CIN v2" })).toHaveCount(0);
   await page.goto("/catalogue/types/CIN");
   const latest = page.getByRole("row").nth(1);

@@ -42,7 +42,7 @@ export function contextProblem(text: string): string | undefined {
     })
     .map(({ n }) => n);
   return bad.length
-    ? `Ligne${bad.length > 1 ? "s" : ""} ${bad.join(", ")} : écrivez clé=valeur, par exemple segment=SALARIE`
+    ? `Ligne${bad.length > 1 ? "s" : ""} ${bad.join(", ")} : écrivez clé=valeur, par exemple segment=EMPLOYEE`
     : undefined;
 }
 

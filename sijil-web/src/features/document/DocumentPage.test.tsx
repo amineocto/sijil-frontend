@@ -27,7 +27,7 @@ describe("Fiche document", () => {
       "src",
       "blob:apercu",
     );
-    expect(screen.getByRole("status")).toHaveTextContent("PASSEPORT");
+    expect(screen.getByRole("status")).toHaveTextContent("PASSPORT");
     expect(await seriousViolations(container)).toEqual([]);
 
     await user.click(screen.getByRole("tab", { name: "Versions et historique" }));

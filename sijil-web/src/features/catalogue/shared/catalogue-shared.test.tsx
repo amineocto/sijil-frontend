@@ -48,7 +48,7 @@ describe("code partagé", () => {
     const session = { user: "u", roles: ["catalogue-contributor" as const], domains: ["eer"] };
     expect(canContributeToCatalogue(session)).toBe(true);
     expect(canContributeToCatalogue(session, "eer")).toBe(true);
-    expect(canContributeToCatalogue(session, "credit-immo")).toBe(false);
+    expect(canContributeToCatalogue(session, "home-loan")).toBe(false);
     expect(canContributeToCatalogue(undefined)).toBe(false);
   });
 });

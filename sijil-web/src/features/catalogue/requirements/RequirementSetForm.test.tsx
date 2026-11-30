@@ -102,7 +102,7 @@ describe("Formulaire d'un jeu d'exigences", () => {
   it("règle les parties, la confiance, la réutilisation et les conditions", async () => {
     const { user, value } = renderForm({
       ...ONE,
-      requirements: [{ ...IDENTITY, when: { canal: ["AGENCE", 2] } }],
+      requirements: [{ ...IDENTITY, when: { canal: ["BRANCH", 2] } }],
     });
     const card = screen.getByRole("region", { name: "Identité" });
 
@@ -130,7 +130,7 @@ describe("Formulaire d'un jeu d'exigences", () => {
     });
 
     // Une valeur inchangée garde son type d'origine (2 reste un nombre).
-    await user.click(within(card).getByRole("button", { name: "Retirer AGENCE" }));
+    await user.click(within(card).getByRole("button", { name: "Retirer BRANCH" }));
     expect(value().requirements[0]?.when).toEqual({ canal: 2 });
     await user.type(within(card).getByLabelText(/Nouvelle condition/), "segment");
     await user.click(within(card).getByRole("button", { name: "Ajouter la condition" }));
@@ -157,7 +157,7 @@ describe("Formulaire d'un jeu d'exigences", () => {
             status: "PUBLISHED",
             definition: {
               label: "Autre jeu",
-              requirements: [{ ...IDENTITY, when: { produit: "PEL", segment: "PRO" } }],
+              requirements: [{ ...IDENTITY, when: { product: "PEL", segment: "PRO" } }],
             },
           },
         ]),
@@ -168,7 +168,7 @@ describe("Formulaire d'un jeu d'exigences", () => {
     const list = document.getElementById(input.getAttribute("list") ?? "");
     await waitFor(() => {
       expect([...(list?.querySelectorAll("option") ?? [])].map((o) => o.value)).toEqual([
-        "produit",
+        "product",
       ]);
     });
   });

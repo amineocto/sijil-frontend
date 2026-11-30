@@ -57,7 +57,7 @@ export function tourSteps(session: Session): TourStep[] {
       body: `Sijil est la plateforme documentaire de la banque : chaque document y est classé par type, rattaché à ses clients, conservé selon sa règle de rétention et tracé. Cette visite présente les écrans ouverts à votre profil : ${profileLabel(session)}.`,
     },
     {
-      target: "recherche-globale",
+      target: "global-search",
       below: true,
       title: "Ouvrir un dossier",
       body:

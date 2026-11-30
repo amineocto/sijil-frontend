@@ -24,9 +24,9 @@ import { DataTable } from "@/shared/ui/page";
 
 const VALIDITY_FILTERS = [
   { value: "VALID", label: "Valides" },
-  { value: "BIENTOT", label: "À renouveler (30 jours)" },
+  { value: "SOON", label: "À renouveler (30 jours)" },
   { value: "EXPIRED", label: "Expirées" },
-  { value: "SANS_ECHEANCE", label: "Sans échéance" },
+  { value: "NO_END_DATE", label: "Sans échéance" },
 ];
 
 export function Pieces({
@@ -219,12 +219,12 @@ function States({ document, otherDomain }: { document: DocumentView; otherDomain
 const VALIDITY: Record<Validity["state"], { variant: TagVariant; text: (v: Validity) => string }> =
   {
     VALID: { variant: "success", text: (v) => `Valide jusqu'au ${until(v)}` },
-    BIENTOT: {
+    SOON: {
       variant: "warning",
-      text: (v) => (v.state === "BIENTOT" ? `Expire dans ${String(v.days)} j` : ""),
+      text: (v) => (v.state === "SOON" ? `Expire dans ${String(v.days)} j` : ""),
     },
     EXPIRED: { variant: "danger", text: (v) => `Expirée le ${until(v)}` },
-    SANS_ECHEANCE: { variant: "default", text: () => "Sans échéance" },
+    NO_END_DATE: { variant: "default", text: () => "Sans échéance" },
   };
 
 function until(v: Validity): string {

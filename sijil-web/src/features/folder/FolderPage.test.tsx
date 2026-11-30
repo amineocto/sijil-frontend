@@ -32,7 +32,7 @@ describe("Dossier client", () => {
     expect(rows.some((r) => r.textContent.includes("Type à vérifier"))).toBe(true);
     expect(screen.getByRole("link", { name: "Déposer pour ce client" })).toHaveAttribute(
       "href",
-      "/depot?partieType=CUSTOMER&partie=CLI-42",
+      "/depot?partyType=CUSTOMER&partie=CLI-42",
     );
     expect(screen.getByRole("link", { name: "Complétude" })).toHaveAttribute(
       "href",
@@ -46,8 +46,8 @@ describe("Dossier client", () => {
       http.get("/api/documents", () =>
         HttpResponse.json({
           items: [
-            document("f1", "eer", "STANDARD", { dateExpiration: "2020-01-31" }),
-            document("f2", "eer", "STANDARD", { dateExpiration: "2099-12-31" }),
+            document("f1", "eer", "STANDARD", { expirationDate: "2020-01-31" }),
+            document("f2", "eer", "STANDARD", { expirationDate: "2099-12-31" }),
           ],
           page: { size: 20, hasMore: false },
         }),
@@ -76,9 +76,9 @@ describe("Dossier client", () => {
       http.get("/api/documents", () =>
         HttpResponse.json({
           items: [
-            document("a1", "eer", "STANDARD", { dateExpiration: "2020-01-31" }),
-            document("a2", "eer", "STANDARD", { dateExpiration: soon }),
-            document("a3", "eer", "STANDARD", { dateExpiration: "2099-12-31" }),
+            document("a1", "eer", "STANDARD", { expirationDate: "2020-01-31" }),
+            document("a2", "eer", "STANDARD", { expirationDate: soon }),
+            document("a3", "eer", "STANDARD", { expirationDate: "2099-12-31" }),
           ],
           page: { size: 20, hasMore: false },
         }),
@@ -173,7 +173,7 @@ describe("Dossier client", () => {
         page++;
         const id = `00000000-0000-4000-8000-${String(page).padStart(12, "0")}`;
         return HttpResponse.json({
-          items: [document(id, "eer", "STANDARD", { numero: `AB${String(page)}` })],
+          items: [document(id, "eer", "STANDARD", { documentNumber: `AB${String(page)}` })],
           page: { size: 1, hasMore: true, nextCursor: `page-${String(page)}` },
         });
       }),

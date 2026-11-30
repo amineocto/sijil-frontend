@@ -124,7 +124,7 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
         </div>
         <TextAreaField
           label="Contexte du dossier"
-          description="Une condition par ligne, par exemple segment=SALARIE"
+          description="Une condition par ligne, par exemple segment=EMPLOYEE"
           rows={2}
           error={checked ? problems["context"] : undefined}
           value={context}

@@ -18,7 +18,7 @@ export async function sendFile(
       params: { header: { "Idempotency-Key": `${key}-session` } },
       body: {
         documentType: type.code,
-        channel: type.definition.origins?.channels?.[0] ?? "AGENCE",
+        channel: type.definition.origins?.channels?.[0] ?? "BRANCH",
         mediaType: file.type,
         size: file.size,
         sha256: await sha256(file),

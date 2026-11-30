@@ -9,9 +9,9 @@ describe("Exigences documentaires (L7-04)", () => {
     const { container } = renderAt("/catalogue/exigences");
 
     const table = await screen.findByRole("table");
-    expect(within(table).getByRole("link", { name: "CREDIT_IMMO_PARTICULIER" })).toHaveAttribute(
+    expect(within(table).getByRole("link", { name: "HOME_LOAN_INDIVIDUAL" })).toHaveAttribute(
       "href",
-      "/catalogue/exigences/CREDIT_IMMO_PARTICULIER/versions/1",
+      "/catalogue/exigences/HOME_LOAN_INDIVIDUAL/versions/1",
     );
     expect(within(table).getByText("Publié")).toBeVisible();
     expect(within(table).getByText("Brouillon")).toBeVisible();
@@ -56,9 +56,9 @@ describe("Exigences documentaires (L7-04)", () => {
       label: "Prêt automobile",
       requirements: [
         {
-          id: "piece-d-identite",
+          id: "identity-document",
           label: "Pièce d'identité",
-          anyOf: ["CIN", "PASSEPORT"],
+          anyOf: ["CIN", "PASSPORT"],
           for: { roles: ["HOLDER"] },
           freshness: "VALID_ON_DATE",
           minAssurance: "AUTO_CHECKED",
@@ -76,7 +76,7 @@ describe("Exigences documentaires (L7-04)", () => {
   it("ne laisse pas publier son propre brouillon, mais un autre réviseur le publie", async () => {
     const user = userEvent.setup();
     stub.session = { ...REVIEWER, user: "contributeur.demo" };
-    const first = renderAt("/catalogue/exigences/EER_OUVERTURE/versions/1");
+    const first = renderAt("/catalogue/exigences/EER_OPENING/versions/1");
     await user.click(await screen.findByRole("button", { name: "Publier" }));
     await user.click(
       within(screen.getByRole("alertdialog")).getByRole("button", { name: "Publier la version" }),
@@ -85,10 +85,10 @@ describe("Exigences documentaires (L7-04)", () => {
     first.unmount();
 
     stub.session = REVIEWER;
-    renderAt("/catalogue/exigences/EER_OUVERTURE/versions/1");
+    renderAt("/catalogue/exigences/EER_OPENING/versions/1");
     await user.click(await screen.findByRole("button", { name: "Publier" }));
     const confirmation = screen.getByRole("alertdialog", {
-      name: "Publier la version 1 du jeu EER_OUVERTURE ?",
+      name: "Publier la version 1 du jeu EER_OPENING ?",
     });
     expect(confirmation).toHaveTextContent("Une version publiée ne se modifie plus");
     await user.click(within(confirmation).getByRole("button", { name: "Annuler" }));
@@ -104,7 +104,7 @@ describe("Exigences documentaires (L7-04)", () => {
   it("ne publie pas un brouillon dont des modifications ne sont pas enregistrées", async () => {
     const user = userEvent.setup();
     stub.session = { ...SESSION, roles: [...SESSION.roles, "catalogue-reviewer"] };
-    renderAt("/catalogue/exigences/EER_OUVERTURE/versions/1");
+    renderAt("/catalogue/exigences/EER_OPENING/versions/1");
 
     const publish = await screen.findByRole("button", { name: "Publier" });
     expect(publish).toBeEnabled();
@@ -116,7 +116,7 @@ describe("Exigences documentaires (L7-04)", () => {
 
   it("simule la définition affichée pour un dossier de test", async () => {
     const user = userEvent.setup();
-    renderAt("/catalogue/exigences/CREDIT_IMMO_PARTICULIER/versions/1");
+    renderAt("/catalogue/exigences/HOME_LOAN_INDIVIDUAL/versions/1");
     expect(await screen.findByLabelText(/Libellé du jeu/)).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Ajouter une exigence" })).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Identifiant de la partie 1"), "P0099999");
@@ -124,7 +124,7 @@ describe("Exigences documentaires (L7-04)", () => {
 
     expect(await screen.findByText(/\(simulation\)/)).toBeVisible();
     expect(screen.getByRole("list", { name: "Pièces à demander" })).toHaveTextContent(
-      "CIN ou PASSEPORT",
+      "CIN ou PASSPORT",
     );
   });
 });

@@ -71,7 +71,7 @@ export function formatValue(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/** Libellé de repli d'un champ sans « title » : « dateExpiration » devient « Date expiration ». */
+/** Libellé de repli d'un champ sans « title » : « expirationDate » devient « Date expiration ». */
 export function humanize(name: string): string {
   const words = name
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")

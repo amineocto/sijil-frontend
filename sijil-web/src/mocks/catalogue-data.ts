@@ -67,7 +67,7 @@ function term(code: string, labelFr: string, terms: Partial<Term> = {}): Term {
     filenetProperty: null,
     status: "ACTIVE",
     revision: 0,
-    updatedBy: "reprise-adr-0038",
+    updatedBy: "seed-adr-0038",
     updatedAt: "2026-11-25T10:00:00Z",
     ...terms,
   };
@@ -76,18 +76,18 @@ function term(code: string, labelFr: string, terms: Partial<Term> = {}): Term {
 /** Dictionnaire de démonstration : une partie de la reprise des types (ADR 0038). */
 export function initialTerms(): Term[] {
   return [
-    term("dateExpiration", "Date d'expiration", {
+    term("expirationDate", "Date d'expiration", {
       format: "DATE",
       definition: "Date au-delà de laquelle la pièce n'est plus valable.",
     }),
-    term("dateFin", "Date de fin", { format: "DATE", status: "DEPRECATED" }),
-    term("montant", "Montant", { format: "NUMBER", minimum: 0 }),
-    term("numero", "Numéro de la pièce", { maxLength: 200, personalData: "PERSONAL" }),
-    term("numeroCin", "Numéro de CIN", {
+    term("endDate", "Date de fin", { format: "DATE", status: "DEPRECATED" }),
+    term("amount", "Montant", { format: "NUMBER", minimum: 0 }),
+    term("documentNumber", "Numéro de la pièce", { maxLength: 200, personalData: "PERSONAL" }),
+    term("cinNumber", "Numéro de CIN", {
       pattern: "^[A-Z]{1,2}[0-9]{1,6}$",
       personalData: "PERSONAL",
     }),
-    term("paysEmission", "Pays d'émission", { format: "ENUM", values: ["MAR", "FRA", "ESP"] }),
+    term("issuingCountry", "Pays d'émission", { format: "ENUM", values: ["MAR", "FRA", "ESP"] }),
   ];
 }
 
@@ -113,7 +113,7 @@ export const DOMAIN: Schemas["Domain"][] = [
     active: true,
   },
   {
-    code: "credit-immo",
+    code: "home-loan",
     label: "Crédit immobilier",
     team: "Équipe crédit",
     active: true,
@@ -122,28 +122,28 @@ export const DOMAIN: Schemas["Domain"][] = [
 
 export const COMPLETE_DEFINITION: Definition = {
   labels: { fr: "Carte d'identité nationale", ar: "البطاقة الوطنية للتعريف" },
-  family: "IDENTITE",
+  family: "IDENTITY",
   level: "PERSON",
   parties: { roles: ["HOLDER"] },
   metadataSchema: {
     type: "object",
-    required: ["numero"],
+    required: ["documentNumber"],
     properties: {
-      numero: { type: "string", title: "Numéro" },
-      dateExpiration: {
+      documentNumber: { type: "string", title: "Numéro" },
+      expirationDate: {
         type: "string",
         format: "date",
         title: "Date d'expiration",
       },
     },
   },
-  validity: { expiresAt: "FROM_METADATA", field: "dateExpiration" },
+  validity: { expiresAt: "FROM_METADATA", field: "expirationDate" },
   retention: { startEvent: "END_OF_RELATIONSHIP", duration: "P10Y", onExpiry: "NONE" },
   storage: { bucket: "eer", lossyRecompression: false },
   versioning: { allowed: true, max: 20 },
   formats: ["application/pdf", "image/jpeg"],
   maxSizeMb: 10,
-  origins: { channels: ["AGENCE"], domains: ["eer"] },
+  origins: { channels: ["BRANCH"], domains: ["eer"] },
   processing: { ocr: true },
   sensitivity: "SENSITIVE",
   visibility: { portfolio: true, subsidiaries: false },
@@ -177,7 +177,7 @@ export function initialTypes(): MockType[] {
   return [
     {
       code: "CIN",
-      family: "IDENTITE",
+      family: "IDENTITY",
       ownerDomain: "eer",
       referentDomain: "eer",
       versions: [
@@ -195,7 +195,7 @@ export function initialTypes(): MockType[] {
       ],
       reuses: [
         {
-          domain: "credit-immo",
+          domain: "home-loan",
           purpose: "Pièce d'identité de l'emprunteur",
           declaredBy: "contributeur.credit",
           declaredAt: "2026-02-01T09:00:00Z",
@@ -203,10 +203,10 @@ export function initialTypes(): MockType[] {
       ],
     },
     {
-      code: "ATTESTATION_SALAIRE",
-      family: "REVENUS",
-      ownerDomain: "credit-immo",
-      referentDomain: "credit-immo",
+      code: "SALARY_CERTIFICATE",
+      family: "INCOME",
+      ownerDomain: "home-loan",
+      referentDomain: "home-loan",
       versions: [
         {
           ...published,
@@ -218,7 +218,7 @@ export function initialTypes(): MockType[] {
           definition: {
             ...COMPLETE_DEFINITION,
             labels: { fr: "Attestation de salaire" },
-            family: "REVENUS",
+            family: "INCOME",
             maxSizeMb: 5,
           },
           revision: 2,
@@ -228,17 +228,17 @@ export function initialTypes(): MockType[] {
           definition: {
             ...COMPLETE_DEFINITION,
             labels: { fr: "Attestation de salaire" },
-            family: "REVENUS",
+            family: "INCOME",
           },
         },
       ],
       reuses: [],
     },
     {
-      code: "OFFRE_PRET",
+      code: "LOAN_OFFER",
       family: "CREDIT",
-      ownerDomain: "credit-immo",
-      referentDomain: "credit-immo",
+      ownerDomain: "home-loan",
+      referentDomain: "home-loan",
       versions: [
         {
           ...published,
@@ -277,9 +277,9 @@ export function initialTypes(): MockType[] {
 export function initialRequirementSets(): Schemas["RequirementSet"][] {
   return [
     {
-      code: "CREDIT_IMMO_PARTICULIER",
+      code: "HOME_LOAN_INDIVIDUAL",
       version: 1,
-      domain: "credit-immo",
+      domain: "home-loan",
       status: "PUBLISHED",
       definition: {
         label: "Crédit immobilier particulier",
@@ -287,7 +287,7 @@ export function initialRequirementSets(): Schemas["RequirementSet"][] {
           {
             id: "identite",
             label: "Pièce d'identité",
-            anyOf: ["CIN", "PASSEPORT"],
+            anyOf: ["CIN", "PASSPORT"],
             for: { roles: ["HOLDER", "CO_HOLDER"] },
             freshness: "VALID_ON_DATE",
             minAssurance: "AUTO_CHECKED",
@@ -301,7 +301,7 @@ export function initialRequirementSets(): Schemas["RequirementSet"][] {
       etag: '"1-0"',
     },
     {
-      code: "EER_OUVERTURE",
+      code: "EER_OPENING",
       version: 1,
       domain: "eer",
       status: "DRAFT",

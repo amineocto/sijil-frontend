@@ -41,18 +41,18 @@ describe("Fiche d'un type", () => {
 
   it("ouvre une nouvelle version d'un type publié puis passe à l'éditeur", async () => {
     const user = userEvent.setup();
-    stub.session = { ...stub.session, domains: ["credit-immo"] };
-    const { router } = renderAt("/catalogue/types/OFFRE_PRET");
+    stub.session = { ...stub.session, domains: ["home-loan"] };
+    const { router } = renderAt("/catalogue/types/LOAN_OFFER");
 
     await user.click(await screen.findByRole("button", { name: "Nouvelle version" }));
 
-    await screen.findByRole("heading", { name: "Brouillon du type OFFRE_PRET" });
-    expect(router.state.location.pathname).toBe("/catalogue/types/OFFRE_PRET/brouillon");
-    expect(stub.types.find((t) => t.code === "OFFRE_PRET")?.versions).toHaveLength(2);
+    await screen.findByRole("heading", { name: "Brouillon du type LOAN_OFFER" });
+    expect(router.state.location.pathname).toBe("/catalogue/types/LOAN_OFFER/brouillon");
+    expect(stub.types.find((t) => t.code === "LOAN_OFFER")?.versions).toHaveLength(2);
   });
 
   it("ne propose aucune modification hors de son parcours", async () => {
-    renderAt("/catalogue/types/OFFRE_PRET");
+    renderAt("/catalogue/types/LOAN_OFFER");
     await screen.findByRole("heading", { name: "Versions" });
     expect(screen.queryByRole("button", { name: "Nouvelle version" })).not.toBeInTheDocument();
   });

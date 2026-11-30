@@ -44,47 +44,52 @@ describe("Contrôles du navigateur", () => {
 
   it("applique le schéma de métadonnées du type", () => {
     const fields = [
-      field({ name: "numero", kind: "text", required: true, pattern: "^[A-Z]{1,2}[0-9]{1,6}$" }),
+      field({
+        name: "documentNumber",
+        kind: "text",
+        required: true,
+        pattern: "^[A-Z]{1,2}[0-9]{1,6}$",
+      }),
       field({ name: "nom", kind: "text", minLength: 2, maxLength: 4 }),
       field({ name: "code", kind: "text", pattern: "^[0-9]+$" }),
       field({ name: "motif", kind: "text", pattern: "^(" }),
       field({ name: "date", kind: "date" }),
-      field({ name: "montant", kind: "number", minimum: 1, maximum: 10 }),
+      field({ name: "amount", kind: "number", minimum: 1, maximum: 10 }),
       field({ name: "nombre", kind: "number", integer: true }),
       field({ name: "texte", kind: "number" }),
-      field({ name: "canal", kind: "choice", options: ["AGENCE"] }),
+      field({ name: "canal", kind: "choice", options: ["BRANCH"] }),
       field({ name: "actif", kind: "boolean" }),
     ];
-    expect(metadataProblems(fields, {})).toEqual({ numero: "Obligatoire" });
+    expect(metadataProblems(fields, {})).toEqual({ documentNumber: "Obligatoire" });
     expect(
       metadataProblems(fields, {
-        numero: "h338225",
+        documentNumber: "h338225",
         nom: "a",
         code: " 12 ",
         motif: "x",
         date: "2030-13-01",
-        montant: "0",
+        amount: "0",
         nombre: "1.5",
         texte: "abc",
         canal: "WEB",
         actif: "true",
       }),
     ).toEqual({
-      numero: "Lettres en majuscules attendues : H338225",
+      documentNumber: "Lettres en majuscules attendues : H338225",
       nom: "Au moins 2 caractères",
       code: "Sans espace au début ni à la fin",
       date: "Date invalide",
-      montant: "1 au moins",
+      amount: "1 au moins",
       nombre: "Nombre entier attendu",
       texte: "Nombre attendu",
       canal: "Choisissez une valeur de la liste",
     });
-    expect(metadataProblems(fields, { numero: "H3", nom: "abcde", montant: "11" })).toEqual({
+    expect(metadataProblems(fields, { documentNumber: "H3", nom: "abcde", amount: "11" })).toEqual({
       nom: "4 caractères au plus",
-      montant: "10 au plus",
+      amount: "10 au plus",
     });
-    expect(metadataProblems(fields, { numero: "12" })).toEqual({
-      numero: "Format incorrect pour ce champ",
+    expect(metadataProblems(fields, { documentNumber: "12" })).toEqual({
+      documentNumber: "Format incorrect pour ce champ",
     });
   });
 
@@ -103,14 +108,14 @@ describe("Contrôles du navigateur", () => {
 
   it("dit les refus du serveur sous le bon champ", () => {
     const server = serverProblems({
-      "metadata/numero": ["PATTERN"],
+      "metadata/documentNumber": ["PATTERN"],
       "parties/0/id": ["X_INCONNU"],
     });
     expect(server).toEqual({
-      numero: ["Format incorrect pour ce champ"],
+      documentNumber: ["Format incorrect pour ce champ"],
       "parties/0/id": ["X_INCONNU"],
     });
-    expect(merged({ numero: "Obligatoire" }, server)["numero"]).toEqual([
+    expect(merged({ documentNumber: "Obligatoire" }, server)["documentNumber"]).toEqual([
       "Obligatoire",
       "Format incorrect pour ce champ",
     ]);

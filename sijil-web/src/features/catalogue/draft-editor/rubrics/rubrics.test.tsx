@@ -33,32 +33,32 @@ describe("Rubriques de l'éditeur : conversions", () => {
       if (!found) throw new Error(code);
       return found;
     };
-    expect(schemaOf(term("dateExpiration"))).toEqual({
+    expect(schemaOf(term("expirationDate"))).toEqual({
       type: "string",
       format: "date",
       title: "Date d'expiration",
     });
-    expect(schemaOf(term("paysEmission"))).toEqual({
+    expect(schemaOf(term("issuingCountry"))).toEqual({
       type: "string",
       enum: ["MAR", "FRA", "ESP"],
       title: "Pays d'émission",
     });
-    expect(schemaOf(term("montant"))).toEqual({ type: "number", minimum: 0, title: "Montant" });
-    expect(schemaOf({ ...term("montant"), format: "INTEGER", maximum: 9 })).toMatchObject({
+    expect(schemaOf(term("amount"))).toEqual({ type: "number", minimum: 0, title: "Montant" });
+    expect(schemaOf({ ...term("amount"), format: "INTEGER", maximum: 9 })).toMatchObject({
       type: "integer",
       maximum: 9,
     });
-    expect(schemaOf({ ...term("montant"), format: "BOOLEAN", minimum: null })).toEqual({
+    expect(schemaOf({ ...term("amount"), format: "BOOLEAN", minimum: null })).toEqual({
       type: "boolean",
       title: "Montant",
     });
-    expect(constraintsOf(term("numeroCin"))).toBe("motif ^[A-Z]{1,2}[0-9]{1,6}$");
-    expect(constraintsOf(term("numero"))).toBe("200 caractères au plus");
-    expect(constraintsOf(term("montant"))).toBe("au moins 0");
-    expect(constraintsOf({ ...term("montant"), minimum: null, maximum: 5 })).toBe("au plus 5");
-    expect(constraintsOf({ ...term("montant"), maximum: 5 })).toBe("entre 0 et 5");
-    expect(constraintsOf(term("paysEmission"))).toBe("valeurs : MAR, FRA, ESP");
-    expect(constraintsOf(term("dateExpiration"))).toBe("—");
+    expect(constraintsOf(term("cinNumber"))).toBe("motif ^[A-Z]{1,2}[0-9]{1,6}$");
+    expect(constraintsOf(term("documentNumber"))).toBe("200 caractères au plus");
+    expect(constraintsOf(term("amount"))).toBe("au moins 0");
+    expect(constraintsOf({ ...term("amount"), minimum: null, maximum: 5 })).toBe("au plus 5");
+    expect(constraintsOf({ ...term("amount"), maximum: 5 })).toBe("entre 0 et 5");
+    expect(constraintsOf(term("issuingCountry"))).toBe("valeurs : MAR, FRA, ESP");
+    expect(constraintsOf(term("expirationDate"))).toBe("—");
   });
 
   it("ajoute, ordonne, exige et retire des métadonnées sans perdre la racine du schéma", () => {
@@ -66,22 +66,22 @@ describe("Rubriques de l'éditeur : conversions", () => {
     if (!date || !montant) throw new Error("termes absents");
     let schema = withTerm({ $comment: "garder" }, date);
     schema = withTerm(schema, montant);
-    expect(namesOf(schema)).toEqual(["dateExpiration", "montant"]);
-    schema = moved(schema, "montant", -1);
-    expect(namesOf(schema)).toEqual(["montant", "dateExpiration"]);
-    expect(moved(schema, "montant", -1)).toBe(schema);
-    schema = required(required(schema, "montant", true), "dateExpiration", true);
-    expect(schema["required"]).toEqual(["montant", "dateExpiration"]);
-    schema = without(schema, "montant");
+    expect(namesOf(schema)).toEqual(["expirationDate", "amount"]);
+    schema = moved(schema, "amount", -1);
+    expect(namesOf(schema)).toEqual(["amount", "expirationDate"]);
+    expect(moved(schema, "amount", -1)).toBe(schema);
+    schema = required(required(schema, "amount", true), "expirationDate", true);
+    expect(schema["required"]).toEqual(["amount", "expirationDate"]);
+    schema = without(schema, "amount");
     expect(schema).toEqual({
       type: "object",
       $comment: "garder",
-      required: ["dateExpiration"],
+      required: ["expirationDate"],
       properties: {
-        dateExpiration: { type: "string", format: "date", title: "Date d'expiration" },
+        expirationDate: { type: "string", format: "date", title: "Date d'expiration" },
       },
     });
-    expect(required(schema, "dateExpiration", false)).not.toHaveProperty("required");
+    expect(required(schema, "expirationDate", false)).not.toHaveProperty("required");
   });
 
   it("découpe une période d'une seule unité, et laisse au mode avancé une période composée", () => {
@@ -202,7 +202,7 @@ describe("Rubriques de l'éditeur : saisie", () => {
       ...rib.definition,
       metadataSchema: {
         type: "object",
-        properties: { inconnu: { type: "string" }, dateFin: { type: "string", format: "date" } },
+        properties: { inconnu: { type: "string" }, endDate: { type: "string", format: "date" } },
       },
     };
     const { user, panel } = await openRubric("Métadonnées");
@@ -219,10 +219,10 @@ describe("Rubriques de l'éditeur : saisie", () => {
     expect(add).toBeDisabled();
     await user.selectOptions(
       within(panel).getByLabelText("Métadonnée du dictionnaire"),
-      "paysEmission",
+      "issuingCountry",
     );
     await user.click(add);
-    await user.selectOptions(within(panel).getByLabelText("Métadonnée du dictionnaire"), "montant");
+    await user.selectOptions(within(panel).getByLabelText("Métadonnée du dictionnaire"), "amount");
     await user.click(within(panel).getByRole("button", { name: "Ajouter" }));
     await user.click(within(panel).getByRole("button", { name: "Monter Montant" }));
     expect(within(panel).getByRole("button", { name: "Monter Montant" })).toBeDisabled();
@@ -234,10 +234,10 @@ describe("Rubriques de l'éditeur : saisie", () => {
 
     expect(definition()["metadataSchema"]).toEqual({
       type: "object",
-      required: ["paysEmission"],
+      required: ["issuingCountry"],
       properties: {
-        paysEmission: { type: "string", enum: ["MAR", "FRA", "ESP"], title: "Pays d'émission" },
-        montant: { type: "number", minimum: 0, title: "Montant" },
+        issuingCountry: { type: "string", enum: ["MAR", "FRA", "ESP"], title: "Pays d'émission" },
+        amount: { type: "number", minimum: 0, title: "Montant" },
       },
     });
   });

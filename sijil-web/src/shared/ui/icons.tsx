@@ -126,11 +126,11 @@ export const SENSITIVITY_ICONS: Record<string, LucideIcon> = {
 
 /** Famille de pièces. */
 export const FAMILY_ICONS: Record<string, LucideIcon> = {
-  IDENTITE: IdCard,
-  REVENUS: Wallet,
+  IDENTITY: IdCard,
+  INCOME: Wallet,
   COMPTE: Landmark,
   CREDIT: HandCoins,
-  CONTRAT: FileSignature,
+  CONTRACT: FileSignature,
   GARANTIE: House,
   ENTREPRISE: Building2,
   MANDAT: UserCheck,

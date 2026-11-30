@@ -2,10 +2,10 @@ import type { DocumentView } from "@/shared/types";
 
 /** Familles du catalogue, dans l'ordre du dossier ; une famille inconnue suit, par son code. */
 export const FAMILY_LABELS: Record<string, string> = {
-  IDENTITE: "Identité",
-  REVENUS: "Revenus",
+  IDENTITY: "Identité",
+  INCOME: "Revenus",
   ACCOUNT: "Compte",
-  CONTRAT: "Contrats",
+  CONTRACT: "Contrats",
   CREDIT: "Crédit",
   GARANTIE: "Garanties",
   ENTREPRISE: "Entreprise",
@@ -31,20 +31,19 @@ export const SOON_DAYS = 30;
 
 export type Validity =
   | { state: "VALID"; until: string }
-  | { state: "BIENTOT"; until: string; days: number }
+  | { state: "SOON"; until: string; days: number }
   | { state: "EXPIRED"; until: string }
-  | { state: "SANS_ECHEANCE" };
+  | { state: "NO_END_DATE" };
 
-/** Validité d'une pièce d'après sa métadonnée `dateExpiration` (date ISO), au jour donné. */
+/** Validité d'une pièce d'après sa métadonnée `expirationDate` (date ISO), au jour donné. */
 export function validity(document: DocumentView, today: Date): Validity {
-  const raw = document.metadata["dateExpiration"];
-  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw))
-    return { state: "SANS_ECHEANCE" };
+  const raw = document.metadata["expirationDate"];
+  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { state: "NO_END_DATE" };
   const until = new Date(`${raw}T00:00:00Z`);
   const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
   const days = Math.round((until.getTime() - start) / 86_400_000);
   if (days < 0) return { state: "EXPIRED", until: raw };
-  if (days < SOON_DAYS) return { state: "BIENTOT", until: raw, days };
+  if (days < SOON_DAYS) return { state: "SOON", until: raw, days };
   return { state: "VALID", until: raw };
 }
 

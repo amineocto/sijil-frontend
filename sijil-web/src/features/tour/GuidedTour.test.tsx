@@ -19,7 +19,7 @@ describe("Visite guidée", () => {
   it("ne présente que les écrans ouverts au profil connecté", () => {
     expect(targets(READER)).toEqual([
       "accueil",
-      "recherche-globale",
+      "global-search",
       "nav-search",
       "nav-catalogue",
       "nav-requirements",

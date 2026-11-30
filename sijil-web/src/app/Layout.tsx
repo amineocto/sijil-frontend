@@ -111,7 +111,7 @@ export function Layout() {
               <img src={awbLogo} alt="" className="size-9 shrink-0 max-sm:hidden" />
             </>
           )}
-          <PartyLookup className="ms-auto w-full lg:max-w-xl" tour="recherche-globale" />
+          <PartyLookup className="ms-auto w-full lg:max-w-xl" tour="global-search" />
         </header>
         <main id="contenu" className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />

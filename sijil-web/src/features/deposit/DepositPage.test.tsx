@@ -14,8 +14,9 @@ async function chooseCin(user: ReturnType<typeof userEvent.setup>) {
   );
 }
 
-async function fillAndSend(user: ReturnType<typeof userEvent.setup>, numero: string) {
-  if (numero) await user.type(await screen.findByRole("textbox", { name: /Numéro/ }), numero);
+async function fillAndSend(user: ReturnType<typeof userEvent.setup>, documentNumber: string) {
+  if (documentNumber)
+    await user.type(await screen.findByRole("textbox", { name: /Numéro/ }), documentNumber);
   await user.type(screen.getByRole("textbox", { name: /Identifiant du titulaire/ }), "CLI-42");
   const input = document.querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error("champ fichier absent");
@@ -40,7 +41,7 @@ describe("Dépôt", () => {
     expect(
       await screen.findByRole("link", { name: "Ouvrir le document" }, { timeout: 5000 }),
     ).toBeInTheDocument();
-    expect(stub.documents.at(-1)?.metadata).toEqual({ numero: "EE123456" });
+    expect(stub.documents.at(-1)?.metadata).toEqual({ documentNumber: "EE123456" });
   });
 
   it("contrôle le formulaire avant d'envoyer le fichier", async () => {
@@ -78,7 +79,7 @@ describe("Dépôt", () => {
             title: "Règle métier non respectée",
             status: 422,
             detail: "Parties ou métadonnées non conformes au type.",
-            errors: [{ field: "metadata/numero", code: "PATTERN" }],
+            errors: [{ field: "metadata/documentNumber", code: "PATTERN" }],
           },
           { status: 422, headers: { "Content-Type": "application/problem+json" } },
         ),

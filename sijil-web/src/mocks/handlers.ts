@@ -252,9 +252,9 @@ export class SijilStub extends CatalogueStub {
   }
 
   private create(body: { parties: Party[]; metadata: Record<string, unknown> }) {
-    if (typeof body.metadata["numero"] !== "string") {
+    if (typeof body.metadata["documentNumber"] !== "string") {
       return problem(422, "Métadonnées invalides.", [
-        { field: "metadata/numero", code: "REQUIRED" },
+        { field: "metadata/documentNumber", code: "REQUIRED" },
       ]);
     }
     const id = crypto.randomUUID();
@@ -345,14 +345,14 @@ function completeness(request: CompletenessRequest): CompletenessResult {
     partial: false,
     hiddenByAccessPolicy: 0,
     requirements: [
-      { id: "identite", label: "Pièce d'identité", anyOf: ["CIN", "PASSEPORT"], parties },
+      { id: "identite", label: "Pièce d'identité", anyOf: ["CIN", "PASSPORT"], parties },
     ],
     toRequest: parties
       .filter((p) => p.state !== "SATISFIED")
       .map((p) => ({
         requirementId: "identite",
         party: p.party,
-        anyOf: ["CIN", "PASSEPORT"],
+        anyOf: ["CIN", "PASSPORT"],
         state: p.state,
       })),
   };

@@ -96,7 +96,7 @@ function Folder({
           )}
           {canContribute(session.data) && (
             <ButtonLink
-              to={`/depot?partieType=${partyType}&partie=${encodeURIComponent(partyId)}`}
+              to={`/depot?partyType=${partyType}&partie=${encodeURIComponent(partyId)}`}
               data-tour="deposer-pour"
             >
               Déposer pour ce {holder}
@@ -167,7 +167,7 @@ function Folder({
 function Summary({ documents }: { documents: DocumentView[] }) {
   const today = new Date();
   const domains = [...new Set(documents.map((d) => d.domain))].sort();
-  const soon = documents.filter((d) => validity(d, today).state === "BIENTOT").length;
+  const soon = documents.filter((d) => validity(d, today).state === "SOON").length;
   const expired = documents.filter((d) => validity(d, today).state === "EXPIRED").length;
   return (
     <>

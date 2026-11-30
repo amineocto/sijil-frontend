@@ -97,7 +97,7 @@ export function TermForm({
           <TextField
             label="Nom technique"
             description={
-              current ? "Ne change plus." : "Celui du schéma des types, par exemple dateExpiration."
+              current ? "Ne change plus." : "Celui du schéma des types, par exemple expirationDate."
             }
             required
             readOnly={current !== undefined}

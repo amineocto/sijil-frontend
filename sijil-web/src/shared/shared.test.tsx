@@ -57,22 +57,27 @@ describe("code partagé", () => {
   it("génère les champs depuis le schéma et type les valeurs", () => {
     const fields = fieldsOf(CIN.definition.metadataSchema);
     expect(fields.map((f) => [f.name, f.kind, f.required])).toEqual([
-      ["numero", "text", true],
-      ["dateExpiration", "date", false],
+      ["documentNumber", "text", true],
+      ["expirationDate", "date", false],
       ["nationalite", "choice", false],
       ["pages", "number", false],
       ["recto", "boolean", false],
     ]);
     expect(
-      toMetadata(fields, { numero: " AB1 ", pages: "2", recto: "true", dateExpiration: "" }),
-    ).toEqual({ numero: "AB1", pages: 2, recto: true });
+      toMetadata(fields, {
+        documentNumber: " AB1 ",
+        pages: "2",
+        recto: "true",
+        expirationDate: "",
+      }),
+    ).toEqual({ documentNumber: "AB1", pages: 2, recto: true });
     expect(fieldsOf(undefined)).toEqual([]);
     expect(toValues({ a: 1, b: null, c: { x: 1 } })).toEqual({ a: "1", b: "", c: '{"x":1}' });
     expect(formatValue(undefined)).toBe("");
   });
 
   it("rend lisibles les noms de champ sans libellé et les dates ISO", () => {
-    expect(humanize("dateExpiration")).toBe("Date expiration");
+    expect(humanize("expirationDate")).toBe("Expiration date");
     expect(humanize("numero_titre")).toBe("Numero titre");
     expect(displayValue("2030-06-30")).toBe("30/06/2030");
     expect(displayValue("AB123456")).toBe("AB123456");
@@ -91,7 +96,7 @@ describe("code partagé", () => {
     const session = { user: "u", domains: ["eer"], roles: ["sijil-contributor" as const] };
     expect(canContribute(session)).toBe(true);
     expect(canContribute(session, "eer")).toBe(true);
-    expect(canContribute(session, "credit-immo")).toBe(false);
+    expect(canContribute(session, "home-loan")).toBe(false);
     expect(canContribute({ user: "l", domains: [], roles: ["sijil-reader"] })).toBe(false);
     expect(canContribute(undefined)).toBe(false);
   });

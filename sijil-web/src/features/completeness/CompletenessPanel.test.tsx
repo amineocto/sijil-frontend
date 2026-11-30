@@ -34,7 +34,7 @@ describe("Panneau complétude (L7-05)", () => {
 
     expect(await screen.findByText("Expirée")).toBeVisible();
     const toAsk = screen.getByRole("list", { name: "Pièces à demander" });
-    expect(toAsk).toHaveTextContent("CIN ou PASSEPORT");
+    expect(toAsk).toHaveTextContent("CIN ou PASSPORT");
     expect(screen.getByText(/Dossier incomplet/)).toBeVisible();
   });
 });

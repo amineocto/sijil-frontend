@@ -12,10 +12,10 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     const { container } = renderAt("/catalogue/dictionnaire");
 
     const table = await screen.findByRole("table", { name: "Termes du dictionnaire" });
-    const cin = within(table).getByRole("row", { name: /numeroCin/ });
+    const cin = within(table).getByRole("row", { name: /cinNumber/ });
     expect(cin).toHaveTextContent("Numéro de CIN");
     expect(cin).toHaveTextContent("Personnelle");
-    expect(within(table).getByRole("row", { name: /dateFin/ })).toHaveTextContent("Déprécié");
+    expect(within(table).getByRole("row", { name: /endDate/ })).toHaveTextContent("Déprécié");
     expect(screen.queryByRole("button", { name: "Nouveau terme" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Modifier/ })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Dictionnaire" })).toBeVisible();
@@ -24,8 +24,8 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     await user.type(screen.getByLabelText("Rechercher"), "date");
     expect(within(table).getAllByRole("row")).toHaveLength(3);
     await user.selectOptions(screen.getByLabelText("Statut"), "DEPRECATED");
-    expect(within(table).getByRole("row", { name: /dateFin/ })).toBeVisible();
-    expect(within(table).queryByRole("row", { name: /dateExpiration/ })).toBeNull();
+    expect(within(table).getByRole("row", { name: /endDate/ })).toBeVisible();
+    expect(within(table).queryByRole("row", { name: /expirationDate/ })).toBeNull();
     await user.type(screen.getByLabelText("Rechercher"), "zzz");
     expect(screen.getByText("Aucun terme ne correspond à la recherche.")).toBeVisible();
   });
@@ -36,13 +36,13 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     renderAt("/catalogue/dictionnaire");
 
     expect(await screen.findByText("Dictionnaire tenu par le Data Office")).toBeVisible();
-    await user.click(await screen.findByRole("button", { name: "Consulter numeroCin" }));
-    const form = await screen.findByRole("form", { name: "Terme numeroCin" });
+    await user.click(await screen.findByRole("button", { name: "Consulter cinNumber" }));
+    const form = await screen.findByRole("form", { name: "Terme cinNumber" });
     expect(within(form).getByLabelText(/Libellé français/)).toBeDisabled();
     expect(within(form).getByLabelText(/Libellé français/)).toHaveValue("Numéro de CIN");
     expect(within(form).queryByRole("button", { name: "Enregistrer" })).not.toBeInTheDocument();
     await user.click(within(form).getByRole("button", { name: "Fermer" }));
-    expect(screen.queryByRole("form", { name: "Terme numeroCin" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("form", { name: "Terme cinNumber" })).not.toBeInTheDocument();
   });
 
   it("le Data Office crée un terme à liste de valeurs, et un code pris est refusé", async () => {
@@ -56,7 +56,7 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     expect(within(form).getByText(/Une minuscule puis lettres/)).toBeVisible();
     expect(within(form).getByText("Obligatoire")).toBeVisible();
 
-    await user.type(within(form).getByLabelText(/^Nom technique/), "situationFamiliale");
+    await user.type(within(form).getByLabelText(/^Nom technique/), "maritalStatus");
     await user.type(within(form).getByLabelText(/^Libellé français/), "Situation familiale");
     await user.selectOptions(within(form).getByLabelText(/^Format/), "ENUM");
     await user.type(within(form).getByLabelText("Valeurs permises"), "CELIBATAIRE{Enter}");
@@ -65,9 +65,9 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "Situation familiale (situationFamiliale) est actif",
+      "Situation familiale (maritalStatus) est actif",
     );
-    expect(stub.terms.find((t) => t.code === "situationFamiliale")).toMatchObject({
+    expect(stub.terms.find((t) => t.code === "maritalStatus")).toMatchObject({
       format: "ENUM",
       values: ["CELIBATAIRE", "MARIE"],
       personalData: "SENSITIVE",
@@ -76,7 +76,7 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
 
     await user.click(screen.getByRole("button", { name: "Nouveau terme" }));
     const again = screen.getByRole("form", { name: "Nouveau terme" });
-    await user.type(within(again).getByLabelText(/^Nom technique/), "montant");
+    await user.type(within(again).getByLabelText(/^Nom technique/), "amount");
     await user.type(within(again).getByLabelText(/^Libellé français/), "Montant");
     await user.selectOptions(within(again).getByLabelText(/^Format/), "NUMBER");
     await user.type(within(again).getByLabelText("Minimum"), "0");
@@ -92,8 +92,8 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     const user = userEvent.setup();
     renderAt("/catalogue/dictionnaire");
 
-    await user.click(await screen.findByRole("button", { name: "Modifier numeroCin" }));
-    const form = await screen.findByRole("form", { name: "Modification du terme numeroCin" });
+    await user.click(await screen.findByRole("button", { name: "Modifier cinNumber" }));
+    const form = await screen.findByRole("form", { name: "Modification du terme cinNumber" });
     expect(within(form).getByLabelText(/^Nom technique/)).toHaveAttribute("readonly");
     expect(within(form).getByLabelText(/^Format/)).toBeDisabled();
     expect(within(form).getByLabelText("Motif")).toHaveValue("^[A-Z]{1,2}[0-9]{1,6}$");
@@ -104,7 +104,7 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("est déprécié");
-    expect(stub.terms.find((t) => t.code === "numeroCin")).toMatchObject({
+    expect(stub.terms.find((t) => t.code === "cinNumber")).toMatchObject({
       revision: 1,
       status: "DEPRECATED",
       maxLength: 8,
@@ -113,10 +113,10 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     });
 
     // Révision périmée : le terme a changé entre-temps.
-    await user.click(screen.getByRole("button", { name: "Modifier montant" }));
-    const stale = await screen.findByRole("form", { name: "Modification du terme montant" });
-    const montant = stub.terms.find((t) => t.code === "montant");
-    if (montant) montant.revision = 5;
+    await user.click(screen.getByRole("button", { name: "Modifier amount" }));
+    const stale = await screen.findByRole("form", { name: "Modification du terme amount" });
+    const amount = stub.terms.find((t) => t.code === "amount");
+    if (amount) amount.revision = 5;
     await user.click(within(stale).getByRole("button", { name: "Enregistrer" }));
     expect(await within(stale).findByRole("alert")).toHaveTextContent("Rechargez le terme");
   });
@@ -126,8 +126,8 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     const user = userEvent.setup();
     renderAt("/catalogue/dictionnaire");
 
-    await user.click(await screen.findByRole("button", { name: "Modifier numeroCin" }));
-    const form = await screen.findByRole("form", { name: "Modification du terme numeroCin" });
+    await user.click(await screen.findByRole("button", { name: "Modifier cinNumber" }));
+    const form = await screen.findByRole("form", { name: "Modification du terme cinNumber" });
     await user.selectOptions(within(form).getByLabelText(/^Statut/), "WITHDRAWN");
     await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
 
@@ -135,19 +135,19 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     expect(confirmation).toHaveTextContent("Cette action est définitive");
     await user.click(within(confirmation).getByRole("button", { name: "Annuler" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    expect(stub.terms.find((t) => t.code === "numeroCin")?.status).toBe("ACTIVE");
+    expect(stub.terms.find((t) => t.code === "cinNumber")?.status).toBe("ACTIVE");
 
     await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
     await user.click(
       within(screen.getByRole("alertdialog")).getByRole("button", { name: "Retirer le terme" }),
     );
     await screen.findByRole("status");
-    expect(stub.terms.find((t) => t.code === "numeroCin")?.status).toBe("WITHDRAWN");
+    expect(stub.terms.find((t) => t.code === "cinNumber")?.status).toBe("WITHDRAWN");
   });
 
   it("contrôle un terme comme le contrat avant l'envoi", () => {
     const base = {
-      code: "numeroCin",
+      code: "cinNumber",
       labelFr: "Numéro",
       labelAr: "",
       labelEn: "",
