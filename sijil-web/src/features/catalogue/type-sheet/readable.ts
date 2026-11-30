@@ -1,4 +1,4 @@
-import { RUBRIQUES, topLevelKey } from "@/features/catalogue/shared/rubriques";
+import { RUBRICS, topLevelKey } from "@/features/catalogue/shared/rubrics";
 import { canonical } from "@/features/catalogue/type-sheet/diff";
 import { FAMILY_LABELS } from "@/features/folder/folder";
 import { PARTY_ROLE_LABELS, PARTY_TYPE_LABELS, SENSITIVITY_LABELS } from "@/shared/labels";
@@ -173,10 +173,10 @@ export function fieldChanges(
   const right = leaves(after);
   const keys = [...new Set([...left.keys(), ...right.keys()])];
   const order = (key: string) => {
-    const index = RUBRIQUES.findIndex(
+    const index = RUBRICS.findIndex(
       (r) => r.jsonKeys.includes(topLevelKey(key)) || r.fieldKeys.includes(topLevelKey(key)),
     );
-    return index < 0 ? RUBRIQUES.length : index;
+    return index < 0 ? RUBRICS.length : index;
   };
   return keys
     .filter((key) => canonical(left.get(key)?.value) !== canonical(right.get(key)?.value))
@@ -184,7 +184,7 @@ export function fieldChanges(
     .map((key) => {
       const path = (left.get(key) ?? right.get(key))?.path ?? [];
       const rubric =
-        RUBRIQUES.find(
+        RUBRICS.find(
           (r) => r.jsonKeys.includes(topLevelKey(key)) || r.fieldKeys.includes(topLevelKey(key)),
         )?.label ?? keyLabel(path[0] ?? key);
       const field = path.map(keyLabel).filter(Boolean).join(" › ") || rubric;

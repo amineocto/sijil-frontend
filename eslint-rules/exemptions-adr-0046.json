@@ -32,7 +32,7 @@
     "sijil-web/src/features/catalogue/review/form.ts",
     "sijil-web/src/features/catalogue/shared/NoDraft.tsx",
     "sijil-web/src/features/catalogue/shared/labels.ts",
-    "sijil-web/src/features/catalogue/shared/rubriques.ts",
+    "sijil-web/src/features/catalogue/shared/rubrics.ts",
     "sijil-web/src/features/catalogue/sharing/SharingPage.tsx",
     "sijil-web/src/features/catalogue/submission/SubmissionPage.tsx",
     "sijil-web/src/features/catalogue/type-sheet/ChangesTable.tsx",

@@ -5,7 +5,7 @@ import { api, call, isApiError, type Schemas } from "@/shared/api";
 import { errorLabel, STATUS_LABELS } from "@/features/catalogue/shared/labels";
 import { Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
-import { RUBRIQUES, rubriqueOf } from "@/features/catalogue/shared/rubriques";
+import { RUBRICS, rubricOf } from "@/features/catalogue/shared/rubrics";
 import { Button, Notice, Panel, TextLink } from "@/shared/ui";
 import { NoDraft } from "@/features/catalogue/shared/NoDraft";
 import { queryKeys } from "@/shared/queryKeys";
@@ -100,16 +100,16 @@ function CheckResults({
   errors: readonly { field: string; code: string }[];
   code: string;
 }) {
-  const byRubrique = RUBRIQUES.map((rubrique) => ({
-    rubrique,
-    errors: errors.filter((e) => rubriqueOf(e.field).id === rubrique.id),
+  const byRubric = RUBRICS.map((rubric) => ({
+    rubric,
+    errors: errors.filter((e) => rubricOf(e.field).id === rubric.id),
   })).filter((group) => group.errors.length > 0);
   return (
     <Notice tone="danger" title="Contrôles en échec" role="alert">
       <div className="flex flex-col gap-2">
-        {byRubrique.map(({ rubrique, errors: list }) => (
-          <section key={rubrique.id} aria-label={rubrique.label}>
-            <p className="font-bold">{rubrique.label}</p>
+        {byRubric.map(({ rubric, errors: list }) => (
+          <section key={rubric.id} aria-label={rubric.label}>
+            <p className="font-bold">{rubric.label}</p>
             <ul className="list-disc ps-5">
               {list.map((e) => (
                 <li key={`${e.field}-${e.code}`}>

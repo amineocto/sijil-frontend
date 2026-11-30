@@ -23,7 +23,7 @@ import {
 } from "@/features/catalogue/draft-editor/definitionChecks";
 import { queryKeys } from "@/shared/queryKeys";
 import { ProblemSummary } from "@/shared/refusedSubmit";
-import { Rubriques } from "@/features/catalogue/draft-editor/Rubriques";
+import { Rubrics } from "@/features/catalogue/draft-editor/Rubrics";
 
 /** Écran « Éditeur de brouillon » : formulaire par rubriques, enregistrement avec `If-Match`. */
 export function EditorPage() {
@@ -124,7 +124,7 @@ function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
         </Notice>
       )}
       <Panel>
-        <Rubriques form={form} readOnly={!editable} />
+        <Rubrics form={form} readOnly={!editable} />
       </Panel>
       {save.isSuccess && !form.formState.isDirty && (
         <Notice tone="success" role="status" title="Brouillon enregistré" />
@@ -175,7 +175,7 @@ export function DefinitionView({ definition }: { definition: Record<string, unkn
   const form = useForm<EditorValues>({ defaultValues: toValues(definition) });
   return (
     <div role="group" aria-label="Définition du type, en lecture seule">
-      <Rubriques form={form} readOnly />
+      <Rubrics form={form} readOnly />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useWatch, type FieldErrors, type UseFormReturn } from "react-hook-form";
-import { RUBRIQUES, type Rubrique } from "@/features/catalogue/shared/rubriques";
+import { RUBRICS, type Rubric } from "@/features/catalogue/shared/rubrics";
 import { LEVELS, SENSITIVITIES, type EditorValues } from "@/features/catalogue/draft-editor/form";
 import { MetadataPreview } from "@/features/catalogue/draft-editor/MetadataPreview";
 import {
@@ -19,7 +19,7 @@ import {
   ValidityEditor,
 } from "@/features/catalogue/draft-editor/rubrics/lifecycleEditors";
 
-export function Rubriques({
+export function Rubrics({
   form,
   readOnly,
 }: {
@@ -31,17 +31,17 @@ export function Rubriques({
     <Tabs
       label="Rubriques de la définition"
       keepMounted
-      tabs={RUBRIQUES.map((rubrique) => {
-        const count = errorCount(rubrique, errors);
-        const jsonErrors = rubrique.jsonKeys
+      tabs={RUBRICS.map((rubric) => {
+        const count = errorCount(rubric, errors);
+        const jsonErrors = rubric.jsonKeys
           .map((key) => errors.json?.[key]?.message)
           .filter((m): m is string => Boolean(m));
         return {
-          id: rubrique.id,
+          id: rubric.id,
           label: (
             <>
-              <CodeIcon icons={RUBRIC_ICONS} code={rubrique.id} className="size-4 shrink-0" />
-              {rubrique.label}
+              <CodeIcon icons={RUBRIC_ICONS} code={rubric.id} className="size-4 shrink-0" />
+              {rubric.label}
               {count > 0 && (
                 <span
                   className="rounded-full bg-red-100 px-2 text-xs text-red-700"
@@ -54,8 +54,8 @@ export function Rubriques({
           ),
           content: (
             <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-5">
-              {rubrique.id === "identite" && <IdentityFields form={form} />}
-              {rubrique.id === "sensibilite" && (
+              {rubric.id === "identity" && <IdentityFields form={form} />}
+              {rubric.id === "sensitivity" && (
                 <SelectField
                   label="Sensibilité"
                   description="Un document sensible ou restreint n'est visible que des profils habilités."
@@ -76,8 +76,8 @@ export function Rubriques({
                   </ul>
                 </Notice>
               )}
-              <StructuredRubric id={rubrique.id} form={form} />
-              {rubrique.id === "metadonnees" && <MetadataPreviewOf form={form} />}
+              <StructuredRubric id={rubric.id} form={form} />
+              {rubric.id === "metadata" && <MetadataPreviewOf form={form} />}
             </fieldset>
           ),
         };
@@ -88,19 +88,19 @@ export function Rubriques({
 
 function StructuredRubric({ id, form }: { id: string; form: UseFormReturn<EditorValues> }) {
   switch (id) {
-    case "identite":
+    case "identity":
       return <PartiesEditor form={form} />;
-    case "metadonnees":
+    case "metadata":
       return <MetadataEditor form={form} />;
-    case "validite":
+    case "validity":
       return <ValidityEditor form={form} />;
     case "retention":
       return <RetentionEditor form={form} />;
-    case "stockage":
+    case "storage":
       return <StorageEditor form={form} />;
-    case "traitements":
+    case "processing":
       return <ProcessingEditor form={form} />;
-    case "sensibilite":
+    case "sensitivity":
       return <VisibilityEditor form={form} />;
     case "filenet":
       return <FilenetEditor form={form} />;
@@ -164,12 +164,12 @@ function MetadataPreviewOf({ form }: { form: UseFormReturn<EditorValues> }) {
   return <MetadataPreview schemaText={text} />;
 }
 
-function errorCount(rubrique: Rubrique, errors: FieldErrors<EditorValues>): number {
+function errorCount(rubric: Rubric, errors: FieldErrors<EditorValues>): number {
   const identity: Record<string, (keyof EditorValues)[]> = {
-    identite: ["labelFr", "labelAr", "labelEn", "description", "family", "level"],
-    sensibilite: ["sensitivity"],
+    identity: ["labelFr", "labelAr", "labelEn", "description", "family", "level"],
+    sensitivity: ["sensitivity"],
   };
-  const fields = (identity[rubrique.id] ?? []).filter((f) => errors[f]).length;
-  const json = rubrique.jsonKeys.filter((key) => errors.json?.[key]).length;
+  const fields = (identity[rubric.id] ?? []).filter((f) => errors[f]).length;
+  const json = rubric.jsonKeys.filter((key) => errors.json?.[key]).length;
   return fields + json;
 }

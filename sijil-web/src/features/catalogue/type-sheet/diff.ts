@@ -1,13 +1,13 @@
 import type { Definition } from "@/shared/api";
 
-export interface RubriqueChange {
+export interface RubricChange {
   key: string;
   before: unknown;
   after: unknown;
 }
 
 /** Rubriques de premier niveau qui diffèrent entre deux définitions, dans l'ordre alphabétique. */
-export function diffDefinitions(before: Definition, after: Definition): RubriqueChange[] {
+export function diffDefinitions(before: Definition, after: Definition): RubricChange[] {
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
   return keys
     .filter((key) => canonical(before[key]) !== canonical(after[key]))

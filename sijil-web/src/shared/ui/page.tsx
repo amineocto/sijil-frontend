@@ -56,7 +56,7 @@ export function Page({
         </div>
         {tabs && (
           <nav
-            aria-label={tabsLabel ?? "Rubriques"}
+            aria-label={tabsLabel ?? "Rubrics"}
             className="-mx-4 mt-4 flex overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6 xl:-mx-8 xl:px-8"
           >
             {tabs.map((tab) => (

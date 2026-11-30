@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Definition } from "@/shared/api";
-import { JSON_KEYS, topLevelKey } from "@/features/catalogue/shared/rubriques";
+import { JSON_KEYS, topLevelKey } from "@/features/catalogue/shared/rubrics";
 
 export const LEVELS = ["CUSTOMER", "PERSON", "ACCOUNT"] as const;
 export const SENSITIVITIES = ["STANDARD", "SENSITIVE", "RESTRICTED"] as const;

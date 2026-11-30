@@ -67,14 +67,14 @@ export function tourSteps(session: Session): TourStep[] {
           : ""),
     },
     {
-      target: "nav-recherche",
+      target: "nav-search",
       title: "Rechercher",
       body: "Trois façons de chercher : le dossier d'une partie, le plein texte dans le contenu des documents, et la complétude d'un dossier à plusieurs parties face à un jeu d'exigences.",
     },
   ];
   if (canContribute(session)) {
     steps.push({
-      target: "nav-depot",
+      target: "nav-deposit",
       title: "Déposer un document",
       body: "Choisissez un type publié, renseignez ses métadonnées et son titulaire, puis envoyez le fichier. Il passe d'abord en quarantaine (antivirus, format, empreinte) ; il devient consultable dès son admission. Depuis la fiche, vous corrigez les métadonnées ou ajoutez une version.",
     });
@@ -88,14 +88,14 @@ export function tourSteps(session: Session): TourStep[] {
         : "Le plan de classement : chaque type de document décrit ses métadonnées, sa conservation, son stockage et sa sensibilité. Sa fiche montre la définition en formulaires de lecture, version par version, et les champs modifiés entre deux versions.",
     });
     steps.push({
-      target: "nav-exigences",
+      target: "nav-requirements",
       title: "Exigences documentaires",
       body: canContributeToCatalogue(session)
         ? "Un jeu d'exigences liste les pièces attendues pour un dossier. Vous le décrivez dans un formulaire, une carte par pièce : types acceptés, parties concernées, fraîcheur, confiance minimale et conditions d'application. Le simulateur montre ce qui manquerait à un client avant toute publication."
         : "Un jeu d'exigences liste les pièces attendues pour un dossier (par exemple une pièce d'identité valide du titulaire), avec les parties concernées et la fraîcheur demandée.",
     });
     steps.push({
-      target: "nav-dictionnaire",
+      target: "nav-dictionary",
       title: "Dictionnaire de métadonnées",
       body: canGovernDictionary(session)
         ? "Vous tenez les termes que les types de document demandent au dépôt : créez-les, modifiez-les, dépréciez-les ou retirez-les depuis cet écran. Nom technique et format ne changent plus après la création : un changement de sens crée un nouveau terme et déprécie l'ancien."
@@ -104,14 +104,14 @@ export function tourSteps(session: Session): TourStep[] {
   }
   if (canReview(session)) {
     steps.push({
-      target: "nav-revues",
+      target: "nav-reviews",
       title: "File de revue",
       body: "Les versions soumises attendent votre décision : approuver avec une date d'effet, ou demander des modifications avec un motif. Vous publiez aussi les jeux d'exigences rédigés par les parcours.",
     });
   }
   if (canAdministerSharing(session)) {
     steps.push({
-      target: "nav-partage",
+      target: "nav-sharing",
       title: "Partage 360",
       body: "Choisissez les types de votre parcours qui apparaissent dans le portefeuille client 360. Le partage n'abaisse jamais la protection d'un document : chaque lecteur reste soumis à ses droits sur sa sensibilité.",
     });

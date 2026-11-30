@@ -97,13 +97,13 @@ export const MoveDownIcon = ArrowDown;
 
 /** Rubriques de l'éditeur de type, par identifiant (`RUBRIQUES`). */
 export const RUBRIC_ICONS: Record<string, LucideIcon> = {
-  identite: IdCard,
-  metadonnees: Tags,
-  validite: CalendarCheck,
+  identity: IdCard,
+  metadata: Tags,
+  validity: CalendarCheck,
   retention: Hourglass,
-  stockage: Database,
-  traitements: ScanText,
-  sensibilite: ShieldCheck,
+  storage: Database,
+  processing: ScanText,
+  sensitivity: ShieldCheck,
   filenet: Link,
 };
 

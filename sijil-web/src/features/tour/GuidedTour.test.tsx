@@ -20,22 +20,22 @@ describe("Visite guidée", () => {
     expect(targets(READER)).toEqual([
       "accueil",
       "recherche-globale",
-      "nav-recherche",
+      "nav-search",
       "nav-catalogue",
-      "nav-exigences",
-      "nav-dictionnaire",
+      "nav-requirements",
+      "nav-dictionary",
       "menu",
       "utilisateur",
       "visite",
     ]);
-    expect(targets(CONTRIBUTOR)).toContain("nav-depot");
-    expect(targets(CONTRIBUTOR)).not.toContain("nav-revues");
-    expect(targets(REVIEWER)).toContain("nav-revues");
-    expect(targets(REVIEWER)).not.toContain("nav-depot");
-    expect(targets(DOMAIN_ADMIN)).toContain("nav-partage");
-    expect(targets(DATA_OFFICE)).toContain("nav-dictionnaire");
-    expect(targets(REVIEWER)).toContain("nav-dictionnaire");
-    expect(tourSteps(DATA_OFFICE).find((s) => s.target === "nav-dictionnaire")?.body).toContain(
+    expect(targets(CONTRIBUTOR)).toContain("nav-deposit");
+    expect(targets(CONTRIBUTOR)).not.toContain("nav-reviews");
+    expect(targets(REVIEWER)).toContain("nav-reviews");
+    expect(targets(REVIEWER)).not.toContain("nav-deposit");
+    expect(targets(DOMAIN_ADMIN)).toContain("nav-sharing");
+    expect(targets(DATA_OFFICE)).toContain("nav-dictionary");
+    expect(targets(REVIEWER)).toContain("nav-dictionary");
+    expect(tourSteps(DATA_OFFICE).find((s) => s.target === "nav-dictionary")?.body).toContain(
       "dépréciez-les",
     );
     expect(profileLabel(DATA_OFFICE)).toBe("Data Office");
