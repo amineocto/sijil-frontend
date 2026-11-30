@@ -41,7 +41,7 @@ describe("Fiche d'un type", () => {
 
   it("ouvre une nouvelle version d'un type publié puis passe à l'éditeur", async () => {
     const user = userEvent.setup();
-    stub.session = { ...stub.session, parcours: ["credit-immo"] };
+    stub.session = { ...stub.session, domains: ["credit-immo"] };
     const { router } = renderAt("/catalogue/types/OFFRE_PRET");
 
     await user.click(await screen.findByRole("button", { name: "Nouvelle version" }));

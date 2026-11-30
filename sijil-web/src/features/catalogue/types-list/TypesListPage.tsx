@@ -18,14 +18,14 @@ const STATUSES = Object.keys(STATUS_LABELS) as TypeStatus[];
 export function TypesListPage() {
   const [params, setParams] = useSearchParams();
   const filters = {
-    parcours: params.get("parcours") ?? "",
+    domain: params.get("domain") ?? "",
     status: (params.get("status") ?? "") as TypeStatus | "",
     q: params.get("q") ?? "",
   };
   const session = useSession();
-  const parcours = useQuery({
-    queryKey: ["parcours"],
-    queryFn: () => call(api.GET("/api/parcours")),
+  const domain = useQuery({
+    queryKey: ["domains"],
+    queryFn: () => call(api.GET("/api/domains")),
     staleTime: 300_000,
   });
   const types = useInfiniteQuery({
@@ -35,7 +35,7 @@ export function TypesListPage() {
         api.GET("/api/types", {
           params: {
             query: {
-              ...(filters.parcours && { parcours: filters.parcours }),
+              ...(filters.domain && { domain: filters.domain }),
               ...(filters.status && { status: filters.status }),
               ...(filters.q.length >= 2 && { q: filters.q }),
               ...(pageParam && { cursor: pageParam }),
@@ -53,7 +53,7 @@ export function TypesListPage() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const next = new URLSearchParams();
-    for (const key of ["q", "parcours", "status"]) {
+    for (const key of ["q", "domain", "status"]) {
       const raw = form.get(key);
       const value = typeof raw === "string" ? raw.trim() : "";
       if (value) next.set(key, value);
@@ -90,12 +90,12 @@ export function TypesListPage() {
             defaultValue={filters.q}
           />
           <SelectField
-            name="parcours"
+            name="domain"
             label="Parcours"
-            defaultValue={filters.parcours}
+            defaultValue={filters.domain}
             options={[
               { value: "", label: "Tous" },
-              ...(parcours.data ?? []).map((p) => ({
+              ...(domain.data ?? []).map((p) => ({
                 value: p.code,
                 label: p.label,
               })),
@@ -162,7 +162,7 @@ export function TypesListPage() {
                         "—"
                       ),
                   },
-                  { header: "Parcours", cell: (type) => type.ownerParcours },
+                  { header: "Parcours", cell: (type) => type.ownerDomain },
                   {
                     header: "Dernière version",
                     cell: (type) => (
@@ -181,7 +181,7 @@ export function TypesListPage() {
                         {type.code}
                       </TextLink>
                       <span className="text-sm text-gray-600">
-                        {type.family ? familyLabel(type.family) : "—"} · {type.ownerParcours}
+                        {type.family ? familyLabel(type.family) : "—"} · {type.ownerDomain}
                       </span>
                     </div>
                     <span className="flex shrink-0 items-center gap-2">

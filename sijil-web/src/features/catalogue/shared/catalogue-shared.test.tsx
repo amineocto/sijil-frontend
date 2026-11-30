@@ -9,19 +9,19 @@ import { server } from "@/test/setup";
 
 describe("code partagé", () => {
   it("convertit une erreur réseau en message lisible", async () => {
-    server.use(http.get("/api/parcours", () => HttpResponse.error()));
-    const error: unknown = await call(api.GET("/api/parcours")).catch((e: unknown) => e);
+    server.use(http.get("/api/domains", () => HttpResponse.error()));
+    const error: unknown = await call(api.GET("/api/domains")).catch((e: unknown) => e);
     expect(isApiError(error) && error.status).toBe(0);
   });
 
   it("garde la référence de corrélation d'une réponse en erreur sans corps", async () => {
     server.use(
       http.get(
-        "/api/parcours",
+        "/api/domains",
         () => new HttpResponse(null, { status: 502, headers: { "X-Correlation-Id": "c-1" } }),
       ),
     );
-    const error: unknown = await call(api.GET("/api/parcours")).catch((e: unknown) => e);
+    const error: unknown = await call(api.GET("/api/domains")).catch((e: unknown) => e);
     expect(isApiError(error) && error.correlationId).toBe("c-1");
   });
 
@@ -45,7 +45,7 @@ describe("code partagé", () => {
   });
 
   it("réserve la contribution aux contributeurs du parcours", () => {
-    const session = { user: "u", roles: ["catalogue-contributeur" as const], parcours: ["eer"] };
+    const session = { user: "u", roles: ["catalogue-contributeur" as const], domains: ["eer"] };
     expect(canContributeToCatalogue(session)).toBe(true);
     expect(canContributeToCatalogue(session, "eer")).toBe(true);
     expect(canContributeToCatalogue(session, "credit-immo")).toBe(false);

@@ -21,12 +21,12 @@ describe("Session du BFF", () => {
 
   it("garde la page demandée pour la rouvrir une fois connecté, une seule fois", async () => {
     vi.spyOn(navigation, "assign").mockImplementation(() => undefined);
-    window.history.replaceState(null, "", "/catalogue/exigences?parcours=eer");
+    window.history.replaceState(null, "", "/catalogue/exigences?domain=eer");
     server.use(http.get("/api/session", () => new HttpResponse(null, { status: 401 })));
 
     await expect(call(api.GET("/api/session"))).rejects.toThrow();
 
-    expect(takeReturnPath()).toBe("/catalogue/exigences?parcours=eer");
+    expect(takeReturnPath()).toBe("/catalogue/exigences?domain=eer");
     expect(takeReturnPath()).toBeNull();
     window.history.replaceState(null, "", "/");
   });

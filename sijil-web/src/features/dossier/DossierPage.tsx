@@ -166,12 +166,12 @@ function Dossier({
 
 function Summary({ documents }: { documents: DocumentView[] }) {
   const today = new Date();
-  const parcours = [...new Set(documents.map((d) => d.parcours))].sort();
+  const domains = [...new Set(documents.map((d) => d.domain))].sort();
   const soon = documents.filter((d) => validity(d, today).state === "BIENTOT").length;
   const expired = documents.filter((d) => validity(d, today).state === "EXPIREE").length;
   return (
     <>
-      {parcours.length > 0 && <Tag variant="info">Parcours {parcours.join(" · ")}</Tag>}
+      {domains.length > 0 && <Tag variant="info">Parcours {domains.join(" · ")}</Tag>}
       {soon > 0 && (
         <Tag variant="warning">
           {soon} pièce{soon > 1 ? "s" : ""} à renouveler

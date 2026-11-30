@@ -157,7 +157,7 @@ describe("Rubriques de l'éditeur : saisie", () => {
     await save(user);
 
     expect(definition()).toMatchObject({
-      origins: { parcours: ["eer"], channels: ["EN_LIGNE"], prospect: true },
+      origins: { domains: ["eer"], channels: ["EN_LIGNE"], prospect: true },
       processing: {
         ocr: true,
         extraction: "MRZ",

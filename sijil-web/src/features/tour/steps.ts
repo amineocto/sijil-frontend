@@ -27,16 +27,16 @@ export function tourSelector(target: string): string {
 
 /** Profil en clair, tel que la visite le présente. */
 export function profileLabel(session: Session): string {
-  const parcours = session.parcours.join(", ");
+  const domain = session.domains.join(", ");
   const roles: string[] = [];
   const documents = canContribute(session);
   const catalogue = canContributeToCatalogue(session);
   if (documents && catalogue)
-    roles.push(`contributeur du parcours ${parcours} (documents et catalogue)`);
-  else if (documents) roles.push(`contributeur des documents du parcours ${parcours}`);
-  else if (catalogue) roles.push(`rédacteur du catalogue pour le parcours ${parcours}`);
+    roles.push(`contributeur du parcours ${domain} (documents et catalogue)`);
+  else if (documents) roles.push(`contributeur des documents du parcours ${domain}`);
+  else if (catalogue) roles.push(`rédacteur du catalogue pour le parcours ${domain}`);
   if (canReview(session)) roles.push("réviseur du catalogue");
-  if (canAdministerSharing(session)) roles.push(`administrateur du domaine ${parcours}`);
+  if (canAdministerSharing(session)) roles.push(`administrateur du domaine ${domain}`);
   if (canGovernDictionary(session)) roles.push("Data Office");
   if (roles.length === 0) roles.push("lecteur");
   if (canBreakGlass(session)) roles.push("habilité au bris de glace");

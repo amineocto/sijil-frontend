@@ -17,9 +17,9 @@ export function useSession() {
 }
 
 /** Contributeur du parcours propriétaire : seul à modifier un document Sijil. */
-export function canContribute(session: Session | undefined, parcours?: string): boolean {
+export function canContribute(session: Session | undefined, domain?: string): boolean {
   if (!session?.roles.includes("sijil-contributeur")) return false;
-  return parcours === undefined || session.parcours.includes(parcours);
+  return domain === undefined || session.domains.includes(domain);
 }
 
 /** Bris de glace : rôle dédié (ADR 0011) ; le champ du motif n'est montré qu'à ce rôle. */
@@ -33,9 +33,9 @@ export function canSeeCatalogue(session: Session | undefined): boolean {
 }
 
 /** Rédaction d'un type du catalogue pour un parcours (ou pour l'un d'eux si absent). */
-export function canContributeToCatalogue(session: Session | undefined, parcours?: string): boolean {
+export function canContributeToCatalogue(session: Session | undefined, domain?: string): boolean {
   if (!session?.roles.includes("catalogue-contributeur")) return false;
-  return parcours === undefined || session.parcours.includes(parcours);
+  return domain === undefined || session.domains.includes(domain);
 }
 
 /** Administration du partage des types de son parcours (ADR 0025). */

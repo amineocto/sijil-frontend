@@ -161,7 +161,7 @@ describe("apiFetch", () => {
 
   it("passes custom headers", async () => {
     const fetchMock = mockFetch(jsonResponse(200, {}));
-    await apiFetch("/api/x", { headers: { "X-Parcours": "credit-immo" } });
-    expect(sentHeaders(fetchMock).get("X-Parcours")).toBe("credit-immo");
+    await apiFetch("/api/x", { headers: { "X-Domain": "credit-immo" } });
+    expect(sentHeaders(fetchMock).get("X-Domain")).toBe("credit-immo");
   });
 });

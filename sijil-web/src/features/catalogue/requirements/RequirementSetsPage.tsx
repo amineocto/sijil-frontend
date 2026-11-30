@@ -53,7 +53,7 @@ export function RequirementSetsPage() {
                     </div>
                   ),
                 },
-                { header: "Parcours", cell: (s) => s.parcours },
+                { header: "Parcours", cell: (s) => s.domain },
                 {
                   header: "Version",
                   cell: (s) => (
@@ -74,7 +74,7 @@ export function RequirementSetsPage() {
                     >
                       {s.code}
                     </TextLink>
-                    <span className="text-sm text-gray-600">{s.parcours}</span>
+                    <span className="text-sm text-gray-600">{s.domain}</span>
                   </div>
                   <span className="flex shrink-0 items-center gap-2">
                     v{s.version}

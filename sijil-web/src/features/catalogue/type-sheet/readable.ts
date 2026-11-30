@@ -55,7 +55,7 @@ const KEY_LABELS: Record<string, string> = {
   formats: "Formats admis",
   maxSizeMb: "Taille maximale (Mo)",
   origins: "Origines",
-  parcours: "Parcours",
+  domain: "Parcours",
   channels: "Canaux de collecte",
   prospect: "Collectable pour un prospect",
   processing: "Traitements",

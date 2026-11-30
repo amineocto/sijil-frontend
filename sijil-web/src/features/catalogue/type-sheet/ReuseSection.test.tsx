@@ -27,7 +27,7 @@ describe("Réutilisation", () => {
 
     expect(await screen.findByRole("status")).toHaveTextContent("Réutilisation déclarée");
     expect(stub.types.find((t) => t.code === "OFFRE_PRET")?.reuses).toEqual([
-      expect.objectContaining({ parcours: "eer", purpose: "Justificatif du client" }),
+      expect.objectContaining({ domain: "eer", purpose: "Justificatif du client" }),
     ]);
     expect(await screen.findByText(/eer/, { selector: "strong" })).toBeVisible();
   });
@@ -49,7 +49,7 @@ describe("Réutilisation", () => {
   });
 
   it("dit qu'aucun parcours ne réutilise un type et ne propose rien à un lecteur", async () => {
-    stub.session = { user: "lecteur", roles: ["catalogue-lecteur"], parcours: [] };
+    stub.session = { user: "lecteur", roles: ["catalogue-lecteur"], domains: [] };
     renderAt("/catalogue/types/OFFRE_PRET");
     expect(await screen.findByText("Aucun autre parcours ne réutilise ce type.")).toBeVisible();
     expect(

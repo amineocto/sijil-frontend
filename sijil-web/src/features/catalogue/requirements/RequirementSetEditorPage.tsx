@@ -66,7 +66,7 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
   const [checked, setChecked] = useState(false);
   const [key] = useState(() => crypto.randomUUID());
   const draft = set === undefined || set.status === "BROUILLON";
-  const editable = draft && canContributeToCatalogue(session.data, set?.parcours);
+  const editable = draft && canContributeToCatalogue(session.data, set?.domain);
   const codeProblem =
     set === undefined ? idProblem(code, UPPER_CODE, { hint: CODE_HINT }) : undefined;
   const problemCount = (codeProblem ? 1 : 0) + Object.keys(problemsOf(definition)).length;
@@ -204,7 +204,7 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
             }}
           >
             Une version publiée ne se modifie plus : elle s&apos;applique aux évaluations de
-            complétude du parcours {set.parcours} et remplace la version publiée précédente.
+            complétude du parcours {set.domain} et remplace la version publiée précédente.
           </ConfirmDialog>
         )}
       </Panel>

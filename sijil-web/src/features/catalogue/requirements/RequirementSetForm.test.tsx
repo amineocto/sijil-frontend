@@ -156,7 +156,7 @@ describe("Formulaire d'un jeu d'exigences", () => {
           {
             code: "AUTRE",
             version: 1,
-            parcours: "eer",
+            domain: "eer",
             status: "PUBLIE",
             definition: {
               label: "Autre jeu",

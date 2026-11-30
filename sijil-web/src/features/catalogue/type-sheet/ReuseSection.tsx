@@ -13,12 +13,12 @@ import { useRefusedSubmit } from "@/shared/refusedSubmit";
  */
 export function ReuseSection({ sheet }: { sheet: Schemas["TypeSheet"] }) {
   const session = useSession();
-  const mine = session.data?.parcours[0];
+  const mine = session.data?.domains[0];
   const canDeclare =
     canContributeToCatalogue(session.data) &&
     mine !== undefined &&
-    mine !== sheet.ownerParcours &&
-    !sheet.reuses.some((r) => r.parcours === mine);
+    mine !== sheet.ownerDomain &&
+    !sheet.reuses.some((r) => r.domain === mine);
   return (
     <Panel className="flex flex-col gap-4">
       <Heading level={3}>Réutilisation</Heading>
@@ -30,19 +30,19 @@ export function ReuseSection({ sheet }: { sheet: Schemas["TypeSheet"] }) {
           className="list-disc ps-5 text-sm text-gray-900"
         >
           {sheet.reuses.map((r) => (
-            <li key={r.parcours}>
-              <strong>{r.parcours}</strong> : {r.purpose} (déclaré par {r.declaredBy}, le{" "}
+            <li key={r.domain}>
+              <strong>{r.domain}</strong> : {r.purpose} (déclaré par {r.declaredBy}, le{" "}
               {r.declaredAt.slice(0, 10)})
             </li>
           ))}
         </ul>
       )}
-      {canDeclare && <ReuseForm code={sheet.code} parcours={mine} />}
+      {canDeclare && <ReuseForm code={sheet.code} domain={mine} />}
     </Panel>
   );
 }
 
-function ReuseForm({ code, parcours }: { code: string; parcours: string }) {
+function ReuseForm({ code, domain }: { code: string; domain: string }) {
   const queryClient = useQueryClient();
   const [purpose, setPurpose] = useState("");
   const [error, setError] = useState<string>();
@@ -62,7 +62,7 @@ function ReuseForm({ code, parcours }: { code: string; parcours: string }) {
   if (declare.isSuccess) {
     return (
       <Notice tone="success" role="status" title="Réutilisation déclarée">
-        Le parcours {parcours} réutilise désormais ce type ; la déclaration est journalisée.
+        Le parcours {domain} réutilise désormais ce type ; la déclaration est journalisée.
       </Notice>
     );
   }
@@ -84,7 +84,7 @@ function ReuseForm({ code, parcours }: { code: string; parcours: string }) {
       }}
     >
       <TextAreaField
-        label={`Finalité de la réutilisation par le parcours ${parcours}`}
+        label={`Finalité de la réutilisation par le parcours ${domain}`}
         description="Sans approbation : la responsabilité revient à votre parcours."
         required
         value={purpose}

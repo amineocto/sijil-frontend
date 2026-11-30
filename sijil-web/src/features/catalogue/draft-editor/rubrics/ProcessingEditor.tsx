@@ -21,9 +21,9 @@ export function ProcessingEditor({ form }: { form: Form }) {
   const o = objectOf(origins.value);
   const p = objectOf(processing.value);
   const detection = objectOf(p["detection"]);
-  const parcours = useQuery({
-    queryKey: ["parcours"],
-    queryFn: () => call(api.GET("/api/parcours")),
+  const domains = useQuery({
+    queryKey: ["domains"],
+    queryFn: () => call(api.GET("/api/domains")),
   });
   const updateOrigins = (patch: Json) => {
     const next = compact({ ...o, ...patch });
@@ -43,10 +43,10 @@ export function ProcessingEditor({ form }: { form: Form }) {
         </h3>
         <CheckboxGroup
           legend="Parcours qui déposent ce type"
-          options={(parcours.data ?? []).map((x) => ({ value: x.code, label: x.label }))}
-          values={stringsOf(o["parcours"])}
+          options={(domains.data ?? []).map((x) => ({ value: x.code, label: x.label }))}
+          values={stringsOf(o["domains"])}
           onChange={(next) => {
-            updateOrigins({ parcours: next.length ? next : undefined });
+            updateOrigins({ domains: next.length ? next : undefined });
           }}
         />
         <ChipsField

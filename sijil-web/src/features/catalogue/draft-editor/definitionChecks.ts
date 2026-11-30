@@ -10,7 +10,7 @@ export interface DefinitionProblem {
 
 const PERIOD = /^P(?=\d)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?$/;
 const UPPER_CODE = /^[A-Z][A-Z0-9_]{1,31}$/;
-const PARCOURS = /^[a-z][a-z0-9-]{1,31}$/;
+const DOMAIN = /^[a-z][a-z0-9-]{1,31}$/;
 const MEDIA_TYPE = /^(application|image|text)\/[a-z0-9][a-z0-9.+-]{0,63}$/;
 
 type Json = Record<string, unknown>;
@@ -60,7 +60,7 @@ const RULES: {
   {
     pointer: "/storage/bucket",
     label: "Emplacement de stockage",
-    check: (v) => pattern(v, PARCOURS, "Minuscules, chiffres et -, par exemple eer-pieces"),
+    check: (v) => pattern(v, DOMAIN, "Minuscules, chiffres et -, par exemple eer-pieces"),
   },
   {
     pointer: "/versioning/max",
@@ -149,7 +149,7 @@ export function definitionProblems(definition: Json): DefinitionProblem[] {
   };
   list("/formats", "Formats admis", MEDIA_TYPE, "type de fichier inconnu");
   list("/origins/channels", "Canaux de collecte", UPPER_CODE, "majuscules, chiffres et _");
-  list("/origins/parcours", "Parcours", PARCOURS, "minuscules, chiffres et -");
+  list("/origins/domains", "Parcours", DOMAIN, "minuscules, chiffres et -");
   const keywords = at(definition, "/processing/detection/keywords");
   if (Array.isArray(keywords)) {
     const bad = keywords.filter((k) => typeof k !== "string" || k.length < 2 || k.length > 64);

@@ -4,7 +4,7 @@ import {
   initialRequirementSets,
   initialSharing,
   initialTerms,
-  PARCOURS,
+  DOMAIN,
   REQUIRED_FOR_SUBMISSION,
   SESSION,
   initialTypes,
@@ -34,7 +34,7 @@ export class CatalogueStub {
 
   handlers() {
     return [
-      http.get("/api/parcours", () => HttpResponse.json(PARCOURS)),
+      http.get("/api/domains", () => HttpResponse.json(DOMAIN)),
       ...this.requirementHandlers(),
       ...this.sharingHandlers(),
       ...this.dictionaryHandlers(),
@@ -78,7 +78,7 @@ export class CatalogueStub {
   private list(query: URLSearchParams) {
     const q = query.get("q")?.toLowerCase();
     const matching = this.types
-      .filter((t) => !query.get("parcours") || t.ownerParcours === query.get("parcours"))
+      .filter((t) => !query.get("domain") || t.ownerDomain === query.get("domain"))
       .filter((t) => !query.get("status") || latest(t).status === query.get("status"))
       .filter((t) => !q || t.code.toLowerCase().includes(q) || label(t)?.toLowerCase().includes(q))
       .sort((a, b) => a.code.localeCompare(b.code));
@@ -98,9 +98,9 @@ export class CatalogueStub {
     return HttpResponse.json<Schemas["TypeSheet"]>({
       code: type.code,
       family: type.family,
-      ownerParcours: type.ownerParcours,
-      referentParcours: type.referentParcours,
-      canEdit: this.session.parcours.includes(type.ownerParcours),
+      ownerDomain: type.ownerDomain,
+      referentDomain: type.referentDomain,
+      canEdit: this.session.domains.includes(type.ownerDomain),
       versions: type.versions.map((v) => ({
         version: v.version,
         status: v.status,
@@ -117,16 +117,16 @@ export class CatalogueStub {
   private reuse(code: string, body: Schemas["NewReuse"]) {
     const type = this.findType(code);
     if (!type) return notFound();
-    const parcours = this.session.parcours[0];
-    if (!parcours || !this.session.roles.includes("catalogue-contributeur")) {
+    const domain = this.session.domains[0];
+    if (!domain || !this.session.roles.includes("catalogue-contributeur")) {
       return problem(403, "Accès refusé");
     }
-    if (type.ownerParcours === parcours) return problem(422, "Type de votre parcours");
-    if (type.reuses.some((r) => r.parcours === parcours)) {
+    if (type.ownerDomain === domain) return problem(422, "Type de votre parcours");
+    if (type.reuses.some((r) => r.domain === domain)) {
       return problem(409, "Ce parcours réutilise déjà ce type");
     }
     const reuse: Schemas["Reuse"] = {
-      parcours,
+      domain,
       purpose: body.purpose,
       declaredBy: this.session.user,
       declaredAt: new Date().toISOString(),
@@ -180,7 +180,7 @@ export class CatalogueStub {
     const type = this.findType(code);
     const draft = type && latest(type);
     if (!type || !draft) return notFound();
-    if (!this.session.parcours.includes(type.ownerParcours)) return problem(403, "Accès refusé");
+    if (!this.session.domains.includes(type.ownerDomain)) return problem(403, "Accès refusé");
     if (draft.status !== "BROUILLON") return problem(409, "Version non modifiable");
     if (ifMatch !== etagOf(type, draft)) return problem(412, "Version modifiée entre-temps");
     const labels = update.definition["labels"] as { fr?: unknown } | undefined;
@@ -277,17 +277,17 @@ export class CatalogueStub {
   }
 
   private sharingHandlers() {
-    const allowed = (parcours: string) =>
+    const allowed = (domain: string) =>
       this.session.roles.includes("catalogue-admin-domaine") &&
-      this.session.parcours.includes(parcours);
+      this.session.domains.includes(domain);
     return [
-      http.get("/api/parcours/:parcours/sharing", ({ params }) =>
-        allowed(String(params["parcours"]))
+      http.get("/api/domains/:domain/sharing", ({ params }) =>
+        allowed(String(params["domain"]))
           ? HttpResponse.json({ items: this.sharing })
           : problem(403, "Accès refusé"),
       ),
-      http.put("/api/parcours/:parcours/sharing/:code", async ({ params, request }) => {
-        if (!allowed(String(params["parcours"]))) return problem(403, "Accès refusé");
+      http.put("/api/domains/:domain/sharing/:code", async ({ params, request }) => {
+        if (!allowed(String(params["domain"]))) return problem(403, "Accès refusé");
         const index = this.sharing.findIndex((s) => s.typeCode === params["code"]);
         if (index < 0) return problem(404, "Type non éligible");
         const decision = (await request.json()) as Schemas["TypeSharingRequest"];
@@ -325,7 +325,7 @@ export class CatalogueStub {
         const set: Schemas["RequirementSet"] = {
           code: body.code,
           version: 1,
-          parcours: this.session.parcours[0] ?? "eer",
+          domain: this.session.domains[0] ?? "eer",
           status: "BROUILLON",
           definition: body.definition,
           draftedBy: this.session.user,
@@ -367,13 +367,13 @@ export class CatalogueStub {
 
   private createType(body: Schemas["NewType"]) {
     if (this.findType(body.code)) return problem(409, "Ce code existe déjà");
-    const parcours = body.referentParcours ?? this.session.parcours[0] ?? "";
-    if (!this.session.parcours.includes(parcours)) return problem(403, "Accès refusé");
+    const domain = body.referentDomain ?? this.session.domains[0] ?? "";
+    if (!this.session.domains.includes(domain)) return problem(403, "Accès refusé");
     const type: MockType = {
       code: body.code,
       family: null,
-      ownerParcours: parcours,
-      referentParcours: parcours,
+      ownerDomain: domain,
+      referentDomain: domain,
       versions: [blankDraft(1, body.definition)],
       reuses: [],
     };
@@ -431,8 +431,8 @@ function summary(type: MockType): Schemas["TypeSummary"] {
     code: type.code,
     label: label(type) ?? null,
     family: type.family,
-    ownerParcours: type.ownerParcours,
-    referentParcours: type.referentParcours,
+    ownerDomain: type.ownerDomain,
+    referentDomain: type.referentDomain,
     latest: { version, status, effectiveFrom, submittedBy, reviewedBy },
   };
 }

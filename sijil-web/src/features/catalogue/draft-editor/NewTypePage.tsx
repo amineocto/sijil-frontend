@@ -16,7 +16,7 @@ const newTypeSchema = z.object({
   code: z
     .string()
     .regex(/^[A-Z][A-Z0-9_]{1,63}$/, "Majuscules, chiffres et _ ; commence par une lettre"),
-  referentParcours: z.string().min(1, "Choisissez un parcours"),
+  referentDomain: z.string().min(1, "Choisissez un parcours"),
   labelFr: z
     .string()
     .trim()
@@ -35,18 +35,18 @@ export function NewTypePage() {
       subtitle="Le type naît en brouillon (version 1) ; il sera publié après contrôles et revue."
       width="narrow"
     >
-      <QueryState query={session}>{(data) => <NewTypeForm parcours={data.parcours} />}</QueryState>
+      <QueryState query={session}>{(data) => <NewTypeForm domains={data.domains} />}</QueryState>
     </Page>
   );
 }
 
-function NewTypeForm({ parcours }: { parcours: string[] }) {
+function NewTypeForm({ domains }: { domains: string[] }) {
   const navigate = useNavigate();
   const form = useForm<NewTypeValues>({
     resolver: zodResolver(newTypeSchema),
     defaultValues: {
       code: "",
-      referentParcours: parcours[0] ?? "",
+      referentDomain: domains[0] ?? "",
       labelFr: "",
     },
     mode: "onBlur",
@@ -60,7 +60,7 @@ function NewTypeForm({ parcours }: { parcours: string[] }) {
           params: { header: { "Idempotency-Key": idempotencyKey } },
           body: {
             code: values.code,
-            referentParcours: values.referentParcours,
+            referentDomain: values.referentDomain,
             definition: { labels: { fr: values.labelFr.trim() } },
           },
         }),
@@ -91,9 +91,9 @@ function NewTypeForm({ parcours }: { parcours: string[] }) {
         <TextField label="Code" required error={errors.code?.message} {...form.register("code")} />
         <SelectField
           label="Parcours référent"
-          options={parcours.map((p) => ({ value: p, label: p }))}
-          error={errors.referentParcours?.message}
-          {...form.register("referentParcours")}
+          options={domains.map((p) => ({ value: p, label: p }))}
+          error={errors.referentDomain?.message}
+          {...form.register("referentDomain")}
         />
         <TextField
           label="Libellé français"

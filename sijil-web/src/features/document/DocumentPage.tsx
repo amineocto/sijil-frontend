@@ -215,7 +215,7 @@ function Sheet({
             <KeyValues
               items={[
                 ["Type", `${document.documentType} · version ${String(document.typeVersion)}`],
-                ["Parcours", document.parcours],
+                ["Parcours", document.domain],
                 ["Déposé le", formatDate(document.createdAt)],
                 ["Version du fichier", String(document.currentVersion)],
                 ["Format", `${document.content.mediaType}, ${formatSize(document.content.size)}`],
@@ -228,7 +228,7 @@ function Sheet({
               ]}
             />
           </Section>
-          {canContribute(session.data, document.parcours) && (
+          {canContribute(session.data, document.domain) && (
             <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
               <DocumentActions document={document} etag={etag} />
             </section>

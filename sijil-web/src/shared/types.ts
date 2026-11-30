@@ -14,7 +14,7 @@ export interface DocumentView {
   id: string;
   documentType: string;
   typeVersion: number;
-  parcours: string;
+  domain: string;
   status: string;
   sensitivity: "STANDARD" | "SENSIBLE" | "RESTREINT";
   currentVersion: number;
@@ -65,7 +65,7 @@ export interface MetadataRevision {
 }
 
 export interface Usage {
-  parcours: string;
+  domain: string;
   purpose: string;
   day: string;
   clientId: string;

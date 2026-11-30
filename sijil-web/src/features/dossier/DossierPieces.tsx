@@ -57,8 +57,8 @@ export function Pieces({
       );
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const otherParcours = (d: DocumentView) =>
-    session.data !== undefined && !session.data.parcours.includes(d.parcours);
+  const otherDomain = (d: DocumentView) =>
+    session.data !== undefined && !session.data.domains.includes(d.domain);
   const open = (d: DocumentView) => (
     <button
       type="button"
@@ -156,7 +156,7 @@ export function Pieces({
         },
         {
           header: "État",
-          cell: (d) => <States document={d} otherParcours={otherParcours(d)} />,
+          cell: (d) => <States document={d} otherDomain={otherDomain(d)} />,
         },
         { header: "Validité", cell: (d) => <ValidityTag validity={validity(d, today)} /> },
       ]}
@@ -170,7 +170,7 @@ export function Pieces({
             </span>
             <div className="flex flex-wrap gap-1.5">
               <ValidityTag validity={validity(d, today)} />
-              <States document={d} otherParcours={otherParcours(d)} />
+              <States document={d} otherDomain={otherDomain(d)} />
             </div>
           </div>
         </div>
@@ -188,7 +188,7 @@ function Miniature({ document, label }: { document: DocumentView; label: string 
   );
 }
 
-function States({ document, otherParcours }: { document: DocumentView; otherParcours: boolean }) {
+function States({ document, otherDomain }: { document: DocumentView; otherDomain: boolean }) {
   const tags = [
     document.status !== "ACTIF" && (
       <Tag key="s" variant="info">
@@ -201,7 +201,7 @@ function States({ document, otherParcours }: { document: DocumentView; otherParc
         Type à vérifier
       </Tag>
     ),
-    otherParcours && <Tag key="p">Autre parcours</Tag>,
+    otherDomain && <Tag key="p">Autre parcours</Tag>,
     document.sensitivity !== "STANDARD" && (
       <Tag key="n">
         <CodeIcon icons={SENSITIVITY_ICONS} code={document.sensitivity} />

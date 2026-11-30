@@ -39,7 +39,7 @@ export function ReviewQueuePage() {
                     </div>
                   ),
                 },
-                { header: "Parcours propriétaire", cell: (t) => t.ownerParcours },
+                { header: "Parcours propriétaire", cell: (t) => t.ownerDomain },
                 { header: "Soumise par", cell: (t) => t.latest.submittedBy ?? "—" },
               ]}
               mobile={(t) => (
@@ -51,7 +51,7 @@ export function ReviewQueuePage() {
                   </TextLink>
                   <span className="text-sm text-gray-700">{t.label ?? "—"}</span>
                   <span className="text-sm text-gray-600">
-                    {t.ownerParcours} · soumise par {t.latest.submittedBy ?? "—"}
+                    {t.ownerDomain} · soumise par {t.latest.submittedBy ?? "—"}
                   </span>
                 </div>
               )}

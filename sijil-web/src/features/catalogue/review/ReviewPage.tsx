@@ -69,7 +69,7 @@ function Review({ reviewed, sheet }: { reviewed: Schemas["Editor"]; sheet: Schem
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm text-gray-900">
-        Parcours propriétaire : <strong>{sheet.ownerParcours}</strong> — soumise par{" "}
+        Parcours propriétaire : <strong>{sheet.ownerDomain}</strong> — soumise par{" "}
         {sheet.versions.find((v) => v.version === reviewed.version)?.submittedBy ?? "—"}
       </p>
       <Changes

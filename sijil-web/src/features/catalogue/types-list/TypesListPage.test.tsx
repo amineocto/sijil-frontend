@@ -76,7 +76,7 @@ describe("Liste des types", () => {
   });
 
   it("ne propose la création qu'aux contributeurs", async () => {
-    stub.session = { user: "lecteur", roles: ["catalogue-lecteur"], parcours: [] };
+    stub.session = { user: "lecteur", roles: ["catalogue-lecteur"], domains: [] };
     renderAt("/catalogue");
     await screen.findByRole("table");
     await waitFor(() => {
@@ -91,8 +91,8 @@ function generated(i: number): MockType {
   return {
     code,
     family: null,
-    ownerParcours: "eer",
-    referentParcours: "eer",
+    ownerDomain: "eer",
+    referentDomain: "eer",
     versions: [
       {
         version: 1,

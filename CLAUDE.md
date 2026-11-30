@@ -11,7 +11,7 @@ Tu es le développeur du front de Sijil. Le backend, les contrats, les ADR et le
 
 ## Règles
 
-- Code en anglais ; textes de l'interface, documentation et commits en français.
+- **Tout identifiant est en anglais** (variables, types, champs lus de l'API, clés) ; le glossaire `../sijil-kit/docs/spec/annexes/glossaire-anglais.md` fait foi. Les textes de l'interface, la documentation et les commits restent en français.
 - Une fonctionnalité n'importe pas une autre fonctionnalité ; le commun va dans `shared/` ou `ui-kit/`.
 - Aucun JSON montré à un utilisateur métier : formulaires, en lecture seule si besoin.
 - Chaque écran gère chargement, vide, erreur et données ; zéro violation axe sérieuse.
@@ -28,4 +28,4 @@ Tu es le développeur du front de Sijil. Le backend, les contrats, les ADR et le
 | Front seul | `npm run ci -w sijil-web` |
 | Essai sur la pile locale | `make build`, puis relancer `admin-channel` dans `sijil-kit` |
 
-Push vers `origin` (`amineocto/sijil-frontend`) seulement après un `make ci` à 0 ; jamais de push forcé.
+Push vers `origin` (`amineocto/sijil-frontend`), puis fusion dans `main` par avance rapide, seulement après un `make ci` à 0 ; jamais de push forcé.

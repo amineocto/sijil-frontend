@@ -17,12 +17,12 @@ type Sharing = Schemas["TypeSharing"];
  */
 export function SharingPage() {
   const session = useSession();
-  const parcoursList = session.data?.parcours ?? [];
+  const domains = session.data?.domains ?? [];
   const [chosen, setChosen] = useState<string | null>(null);
-  const parcours = chosen ?? parcoursList[0];
+  const domain = chosen ?? domains[0];
 
   if (session.isPending) return <LoadingState />;
-  if (!canAdministerSharing(session.data) || parcours === undefined) {
+  if (!canAdministerSharing(session.data) || domain === undefined) {
     return (
       <Page title="Partage 360">
         <EmptyState
@@ -37,36 +37,35 @@ export function SharingPage() {
       title="Partage dans le portefeuille client 360"
       subtitle="Un type partagé apparaît dans le 360 pour les documents actifs rattachés à un client ; chaque lecteur reste soumis à ses droits sur la sensibilité du document."
     >
-      {parcoursList.length > 1 && (
+      {domains.length > 1 && (
         <div className="max-w-xs">
           <SelectField
             label="Parcours"
-            options={parcoursList.map((p) => ({ value: p, label: p }))}
-            value={parcours}
+            options={domains.map((p) => ({ value: p, label: p }))}
+            value={domain}
             onChange={(e) => {
               setChosen(e.currentTarget.value);
             }}
           />
         </div>
       )}
-      <SharingList key={parcours} parcours={parcours} />
+      <SharingList key={domain} domain={domain} />
     </Page>
   );
 }
 
-function SharingList({ parcours }: { parcours: string }) {
+function SharingList({ domain }: { domain: string }) {
   const [selected, setSelected] = useState<Sharing | null>(null);
   const [done, setDone] = useState<Sharing | null>(null);
   const doneRef = useRef<HTMLDivElement>(null);
   const sharing = useQuery({
-    queryKey: ["sharing", parcours],
-    queryFn: () =>
-      call(api.GET("/api/parcours/{parcours}/sharing", { params: { path: { parcours } } })),
+    queryKey: ["sharing", domain],
+    queryFn: () => call(api.GET("/api/domains/{domain}/sharing", { params: { path: { domain } } })),
   });
   // Libellés lus dans le catalogue ; sans eux, le code suffit.
   const types = useQuery({
-    queryKey: ["types", { parcours }],
-    queryFn: () => call(api.GET("/api/types", { params: { query: { parcours } } })),
+    queryKey: ["types", { domain }],
+    queryFn: () => call(api.GET("/api/types", { params: { query: { domain } } })),
   });
   const labels = new Map((types.data?.items ?? []).map((t) => [t.code, t.label]));
   useEffect(() => {
@@ -100,13 +99,13 @@ function SharingList({ parcours }: { parcours: string }) {
             {done && (
               <div ref={doneRef}>
                 <Notice tone="success" role="status" title="Partage enregistré">
-                  {done.typeCode} est {done.shared ? "partagé" : "retiré du partage"} pour le
-                  parcours {parcours}.
+                  {done.typeCode} est {done.shared ? "partagé" : "retiré du partage"} pour le domain{" "}
+                  {domain}.
                 </Notice>
               </div>
             )}
             <DataTable
-              label={`Partage des types du parcours ${parcours}`}
+              label={`Partage des types du parcours ${domain}`}
               rows={items}
               rowKey={(s) => s.typeCode}
               columns={[
@@ -145,7 +144,7 @@ function SharingList({ parcours }: { parcours: string }) {
             {selected && (
               <Decision
                 key={selected.typeCode}
-                parcours={parcours}
+                domain={domain}
                 current={selected}
                 onCancel={() => {
                   setSelected(null);
@@ -164,12 +163,12 @@ function SharingList({ parcours }: { parcours: string }) {
 }
 
 function Decision({
-  parcours,
+  domain,
   current,
   onCancel,
   onDone,
 }: {
-  parcours: string;
+  domain: string;
   current: Sharing;
   onCancel: () => void;
   onDone: (saved: Sharing) => void;
@@ -186,13 +185,13 @@ function Decision({
   const decide = useMutation({
     mutationFn: () =>
       call(
-        api.PUT("/api/parcours/{parcours}/sharing/{code}", {
-          params: { path: { parcours, code: current.typeCode } },
+        api.PUT("/api/domains/{domain}/sharing/{code}", {
+          params: { path: { domain, code: current.typeCode } },
           body: { shared, ...(reason.trim() ? { reason: reason.trim() } : {}) },
         }),
       ),
     onSuccess: (saved) => {
-      void client.invalidateQueries({ queryKey: ["sharing", parcours] });
+      void client.invalidateQueries({ queryKey: ["sharing", domain] });
       onDone(saved);
     },
   });

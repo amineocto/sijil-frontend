@@ -14,7 +14,7 @@ describe("Nouveau type", () => {
 
     await screen.findByRole("heading", { name: "Brouillon du type PASSEPORT" });
     expect(router.state.location.pathname).toBe("/catalogue/types/PASSEPORT/brouillon");
-    expect(stub.types.find((t) => t.code === "PASSEPORT")?.ownerParcours).toBe("eer");
+    expect(stub.types.find((t) => t.code === "PASSEPORT")?.ownerDomain).toBe("eer");
   });
 
   it("refuse un code mal formé ou déjà pris", async () => {
@@ -34,12 +34,12 @@ describe("Nouveau type", () => {
 
   it("affiche le refus du serveur", async () => {
     const user = userEvent.setup();
-    stub.session = { ...stub.session, parcours: ["eer", "autre"] };
+    stub.session = { ...stub.session, domains: ["eer", "autre"] };
     renderAt("/catalogue/types/nouveau");
     await user.type(await screen.findByLabelText(/Code/), "NOUVEAU");
     await user.selectOptions(screen.getByLabelText("Parcours référent"), "autre");
     await user.type(screen.getByLabelText(/Libellé français/), "Nouveau");
-    stub.session = { ...stub.session, parcours: ["eer"] };
+    stub.session = { ...stub.session, domains: ["eer"] };
     await user.click(screen.getByRole("button", { name: "Créer le brouillon" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Accès refusé");
   });

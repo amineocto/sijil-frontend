@@ -15,8 +15,8 @@ export interface MockVersion {
 export interface MockType {
   code: string;
   family: string | null;
-  ownerParcours: string;
-  referentParcours: string;
+  ownerDomain: string;
+  referentDomain: string;
   versions: MockVersion[];
   reuses: Schemas["Reuse"][];
 }
@@ -24,28 +24,28 @@ export interface MockType {
 export const SESSION: Schemas["Session"] = {
   user: "contributeur.demo",
   roles: ["catalogue-lecteur", "catalogue-contributeur"],
-  parcours: ["eer"],
+  domains: ["eer"],
 };
 
 /** Réviseur du catalogue, sans parcours de contribution. */
 export const REVIEWER: Schemas["Session"] = {
   user: "reviseur.demo",
   roles: ["catalogue-lecteur", "catalogue-reviseur"],
-  parcours: [],
+  domains: [],
 };
 
 /** Administrateur du domaine `eer` : partage des types dans le portefeuille client (ADR 0025). */
 export const DOMAIN_ADMIN: Schemas["Session"] = {
   user: "admin-domaine.demo",
   roles: ["catalogue-lecteur", "catalogue-admin-domaine"],
-  parcours: ["eer"],
+  domains: ["eer"],
 };
 
 /** Data Office : tient le dictionnaire de métadonnées (ADR 0038). */
 export const DATA_OFFICE: Schemas["Session"] = {
   user: "data-office.demo",
   roles: ["catalogue-lecteur", "catalogue-data-office"],
-  parcours: [],
+  domains: [],
 };
 
 type Term = Schemas["MetadataTerm"];
@@ -105,7 +105,7 @@ export function initialSharing(): Schemas["TypeSharing"][] {
   ];
 }
 
-export const PARCOURS: Schemas["Parcours"][] = [
+export const DOMAIN: Schemas["Domain"][] = [
   {
     code: "eer",
     label: "Entrée en relation",
@@ -143,7 +143,7 @@ export const COMPLETE_DEFINITION: Definition = {
   versioning: { allowed: true, max: 20 },
   formats: ["application/pdf", "image/jpeg"],
   maxSizeMb: 10,
-  origins: { channels: ["AGENCE"], parcours: ["eer"] },
+  origins: { channels: ["AGENCE"], domains: ["eer"] },
   processing: { ocr: true },
   sensitivity: "SENSIBLE",
   visibility: { portfolio: true, subsidiaries: false },
@@ -178,8 +178,8 @@ export function initialTypes(): MockType[] {
     {
       code: "CIN",
       family: "IDENTITE",
-      ownerParcours: "eer",
-      referentParcours: "eer",
+      ownerDomain: "eer",
+      referentDomain: "eer",
       versions: [
         {
           ...published,
@@ -195,7 +195,7 @@ export function initialTypes(): MockType[] {
       ],
       reuses: [
         {
-          parcours: "credit-immo",
+          domain: "credit-immo",
           purpose: "Pièce d'identité de l'emprunteur",
           declaredBy: "contributeur.credit",
           declaredAt: "2026-02-01T09:00:00Z",
@@ -205,8 +205,8 @@ export function initialTypes(): MockType[] {
     {
       code: "ATTESTATION_SALAIRE",
       family: "REVENUS",
-      ownerParcours: "credit-immo",
-      referentParcours: "credit-immo",
+      ownerDomain: "credit-immo",
+      referentDomain: "credit-immo",
       versions: [
         {
           ...published,
@@ -237,8 +237,8 @@ export function initialTypes(): MockType[] {
     {
       code: "OFFRE_PRET",
       family: "CREDIT",
-      ownerParcours: "credit-immo",
-      referentParcours: "credit-immo",
+      ownerDomain: "credit-immo",
+      referentDomain: "credit-immo",
       versions: [
         {
           ...published,
@@ -254,8 +254,8 @@ export function initialTypes(): MockType[] {
     {
       code: "RIB",
       family: null,
-      ownerParcours: "eer",
-      referentParcours: "eer",
+      ownerDomain: "eer",
+      referentDomain: "eer",
       versions: [
         {
           version: 1,
@@ -279,7 +279,7 @@ export function initialRequirementSets(): Schemas["RequirementSet"][] {
     {
       code: "CREDIT_IMMO_PARTICULIER",
       version: 1,
-      parcours: "credit-immo",
+      domain: "credit-immo",
       status: "PUBLIE",
       definition: {
         label: "Crédit immobilier particulier",
@@ -303,7 +303,7 @@ export function initialRequirementSets(): Schemas["RequirementSet"][] {
     {
       code: "EER_OUVERTURE",
       version: 1,
-      parcours: "eer",
+      domain: "eer",
       status: "BROUILLON",
       definition: {
         label: "Ouverture de compte",

@@ -32,7 +32,7 @@ const ERROR_LABELS: Record<string, string> = {
   METADATA_FIELD_NOT_DATE: "le champ de métadonnées doit être une date",
   SIZE_ABOVE_PLATFORM_MAX: "taille supérieure au maximum de la plateforme",
   FORMATS_NOT_PROCESSABLE: "formats incompatibles avec les traitements",
-  PARCOURS_INACTIVE: "parcours inactif",
+  DOMAIN_INACTIVE: "parcours inactif",
 };
 
 /** Libellé lisible d'un code d'erreur du serveur ; le code brut s'il est inconnu. */

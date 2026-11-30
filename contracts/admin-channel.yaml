@@ -383,7 +383,7 @@ paths:
       operationId: listRequirementSets
       summary: Jeux d'exigences documentaires, dernière version de chacun (lot 7)
       parameters:
-        - name: parcours
+        - name: domain
           in: query
           schema: { type: string, pattern: '^[a-z][a-z0-9-]{1,31}$' }
       responses:
@@ -496,7 +496,7 @@ paths:
         '412': { $ref: '#/components/responses/Problem' }
         '428': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-  /api/parcours/{parcours}/sharing:
+  /api/domains/{domain}/sharing:
     get:
       operationId: listTypeSharing
       summary: Écran « Partage 360 » (ADR 0025, ajout 2.2.0) ; types éligibles au portefeuille client et leur partage par ce parcours
@@ -504,7 +504,7 @@ paths:
         Réservé au rôle `catalogue-admin-domaine`, pour un parcours de l'utilisateur (403 sinon) ;
         le catalogue vérifie de nouveau le rôle et le parcours sur le jeton échangé.
       parameters:
-        - $ref: '#/components/parameters/ParcoursPath'
+        - $ref: '#/components/parameters/DomainPath'
       responses:
         '200':
           description: Partage des types éligibles, triés par code
@@ -523,7 +523,7 @@ paths:
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-  /api/parcours/{parcours}/sharing/{code}:
+  /api/domains/{domain}/sharing/{code}:
     put:
       operationId: setTypeSharing
       summary: Partage d'un type par le parcours, ou retrait du partage (ADR 0025, ajout 2.2.0)
@@ -531,7 +531,7 @@ paths:
         Mêmes droits que la liste. Seul un type éligible peut être partagé (422) ; la décision est
         tracée par le catalogue et émet `document-type.sharing-changed.v1`.
       parameters:
-        - $ref: '#/components/parameters/ParcoursPath'
+        - $ref: '#/components/parameters/DomainPath'
         - $ref: '#/components/parameters/Code'
       requestBody:
         required: true
@@ -574,9 +574,9 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
         '503': { $ref: '#/components/responses/Problem' }
-  /api/parcours:
+  /api/domains:
     get:
-      operationId: listParcours
+      operationId: listDomains
       summary: Parcours du référentiel
       responses:
         '200':
@@ -585,7 +585,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Parcours' }
+                items: { $ref: '#/components/schemas/Domain' }
         '401': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
   /api/types:
@@ -593,7 +593,7 @@ paths:
       operationId: listTypes
       summary: Écran « Liste des types »
       parameters:
-        - { name: parcours, in: query, schema: { type: string } }
+        - { name: domain, in: query, schema: { type: string } }
         - { name: family, in: query, schema: { type: string } }
         - { name: status, in: query, schema: { $ref: '#/components/schemas/TypeStatus' } }
         - { name: q, in: query, schema: { type: string, minLength: 2, maxLength: 100 } }
@@ -940,8 +940,8 @@ components:
       in: header
       required: true
       schema: { type: string, maxLength: 128 }
-    ParcoursPath:
-      name: parcours
+    DomainPath:
+      name: domain
       in: path
       required: true
       schema: { type: string, pattern: '^[a-z][a-z0-9-]{1,31}$' }
@@ -1070,12 +1070,12 @@ components:
         reason: { type: string, minLength: 1, maxLength: 500 }
     Session:
       type: object
-      required: [user, roles, parcours]
+      required: [user, roles, domains]
       additionalProperties: false
       properties:
         user: { type: string }
         profil: { type: [string, 'null'] }
-        parcours:
+        domains:
           description: Parcours pour lesquels l'utilisateur contribue.
           type: array
           items: { type: string }
@@ -1088,7 +1088,7 @@ components:
     TypeStatus:
       type: string
       enum: [BROUILLON, SOUMIS, EN_REVUE, PUBLIE, DEPRECIE, RETIRE]
-    Parcours:
+    Domain:
       type: object
       required: [code, label, team, active]
       additionalProperties: false
@@ -1109,14 +1109,14 @@ components:
         hasMore: { type: boolean }
     TypeSummary:
       type: object
-      required: [code, ownerParcours, referentParcours, latest]
+      required: [code, ownerDomain, referentDomain, latest]
       additionalProperties: false
       properties:
         code: { type: string }
         label: { type: [string, 'null'] }
         family: { type: [string, 'null'] }
-        ownerParcours: { type: string }
-        referentParcours: { type: string }
+        ownerDomain: { type: string }
+        referentDomain: { type: string }
         latest: { $ref: '#/components/schemas/VersionSummary' }
     VersionSummary:
       type: object
@@ -1142,13 +1142,13 @@ components:
         definition: { type: object, additionalProperties: true }
     TypeSheet:
       type: object
-      required: [code, ownerParcours, referentParcours, versions, reuses, canEdit]
+      required: [code, ownerDomain, referentDomain, versions, reuses, canEdit]
       additionalProperties: false
       properties:
         code: { type: string }
         family: { type: [string, 'null'] }
-        ownerParcours: { type: string }
-        referentParcours: { type: string }
+        ownerDomain: { type: string }
+        referentDomain: { type: string }
         versions:
           description: Versions, de la plus récente à la plus ancienne.
           type: array
@@ -1177,14 +1177,14 @@ components:
       additionalProperties: false
       properties:
         code: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,63}$' }
-        referentParcours: { type: string }
+        referentDomain: { type: string }
         definition: { type: object, additionalProperties: true }
     Reuse:
       type: object
-      required: [parcours, purpose, declaredBy, declaredAt]
+      required: [domain, purpose, declaredBy, declaredAt]
       additionalProperties: false
       properties:
-        parcours: { type: string }
+        domain: { type: string }
         purpose: { type: string, maxLength: 500 }
         declaredBy: { type: string }
         declaredAt: { type: string, format: date-time }
@@ -1236,12 +1236,12 @@ components:
               when: { type: object, additionalProperties: true }
     RequirementSet:
       type: object
-      required: [code, version, parcours, status, definition, draftedBy, draftedAt]
+      required: [code, version, domain, status, definition, draftedBy, draftedAt]
       additionalProperties: false
       properties:
         code: { type: string }
         version: { type: integer }
-        parcours: { type: string }
+        domain: { type: string }
         status: { enum: [BROUILLON, PUBLIE, REMPLACE] }
         definition: { $ref: '#/components/schemas/RequirementSetDefinition' }
         draftedBy: { type: string }

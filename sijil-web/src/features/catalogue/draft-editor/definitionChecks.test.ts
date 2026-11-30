@@ -9,7 +9,7 @@ describe("Contrôles de forme d'une définition", () => {
         storage: { bucket: "eer" },
         formats: ["application/pdf"],
         maxSizeMb: 10,
-        origins: { channels: ["AGENCE"], parcours: ["eer"] },
+        origins: { channels: ["AGENCE"], domains: ["eer"] },
         processing: { detection: { minScore: 0.8, keywords: ["CIN"], mrz: "ID" } },
         filenet: { documentClass: "PieceIdentite", typeValue: "CIN" },
       }),
@@ -25,7 +25,7 @@ describe("Contrôles de forme d'une définition", () => {
         versioning: { max: 2.5 },
         maxSizeMb: 0,
         formats: ["pdf"],
-        origins: { channels: ["agence"], parcours: ["EER"] },
+        origins: { channels: ["agence"], domains: ["EER"] },
         processing: { detection: { minScore: 2, keywords: ["x"], mrz: "id" } },
         filenet: { documentClass: "1x", typeValue: "a'b" },
       }).map((p) => p.pointer),
@@ -43,7 +43,7 @@ describe("Contrôles de forme d'une définition", () => {
       "/filenet/typeValue",
       "/formats",
       "/origins/channels",
-      "/origins/parcours",
+      "/origins/domains",
       "/processing/detection/keywords",
     ]);
   });

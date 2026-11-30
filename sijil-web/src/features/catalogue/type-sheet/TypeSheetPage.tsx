@@ -73,7 +73,7 @@ function Sheet({ sheet }: { sheet: Schemas["TypeSheet"] }) {
           <span className="inline-flex items-center gap-1.5">
             <CodeIcon icons={FAMILY_ICONS} code={sheet.family} />
             {sheet.family ? familyLabel(sheet.family) : "Famille non renseignée"} · parcours{" "}
-            {sheet.ownerParcours} · référent {sheet.referentParcours}
+            {sheet.ownerDomain} · référent {sheet.referentDomain}
           </span>
           {latest && <StatusBadge status={latest.status} />}
         </>

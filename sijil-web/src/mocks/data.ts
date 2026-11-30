@@ -4,14 +4,14 @@ import type { DocumentView, TypeVersion } from "@/shared/types";
 export const CONTRIBUTOR: Session = {
   user: "T00002",
   profil: "CONSEILLER",
-  parcours: ["eer"],
+  domains: ["eer"],
   roles: ["catalogue-contributeur", "catalogue-lecteur", "sijil-contributeur"],
 };
 
 export const READER: Session = {
   user: "L0001",
   profil: null,
-  parcours: [],
+  domains: [],
   roles: ["catalogue-lecteur", "sijil-lecteur"],
 };
 
@@ -60,7 +60,7 @@ export function initialDocuments(): DocumentView[] {
 
 export function document(
   id: string,
-  parcours: string,
+  domain: string,
   sensitivity: DocumentView["sensitivity"],
   metadata: Record<string, unknown>,
 ): DocumentView {
@@ -68,7 +68,7 @@ export function document(
     id,
     documentType: "CIN",
     typeVersion: 2,
-    parcours,
+    domain,
     status: "ACTIF",
     sensitivity,
     currentVersion: 1,

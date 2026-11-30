@@ -299,7 +299,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/parcours/{parcours}/sharing": {
+    "/api/domains/{domain}/sharing": {
         parameters: {
             query?: never;
             header?: never;
@@ -320,7 +320,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/parcours/{parcours}/sharing/{code}": {
+    "/api/domains/{domain}/sharing/{code}": {
         parameters: {
             query?: never;
             header?: never;
@@ -362,7 +362,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/parcours": {
+    "/api/domains": {
         parameters: {
             query?: never;
             header?: never;
@@ -370,7 +370,7 @@ export interface paths {
             cookie?: never;
         };
         /** Parcours du référentiel */
-        get: operations["listParcours"];
+        get: operations["listDomains"];
         put?: never;
         post?: never;
         delete?: never;
@@ -671,13 +671,13 @@ export interface components {
             user: string;
             profil?: string | null;
             /** @description Parcours pour lesquels l'utilisateur contribue. */
-            parcours: string[];
+            domains: string[];
             /** @description Rôles des écrans, documents et catalogue (ADR 0032). */
             roles: ("sijil-lecteur" | "sijil-contributeur" | "sijil-admin" | "sijil-bris-de-glace" | "catalogue-lecteur" | "catalogue-contributeur" | "catalogue-reviseur" | "catalogue-admin-domaine" | "catalogue-data-office")[];
         };
         /** @enum {string} */
         TypeStatus: "BROUILLON" | "SOUMIS" | "EN_REVUE" | "PUBLIE" | "DEPRECIE" | "RETIRE";
-        Parcours: {
+        Domain: {
             code: string;
             label: string;
             team: string;
@@ -692,8 +692,8 @@ export interface components {
             code: string;
             label?: string | null;
             family?: string | null;
-            ownerParcours: string;
-            referentParcours: string;
+            ownerDomain: string;
+            referentDomain: string;
             latest: components["schemas"]["VersionSummary"];
         };
         VersionSummary: {
@@ -719,8 +719,8 @@ export interface components {
         TypeSheet: {
             code: string;
             family?: string | null;
-            ownerParcours: string;
-            referentParcours: string;
+            ownerDomain: string;
+            referentDomain: string;
             /** @description Versions, de la plus récente à la plus ancienne. */
             versions: components["schemas"]["TypeVersion"][];
             /** @description Parcours qui réutilisent le type, par date de déclaration. */
@@ -740,13 +740,13 @@ export interface components {
         };
         NewType: {
             code: string;
-            referentParcours?: string;
+            referentDomain?: string;
             definition: {
                 [key: string]: unknown;
             };
         };
         Reuse: {
-            parcours: string;
+            domain: string;
             purpose: string;
             declaredBy: string;
             /** Format: date-time */
@@ -791,7 +791,7 @@ export interface components {
         RequirementSet: {
             code: string;
             version: number;
-            parcours: string;
+            domain: string;
             /** @enum {unknown} */
             status: "BROUILLON" | "PUBLIE" | "REMPLACE";
             definition: components["schemas"]["RequirementSetDefinition"];
@@ -889,7 +889,7 @@ export interface components {
         /** @description Clé de rejeu d'un même envoi ; le BFF en crée une à défaut. */
         IdempotencyKey: string;
         IfMatch: string;
-        ParcoursPath: string;
+        DomainPath: string;
         Version: number;
         /** @description Clé de rejeu d'une même intention, tirée par l'écran ; obligatoire, le BFF n'en invente jamais (04-conventions-api, AUD-20261120-240, AUD-20261120-345). */
         RequiredIdempotencyKey: string;
@@ -1480,7 +1480,7 @@ export interface operations {
     listRequirementSets: {
         parameters: {
             query?: {
-                parcours?: string;
+                domain?: string;
             };
             header?: never;
             path?: never;
@@ -1643,7 +1643,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                parcours: components["parameters"]["ParcoursPath"];
+                domain: components["parameters"]["DomainPath"];
             };
             cookie?: never;
         };
@@ -1672,7 +1672,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                parcours: components["parameters"]["ParcoursPath"];
+                domain: components["parameters"]["DomainPath"];
                 code: components["parameters"]["Code"];
             };
             cookie?: never;
@@ -1730,7 +1730,7 @@ export interface operations {
             503: components["responses"]["Problem"];
         };
     };
-    listParcours: {
+    listDomains: {
         parameters: {
             query?: never;
             header?: never;
@@ -1745,7 +1745,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Parcours"][];
+                    "application/json": components["schemas"]["Domain"][];
                 };
             };
             401: components["responses"]["Problem"];
@@ -1755,7 +1755,7 @@ export interface operations {
     listTypes: {
         parameters: {
             query?: {
-                parcours?: string;
+                domain?: string;
                 family?: string;
                 status?: components["schemas"]["TypeStatus"];
                 q?: string;

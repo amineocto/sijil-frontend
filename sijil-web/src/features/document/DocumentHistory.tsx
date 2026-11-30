@@ -102,8 +102,8 @@ export function DocumentHistory({ id, access }: { id: string; access: Access }) 
               </thead>
               <tbody>
                 {items.map((u) => (
-                  <tr key={`${u.parcours}-${u.day}-${u.clientId}`}>
-                    <Td>{u.parcours}</Td>
+                  <tr key={`${u.domain}-${u.day}-${u.clientId}`}>
+                    <Td>{u.domain}</Td>
                     <Td>{formatDate(u.day)}</Td>
                     <Td>{u.purpose}</Td>
                   </tr>
