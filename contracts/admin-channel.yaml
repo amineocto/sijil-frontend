@@ -114,6 +114,7 @@ paths:
         '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/upload-sessions:
     post:
       operationId: createUploadSession
@@ -136,6 +137,7 @@ paths:
         '403': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}:
     get:
       operationId: getDocument
@@ -181,6 +183,7 @@ paths:
         '412': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
     delete:
       operationId: deleteDocument
       summary: Suppression logique avec motif
@@ -204,6 +207,7 @@ paths:
         '409': { $ref: '#/components/responses/Problem' }
         '412': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}/restorations:
     post:
       operationId: restoreDocument
@@ -228,6 +232,7 @@ paths:
         '409': { $ref: '#/components/responses/Problem' }
         '412': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}/reception:
     get:
       operationId: getReception
@@ -342,6 +347,7 @@ paths:
         '412': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}/metadata-revisions:
     get:
       operationId: listMetadataRevisions
@@ -425,6 +431,7 @@ paths:
         '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/requirement-sets/{code}/versions/{version}:
     get:
       operationId: getRequirementSetVersion
@@ -474,6 +481,7 @@ paths:
         '422': { $ref: '#/components/responses/Problem' }
         '428': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/requirement-sets/{code}/versions/{version}/publication:
     post:
       operationId: publishRequirementSet
@@ -550,6 +558,7 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/completeness-evaluations:
     post:
       operationId: evaluateCompleteness
@@ -574,6 +583,7 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
         '503': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/domains:
     get:
       operationId: listDomains
@@ -628,6 +638,7 @@ paths:
         '422': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/types/{code}:
     get:
       operationId: getTypeSheet
@@ -681,6 +692,7 @@ paths:
         '422': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/types/{code}/new-version:
     post:
       operationId: createVersion
@@ -755,6 +767,7 @@ paths:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/reviews:
     get:
       operationId: listReviews
@@ -815,6 +828,7 @@ paths:
         '412': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/types/{code}/versions/{version}/deprecation:
     post:
       operationId: deprecateVersion
@@ -870,6 +884,7 @@ paths:
         '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/metadata-terms/{code}:
     get:
       operationId: getMetadataTerm
@@ -912,6 +927,7 @@ paths:
         '422': { $ref: '#/components/responses/Problem' }
         '428': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
 components:
   parameters:
     DocumentId:
