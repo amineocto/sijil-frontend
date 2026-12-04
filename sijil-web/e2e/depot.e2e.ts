@@ -24,10 +24,10 @@ test("un contributeur dépose un document, qui passe la quarantaine et se retrou
   await expect(page.getByRole("table", { name: "Métadonnées" })).toContainText("EE778899");
   expect(await seriousViolations(page)).toEqual([]);
 
-  // Le document est dans le dossier de son titulaire, ouvert depuis l'en-tête.
-  const lookup = page.getByRole("search", { name: "Ouvrir un dossier" });
-  await lookup.getByRole("searchbox", { name: "Identifiant de la partie" }).fill("CLI-77");
-  await lookup.getByRole("searchbox", { name: "Identifiant de la partie" }).press("Enter");
+  const lookup = page.getByRole("search", { name: "Rechercher dans Sijil" });
+  await lookup.getByRole("searchbox").fill("CLI-77");
+  await lookup.getByRole("searchbox").press("Enter");
+  await page.getByRole("link", { name: "Client CLI-77" }).first().click();
   await expect(page.getByRole("region", { name: "Pièces du dossier" })).toContainText(
     "Carte d'identité nationale",
   );

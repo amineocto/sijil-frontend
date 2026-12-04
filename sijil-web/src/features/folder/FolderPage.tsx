@@ -134,7 +134,7 @@ function Folder({
                         Ce dossier contient plus de {String(folder.documents.length)} documents :
                         seuls les {String(folder.documents.length)} plus récents sont affichés. Les
                         compteurs « à renouveler » et « expirées » ne portent que sur ces documents.
-                        Pour retrouver une pièce plus ancienne, utilisez la recherche plein texte.
+                        Pour retrouver une pièce plus ancienne, utilisez la recherche globale.
                       </Notice>
                     )}
                     <Pieces

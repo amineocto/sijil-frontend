@@ -62,9 +62,9 @@ export function tourSteps(session: Session): TourStep[] {
     steps.push({
       target: "global-search",
       below: true,
-      title: "Ouvrir un dossier",
+      title: "Recherche globale",
       body:
-        "Saisissez l'identifiant d'un client, d'une personne ou d'un compte : son dossier regroupe ses pièces par famille avec leur validité, vérifie sa complétude, et ouvre la fiche de chaque document en volet. Un document d'un autre parcours demande une finalité, enregistrée." +
+        "Saisissez un identifiant de client, de personne ou de compte, un numéro de pièce ou un mot du document : la recherche parcourt tous les documents que vous pouvez lire et mène à chacun et au dossier de son titulaire. Un dossier regroupe les pièces par famille avec leur validité. Un document d'un autre parcours demande une finalité, enregistrée." +
         (canBreakGlass(session)
           ? " Les documents restreints demandent en plus un motif de bris de glace, tracé et contrôlé."
           : ""),
@@ -72,7 +72,7 @@ export function tourSteps(session: Session): TourStep[] {
     steps.push({
       target: "nav-search",
       title: "Rechercher",
-      body: "Trois façons de chercher : le dossier d'une partie, le plein texte dans le contenu des documents, et la complétude d'un dossier à plusieurs parties face à un jeu d'exigences.",
+      body: "Trois façons de chercher : le dossier d'une partie, la recherche globale dans le contenu et les identifiants des documents, et la complétude d'un dossier à plusieurs parties face à un jeu d'exigences.",
     });
   }
   if (canContribute(session)) {

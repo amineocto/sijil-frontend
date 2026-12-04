@@ -33,9 +33,9 @@ ui-kit/src/     @sijil/ui-kit : thème, états, client HTTP et ApiError, i18n
 | Route | Fonctionnalité | Contenu |
 |---|---|---|
 | `/`, `/recherche` | `search` | Recherche d'un client, d'une personne ou d'un compte ; `/` (`app/HomePage`) mène au catalogue un profil qui ne lit pas les documents |
-| `/recherche/plein-texte` | `search` | Recherche plein texte |
+| `/recherche/plein-texte` | `search` | Recherche globale : texte, métadonnées et identifiants de parties de tous les documents lisibles, sans choix de partie ; chaque résultat mène au document et au dossier de son titulaire. La recherche de l'en-tête (`search/GlobalSearch`) y mène, le texte passé dans l'état de navigation, jamais dans l'adresse |
 | `/recherche/completude`, `/dossiers/:type/:id/completude` | `completeness` | Complétude d'un dossier face à un jeu d'exigences |
-| `/dossiers/:type/:id` | `folder` | Documents d'une partie, par famille |
+| `/dossiers/:type/:id` | `folder` | Documents d'une partie, par famille ; chaque pièce porte l'icône de son type (`TypeIcon`), sans vignette du contenu |
 | `/depot` | `deposit` | Dépôt : type, métadonnées générées depuis le schéma, fichier, quarantaine |
 | `/documents/:id` | `document` | Fiche, aperçu, versions, historique, actions ; finalité et bris de glace |
 | `/catalogue` | `catalogue/types-list` | Types de document |
@@ -70,8 +70,8 @@ Une adresse inconnue affiche « Page introuvable » dans la coquille (`app/NotFo
 ## Interface
 
 - Composants et charte **`@awb/ui`** (ADR 0037), Tailwind 4.
-- Icônes **`lucide-react`** (ADR 0040) ; les correspondances entre un code métier et son icône sont dans `shared/ui/icons.tsx`.
-- Menu, recherche de l'en-tête et visite guidée suivent les droits du profil (`shared/session`). « Recherche » et « Ouvrir un dossier » ne sont montrés qu'à un profil qui lit les documents (`canReadDocuments` : `sijil-reader`, `sijil-contributor`, `sijil-admin`, la règle `@DocumentReaders` du BFF) ; réviseur, admin de parcours et Data Office n'y trouvaient que des refus (décision du responsable, E2E-PILE-Q1).
+- Icônes **`lucide-react`** (ADR 0040) ; les correspondances entre un code métier et son icône sont dans `shared/ui/icons.tsx`. Un type de document a son icône (`TYPE_ICONS`), à défaut celle de sa famille.
+- Menu, recherche de l'en-tête et visite guidée suivent les droits du profil (`shared/session`). « Recherche » et la recherche globale de l'en-tête ne sont montrés qu'à un profil qui lit les documents (`canReadDocuments` : `sijil-reader`, `sijil-contributor`, `sijil-admin`, la règle `@DocumentReaders` du BFF) ; réviseur, admin de parcours et Data Office n'y trouvaient que des refus (décision du responsable, E2E-PILE-Q1).
 - La page défile dans la fenêtre ; le menu latéral et l'en-tête restent collés (`sticky`). Aucune zone de défilement interne : un écran en lecture seule n'a parfois rien de focalisable, et une zone qui défile sans élément focalisable ne se parcourt pas au clavier (axe `scrollable-region-focusable`, trouvé par `e2e-stack`).
 - Défauts de contraste d'`@awb/ui` contournés dans `shared/ui` : boutons, onglet actif, étiquette à contour (`Tag variant="outline"`, orange-700 au lieu d'orange-600, 3,96:1).
 - Lecture seule : les mêmes formulaires que l'édition, dans un `fieldset` désactivé. Les contrôles d'édition y sont masqués (`in-[fieldset:disabled]:hidden`) ; les onglets restent hors du `fieldset`.
@@ -83,7 +83,7 @@ Une adresse inconnue affiche « Page introuvable » dans la coquille (`app/NotFo
 | Composants et écrans | Vitest, Testing Library, MSW | `*.test.ts(x)` à côté du code ; couverture des branches ≥ 80 % |
 | Accessibilité | axe | dans les tests d'écran (`seriousViolations`) et en Playwright |
 | Bout en bout | Playwright sur le serveur de développement et MSW | `sijil-web/e2e` |
-| Intégration sur la pile réelle | Playwright contre `admin-channel` (BFF, Keycloak, API, Oracle, MinIO, Kafka, ClamAV, OpenSearch) | `sijil-web/e2e-stack`, `make e2e-stack` ; hors de `make ci` |
+| Intégration sur la pile réelle | Playwright contre `admin-channel` (BFF, Keycloak, API, Oracle, MinIO, Kafka, ClamAV, Elasticsearch) | `sijil-web/e2e-stack`, `make e2e-stack` ; hors de `make ci` |
 | Budget | `scripts/check-bundle-size.mjs` | bundle initial < 250 Ko gzip |
 | Règles d'écriture (ADR 0046) | ESLint : `max-lines` et la règle locale `eslint-rules/no-comments.mjs` | 300 lignes par fichier de `src` (500 pour un test), aucun commentaire ; dérogations provisoires dans `eslint-rules/exemptions-adr-0046.json`, tenues à jour par `scripts/check-code-rule-exemptions.mjs` |
 

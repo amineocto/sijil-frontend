@@ -15,6 +15,7 @@ import {
 import { QueryState } from "@/shared/QueryState";
 import { canContribute } from "@/shared/session";
 import { Tag } from "@/shared/ui";
+import { FAMILY_ICONS, TYPE_ICONS, typeIcon } from "@/shared/ui/icons";
 import { CIN } from "@/mocks/data";
 import { server } from "@/test/setup";
 
@@ -68,6 +69,13 @@ describe("code partagé", () => {
     const tag = screen.getByText("Carte");
     expect(tag).toHaveClass("text-orange-700", "border-orange-700");
     expect(tag).not.toHaveClass("text-orange-600");
+  });
+
+  it("donne à chaque type son icône, à défaut celle de sa famille", () => {
+    expect(typeIcon("CIN", "IDENTITY")).toBe(TYPE_ICONS["CIN"]);
+    expect(typeIcon("PASSPORT", "IDENTITY")).not.toBe(typeIcon("CIN", "IDENTITY"));
+    expect(typeIcon("NOUVEAU_TYPE", "INCOME")).toBe(FAMILY_ICONS["INCOME"]);
+    expect(typeIcon("NOUVEAU_TYPE", undefined)).toBeDefined();
   });
 
   it("relaie finalité et motif en en-têtes, sans valeur vide", () => {

@@ -20,14 +20,27 @@ describe("Recherche", () => {
     });
   });
 
-  it("garde la recherche de dossier dans l'en-tête de chaque écran", async () => {
+  it("garde dans l'en-tête de chaque écran une recherche globale, sans choix de partie", async () => {
     const { router } = renderAt("/catalogue");
     const user = userEvent.setup();
-    const header = await screen.findByRole("search", { name: "Ouvrir un dossier" });
-    await user.type(header.querySelector("input") as HTMLInputElement, "CLI-42{Enter}");
+    const header = await screen.findByRole("search", { name: "Rechercher dans Sijil" });
+    expect(within(header).queryByRole("combobox")).not.toBeInTheDocument();
+    await user.type(within(header).getByRole("searchbox"), "CLI-42{Enter}");
+
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe("/dossiers/client/CLI-42");
+      expect(router.state.location.pathname).toBe("/recherche/plein-texte");
     });
+    expect(await screen.findByRole("form", { name: "Recherche globale" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: /Texte cherché/ })).toHaveValue("CLI-42");
+    expect((await screen.findAllByRole("link", { name: "Client CLI-42" }))[0]).toBeInTheDocument();
+  });
+
+  it("ne cherche rien depuis l'en-tête sous deux caractères", async () => {
+    const { router } = renderAt("/catalogue");
+    const user = userEvent.setup();
+    const header = await screen.findByRole("search", { name: "Rechercher dans Sijil" });
+    await user.type(within(header).getByRole("searchbox"), " a {Enter}");
+    expect(router.state.location.pathname).toBe("/catalogue");
   });
 
   it("propose les dossiers récemment ouverts", async () => {

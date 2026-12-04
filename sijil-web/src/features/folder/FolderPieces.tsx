@@ -9,12 +9,11 @@ import {
 } from "@/features/folder/folder";
 import { formatDate, SENSITIVITY_LABELS, statusLabel } from "@/shared/labels";
 import { useSession } from "@/shared/session";
-import { Thumbnail } from "@/shared/Thumbnail";
 import type { DocumentView } from "@/shared/types";
 import { SelectField, Tag, TextField, type TagVariant } from "@/shared/ui";
 import {
   CodeIcon,
-  DocumentIcon,
+  TypeIcon,
   FAMILY_ICONS,
   LIFECYCLE_ICONS,
   Labelled,
@@ -129,7 +128,7 @@ export function Pieces({
           header: "Document",
           cell: (d) => (
             <div className="flex items-center gap-3">
-              <Miniature document={d} label={typeLabel(d.documentType, types)} />
+              <Miniature code={d.documentType} family={familyOf(d)} />
               <div className="flex min-w-0 flex-col gap-0.5">
                 {open(d)}
                 <span className="text-xs text-gray-600">
@@ -162,7 +161,7 @@ export function Pieces({
       ]}
       mobile={(d) => (
         <div className="flex gap-3">
-          <Miniature document={d} label={typeLabel(d.documentType, types)} />
+          <Miniature code={d.documentType} family={familyOf(d)} />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             {open(d)}
             <span className="text-sm text-gray-600">
@@ -179,11 +178,13 @@ export function Pieces({
   );
 }
 
-function Miniature({ document, label }: { document: DocumentView; label: string }) {
+function Miniature({ code, family }: { code: string; family: string }) {
   return (
-    <span className="relative flex h-14 w-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-gray-200 bg-gray-50 text-gray-500 [&>img]:absolute [&>img]:inset-0 [&>img]:size-full [&>img]:bg-white [&>img]:object-cover">
-      <DocumentIcon />
-      <Thumbnail id={document.id} label={label} />
+    <span
+      data-type-icon={code}
+      className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-orange-100 bg-orange-50 text-orange-700"
+    >
+      <TypeIcon code={code} family={family} className="size-6 shrink-0" />
     </span>
   );
 }

@@ -82,7 +82,7 @@ describe("Coquille du poste CRC", () => {
     const nav = await screen.findByRole("navigation", { name: "Navigation principale" });
     expect(await within(nav).findByRole("link", { name: "Catalogue" })).toBeInTheDocument();
     expect(within(nav).queryByRole("link", { name: "Recherche" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("search", { name: "Ouvrir un dossier" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("search", { name: "Rechercher dans Sijil" })).not.toBeInTheDocument();
   });
 
   it("garde la recherche et le dossier pour un profil qui lit les documents", async () => {
@@ -90,6 +90,6 @@ describe("Coquille du poste CRC", () => {
 
     const nav = await screen.findByRole("navigation", { name: "Navigation principale" });
     expect(await within(nav).findByRole("link", { name: "Recherche" })).toBeInTheDocument();
-    expect(screen.getByRole("search", { name: "Ouvrir un dossier" })).toBeInTheDocument();
+    expect(screen.getByRole("search", { name: "Rechercher dans Sijil" })).toBeInTheDocument();
   });
 });

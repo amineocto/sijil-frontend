@@ -4,13 +4,8 @@ import { http, HttpResponse } from "msw";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server } from "@/test/setup";
 
-beforeEach(() => {
-  URL.createObjectURL = vi.fn(() => "blob:vignette");
-  URL.revokeObjectURL = vi.fn();
-});
-
-describe("Recherche plein texte", () => {
-  it("cherche un texte dans les documents d'une partie et ouvre la fiche Sijil", async () => {
+describe("Recherche globale", () => {
+  it("cherche un texte dans tous les documents lisibles, sans partie, et mène au document et à son dossier", async () => {
     const query = new URLSearchParams();
     server.use(
       http.get("/api/search", ({ request }) => {
@@ -22,27 +17,31 @@ describe("Recherche plein texte", () => {
     );
     const { container } = renderAt("/");
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("link", { name: "Plein texte" }));
+    await user.click(await screen.findByRole("link", { name: "Recherche globale" }));
     await user.type(await screen.findByRole("textbox", { name: /Texte cherché/ }), "carte");
-    await user.type(screen.getByRole("textbox", { name: /Identifiant de la partie/ }), "CLI-42");
     await user.click(screen.getByRole("button", { name: "Chercher" }));
 
     const table = await screen.findByRole("table", { name: "Documents trouvés en plein texte" });
     expect(
       table.querySelector('a[href="/documents/2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11"]'),
     ).not.toBeNull();
-    expect(await screen.findAllByRole("img", { name: /Vignette/ })).not.toHaveLength(0);
+    expect(table.querySelector('[data-type-icon="CIN"]')).not.toBeNull();
+    expect(table.querySelector("img")).toBeNull();
+    expect(screen.getAllByRole("link", { name: "Client CLI-42" })[0]).toHaveAttribute(
+      "href",
+      "/dossiers/client/CLI-42",
+    );
     expect(query.get("q")).toBe("carte");
-    expect(query.get("partyType")).toBe("CUSTOMER");
+    expect(query.has("partyType")).toBe(false);
+    expect(query.has("partyId")).toBe(false);
     expect(await seriousViolations(container)).toEqual([]);
   });
 
   it("dit qu'aucun document ne contient le texte, et rend l'erreur de la façade", async () => {
     renderAt("/");
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("link", { name: "Plein texte" }));
+    await user.click(await screen.findByRole("link", { name: "Recherche globale" }));
     await user.type(await screen.findByRole("textbox", { name: /Texte cherché/ }), "introuvable");
-    await user.type(screen.getByRole("textbox", { name: /Identifiant de la partie/ }), "CLI-42");
     await user.click(screen.getByRole("button", { name: "Chercher" }));
     expect(await screen.findByText("Aucun document")).toBeInTheDocument();
 
@@ -83,9 +82,8 @@ describe("Recherche plein texte", () => {
     );
     renderAt("/");
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("link", { name: "Plein texte" }));
+    await user.click(await screen.findByRole("link", { name: "Recherche globale" }));
     await user.type(await screen.findByRole("textbox", { name: /Texte cherché/ }), "carte");
-    await user.type(screen.getByRole("textbox", { name: /Identifiant de la partie/ }), "CLI-42");
     await user.click(screen.getByRole("button", { name: "Chercher" }));
     expect(await screen.findByRole("link", { name: "CIN 1" })).toBeInTheDocument();
 
@@ -127,9 +125,8 @@ describe("Recherche plein texte", () => {
     );
     renderAt("/");
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("link", { name: "Plein texte" }));
+    await user.click(await screen.findByRole("link", { name: "Recherche globale" }));
     await user.type(await screen.findByRole("textbox", { name: /Texte cherché/ }), "carte");
-    await user.type(screen.getByRole("textbox", { name: /Identifiant de la partie/ }), "CLI-42");
     await user.click(screen.getByRole("button", { name: "Chercher" }));
     await user.click(await screen.findByRole("button", { name: "Résultats suivants" }));
 

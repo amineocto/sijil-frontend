@@ -63,11 +63,12 @@ test.describe.serial("un document sur la pile réelle", () => {
       await expectSoundScreen(page, problems);
     });
 
-    test("la recherche plein texte retrouve le document par son contenu", async ({ page }) => {
+    test("la recherche globale retrouve le document par son contenu, sans partie", async ({
+      page,
+    }) => {
       await page.goto("/recherche/plein-texte");
-      const form = page.getByRole("form", { name: "Recherche plein texte" });
+      const form = page.getByRole("form", { name: "Recherche globale" });
       await form.getByRole("textbox", { name: /Texte cherché/ }).fill(number);
-      await form.getByRole("textbox", { name: /Identifiant de la partie/ }).fill(HOLDER);
       const results = page.getByRole("table", { name: "Documents trouvés en plein texte" });
       await expect(async () => {
         await form.getByRole("button", { name: "Chercher" }).click();

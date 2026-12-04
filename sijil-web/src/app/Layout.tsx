@@ -3,7 +3,7 @@ import { Avatar } from "@awb/ui";
 import awbLogo from "@awb-logo";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { useCollapsedMenu } from "@/app/menu";
-import { PartyLookup } from "@/features/folder/PartyLookup";
+import { GlobalSearch } from "@/features/search/GlobalSearch";
 import { hasSeenTour, markTourSeen, tourSettings } from "@/features/tour/seen";
 import { profileLabel, tourSteps } from "@/features/tour/steps";
 import { logout } from "@/shared/logout";
@@ -112,7 +112,7 @@ export function Layout() {
             </>
           )}
           {canReadDocuments(session.data) && (
-            <PartyLookup className="ms-auto w-full lg:max-w-xl" tour="global-search" />
+            <GlobalSearch className="ms-auto w-full lg:max-w-xl" tour="global-search" />
           )}
         </header>
         <main id="contenu" className="flex-1">

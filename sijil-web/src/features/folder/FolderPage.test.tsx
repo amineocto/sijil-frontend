@@ -19,6 +19,10 @@ async function pieceOf(pieces: HTMLElement, text: string): Promise<HTMLElement> 
 
 describe("Dossier client", () => {
   it("liste les pièces avec leur famille et leurs étiquettes, sans violation axe", async () => {
+    const requested: string[] = [];
+    server.events.on("request:start", ({ request }) => {
+      requested.push(new URL(request.url).pathname);
+    });
     const { container } = renderAt("/dossiers/client/CLI-42");
 
     const pieces = await screen.findByRole("region", { name: "Pièces du dossier" });
@@ -38,7 +42,10 @@ describe("Dossier client", () => {
       "href",
       "/dossiers/client/CLI-42/completude",
     );
+    expect(rows.every((r) => r.querySelector('[data-type-icon="CIN"]'))).toBe(true);
+    expect(requested.filter((path) => path.endsWith("/thumbnail"))).toEqual([]);
     expect(await seriousViolations(container)).toEqual([]);
+    server.events.removeAllListeners();
   });
 
   it("filtre les pièces par texte et par validité", async () => {

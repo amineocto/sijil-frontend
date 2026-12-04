@@ -167,7 +167,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Recherche plein texte des documents Sijil d'une partie (L5-08, via la façade) */
+        /**
+         * Recherche plein texte des documents Sijil (L5-08, via la façade)
+         * @description Sans partie, la recherche couvre tous les dossiers que l'utilisateur peut lire : le texte est
+         *     cherché dans le contenu et les métadonnées, et comme identifiant de client, de personne ou de
+         *     compte. `partyType` et `partyId` vont ensemble (400 si un seul est donné).
+         */
         get: operations["searchFullText"];
         put?: never;
         post?: never;
@@ -1288,8 +1293,8 @@ export interface operations {
         parameters: {
             query: {
                 q: string;
-                partyType: "CUSTOMER" | "PERSON" | "ACCOUNT";
-                partyId: string;
+                partyType?: "CUSTOMER" | "PERSON" | "ACCOUNT";
+                partyId?: string;
                 cursor?: string;
             };
             header?: never;

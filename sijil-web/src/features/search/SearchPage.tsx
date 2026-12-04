@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Avatar } from "@awb/ui";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { CompletenessPanel } from "@/features/completeness/CompletenessPanel";
 import { folderPath } from "@/features/folder/paths";
 import { recentFolders } from "@/shared/recentFolders";
@@ -17,7 +17,7 @@ export type SearchMode = "folder" | "texte" | "completude";
 
 const TABS = [
   { label: "Dossier", to: "/", end: true },
-  { label: "Plein texte", to: "/recherche/plein-texte" },
+  { label: "Recherche globale", to: "/recherche/plein-texte" },
   { label: "Complétude", to: "/recherche/completude" },
 ];
 
@@ -27,16 +27,25 @@ const TABS = [
  * est un onglet d'écran, avec son adresse.
  */
 export function SearchPage({ mode = "folder" }: { mode?: SearchMode }) {
+  const location = useLocation();
   return (
     <Page title="Rechercher" tabs={TABS} tabsLabel="Modes de recherche" width="wide">
       {mode === "folder" && <FolderLookup />}
-      {mode === "texte" && <FullTextSearch />}
+      {mode === "texte" && (
+        <FullTextSearch key={location.key} initial={incomingText(location.state)} />
+      )}
       {mode === "completude" && <CompletenessPanel />}
     </Page>
   );
 }
 
 export const FullTextSearchPage = () => <SearchPage mode="texte" />;
+
+function incomingText(state: unknown): string {
+  return state !== null && typeof state === "object" && "q" in state && typeof state.q === "string"
+    ? state.q
+    : "";
+}
 export const CompletenessSearchPage = () => <SearchPage mode="completude" />;
 
 function FolderLookup() {

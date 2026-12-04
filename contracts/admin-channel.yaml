@@ -271,11 +271,15 @@ paths:
   /api/search:
     get:
       operationId: searchFullText
-      summary: Recherche plein texte des documents Sijil d'une partie (L5-08, via la façade)
+      summary: Recherche plein texte des documents Sijil (L5-08, via la façade)
+      description: |
+        Sans partie, la recherche couvre tous les dossiers que l'utilisateur peut lire : le texte est
+        cherché dans le contenu et les métadonnées, et comme identifiant de client, de personne ou de
+        compte. `partyType` et `partyId` vont ensemble (400 si un seul est donné).
       parameters:
         - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 200 } }
-        - { name: partyType, in: query, required: true, schema: { type: string, enum: [CUSTOMER, PERSON, ACCOUNT] } }
-        - { name: partyId, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 32 } }
+        - { name: partyType, in: query, required: false, schema: { type: string, enum: [CUSTOMER, PERSON, ACCOUNT] } }
+        - { name: partyId, in: query, required: false, schema: { type: string, minLength: 1, maxLength: 32 } }
         - { name: cursor, in: query, schema: { type: string, maxLength: 2048 } }
       responses:
         '200':

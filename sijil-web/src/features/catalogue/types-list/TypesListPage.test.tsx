@@ -29,7 +29,7 @@ describe("Liste des types", () => {
     expect(screen.queryByRole("link", { name: "CIN" })).not.toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText("Statut"), "");
-    await user.type(screen.getByLabelText(/Recherche/), "rib");
+    await user.type(screen.getByLabelText(/Recherche \(code ou libellé\)/), "rib");
     await user.click(screen.getByRole("button", { name: "Filtrer" }));
 
     await screen.findByRole("link", { name: "RIB" });

@@ -32,6 +32,7 @@ export interface DocumentView {
 export interface FullTextItem {
   id: string;
   type: { code: string; label: string };
+  parties?: { kind: PartyType; externalId: string; role: string }[];
   createdAt: string;
   sensitivity: string;
   source: { system: string; sijilId?: string };

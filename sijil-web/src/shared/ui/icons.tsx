@@ -1,12 +1,15 @@
-import { forwardRef, type ReactNode } from "react";
+import { createElement, forwardRef, type ReactNode } from "react";
 import {
   Archive,
   ArrowDown,
   ArrowUp,
   Ban,
+  Banknote,
   BookOpen,
+  BookUser,
   Building2,
   CalendarCheck,
+  CalendarRange,
   ChevronDown,
   ChevronLeft,
   ChevronsLeft,
@@ -15,9 +18,12 @@ import {
   CircleX,
   ClipboardCheck,
   Compass,
+  Contact,
   Database,
   Eye,
+  FileBadge,
   FileSignature,
+  FileSpreadsheet,
   FileText,
   Gavel,
   HandCoins,
@@ -29,9 +35,11 @@ import {
   ListChecks,
   Lock,
   LogOut,
+  MapPinHouse,
   Pencil,
   PencilLine,
   Plus,
+  ReceiptText,
   ScanText,
   Search,
   Send,
@@ -136,6 +144,41 @@ export const FAMILY_ICONS: Record<string, LucideIcon> = {
   MANDATE: UserCheck,
   LITIGATION: Gavel,
 };
+
+export const TYPE_ICONS: Record<string, LucideIcon> = {
+  CIN: IdCard,
+  PASSPORT: BookUser,
+  RESIDENCE_PERMIT: Contact,
+  PROOF_OF_ADDRESS: MapPinHouse,
+  PAYSLIP: Banknote,
+  SALARY_CERTIFICATE: FileBadge,
+  TAX_NOTICE: ReceiptText,
+  RIB: Landmark,
+  ACCOUNT_STATEMENT: FileSpreadsheet,
+  ACCOUNT_AGREEMENT: FileSignature,
+  LOAN_OFFER: HandCoins,
+  AMORTIZATION_SCHEDULE: CalendarRange,
+  LAND_TITLE: House,
+  TRADE_REGISTER_EXTRACT: Building2,
+  POWER_OF_ATTORNEY: UserCheck,
+  LITIGATION_FILE: Gavel,
+};
+
+export function typeIcon(code: string, family: string | null | undefined): LucideIcon {
+  return TYPE_ICONS[code] ?? (family ? FAMILY_ICONS[family] : undefined) ?? FileText;
+}
+
+export function TypeIcon({
+  code,
+  family,
+  className = "size-5 shrink-0",
+}: {
+  code: string;
+  family?: string | null;
+  className?: string;
+}) {
+  return createElement(typeIcon(code, family), { className });
+}
 
 /** État du cycle de vie d'un document. */
 export const LIFECYCLE_ICONS: Record<string, LucideIcon> = {

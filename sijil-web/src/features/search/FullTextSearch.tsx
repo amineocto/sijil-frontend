@@ -2,40 +2,30 @@ import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { EmptyState } from "@sijil/ui-kit";
 import { api, call } from "@/shared/api";
-import { formatDate, PARTY_OPTIONS } from "@/shared/labels";
+import { folderPath } from "@/features/folder/paths";
+import { formatDate, PARTY_TYPE_LABELS } from "@/shared/labels";
 import { QueryState } from "@/shared/QueryState";
-import { Thumbnail } from "@/shared/Thumbnail";
-import type { FullTextItem, FullTextPage, PartyType } from "@/shared/types";
-import {
-  Button,
-  Muted,
-  Notice,
-  Panel,
-  SelectField,
-  Table,
-  Td,
-  TextField,
-  TextLink,
-  Th,
-} from "@/shared/ui";
+import type { FullTextItem, FullTextPage } from "@/shared/types";
+import { Button, Muted, Notice, Panel, Table, Td, TextField, TextLink, Th } from "@/shared/ui";
+import { TypeIcon } from "@/shared/ui/icons";
 import { at, textProblem } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 
 interface Criteria {
   q: string;
-  partyType: PartyType;
-  partyId: string;
 }
 
 /**
- * Recherche plein texte (lot 5, L5-08) dans le texte OCR et les métadonnées des documents Sijil
- * d'une partie ; la façade n'interroge que les types que l'utilisateur a le droit de voir. Les
- * résultats arrivent par pages de 20, « Résultats suivants » charge la page d'après
- * (AUD-20261120-374).
+ * Recherche globale (lot 5, L5-08) dans le texte OCR, les métadonnées et les identifiants de parties
+ * des documents Sijil que l'utilisateur peut lire ; la façade n'interroge que les types que
+ * l'utilisateur a le droit de voir. Les résultats arrivent par pages de 20, « Résultats suivants »
+ * charge la page d'après (AUD-20261120-374).
  */
-export function FullTextSearch() {
-  const [draft, setDraft] = useState<Criteria>({ q: "", partyType: "CUSTOMER", partyId: "" });
-  const [criteria, setCriteria] = useState<Criteria | null>(null);
+export function FullTextSearch({ initial = "" }: { initial?: string }) {
+  const [draft, setDraft] = useState<Criteria>({ q: initial });
+  const [criteria, setCriteria] = useState<Criteria | null>(
+    initial.trim().length >= 2 ? { q: initial.trim() } : null,
+  );
   const results = useInfiniteQuery({
     queryKey: ["fulltext", criteria],
     enabled: criteria !== null,
@@ -47,7 +37,6 @@ export function FullTextSearch() {
   const [checked, setChecked] = useState(false);
   const problems = {
     ...at("q", textProblem(draft.q, { required: true, min: 2, max: 200 })),
-    ...at("partyId", textProblem(draft.partyId, { required: true, max: 32 })),
   };
   const {
     container: formRef,
@@ -59,14 +48,14 @@ export function FullTextSearch() {
       <Panel>
         <form
           ref={formRef}
-          aria-label="Recherche plein texte"
+          aria-label="Recherche globale"
           className="flex max-w-3xl flex-col gap-4"
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
             setChecked(true);
             if (Object.keys(problems).length === 0) {
-              setCriteria({ ...draft, q: draft.q.trim(), partyId: draft.partyId.trim() });
+              setCriteria({ q: draft.q.trim() });
             } else {
               refuse();
             }
@@ -74,7 +63,7 @@ export function FullTextSearch() {
         >
           <TextField
             label="Texte cherché"
-            description="Dans le texte des documents et leurs métadonnées (2 caractères au moins)."
+            description="Identifiant de client, de personne ou de compte, numéro de pièce, nom ou texte du document (2 caractères au moins)."
             required
             maxLength={200}
             error={checked ? problems["q"] : undefined}
@@ -83,26 +72,6 @@ export function FullTextSearch() {
               setDraft({ ...draft, q: e.currentTarget.value });
             }}
           />
-          <div className="grid gap-4 md:grid-cols-2">
-            <SelectField
-              label="Partie"
-              options={PARTY_OPTIONS}
-              value={draft.partyType}
-              onChange={(e) => {
-                setDraft({ ...draft, partyType: e.currentTarget.value as PartyType });
-              }}
-            />
-            <TextField
-              label="Identifiant de la partie"
-              required
-              maxLength={32}
-              error={checked ? problems["partyId"] : undefined}
-              value={draft.partyId}
-              onChange={(e) => {
-                setDraft({ ...draft, partyId: e.currentTarget.value });
-              }}
-            />
-          </div>
           {problemSummary}
           <div>
             <Button type="submit">Chercher</Button>
@@ -110,7 +79,7 @@ export function FullTextSearch() {
         </form>
       </Panel>
       {criteria === null ? (
-        <Muted>Saisissez un texte et une partie.</Muted>
+        <Muted>Saisissez un identifiant, un numéro de pièce, un nom ou un texte.</Muted>
       ) : // Une page suivante en échec garde les résultats déjà affichés (AUD-20261120-399).
       results.data && results.isFetchNextPageError ? (
         <Results
@@ -147,15 +116,20 @@ interface ResultsProps {
 
 function Results({ items, hasMore, loadingMore, moreFailed, onMore }: ResultsProps) {
   if (items.length === 0) {
-    return <EmptyState title="Aucun document" description="Aucun document ne contient ce texte." />;
+    return (
+      <EmptyState
+        title="Aucun document"
+        description="Aucun document lisible avec vos droits ne correspond à cette recherche."
+      />
+    );
   }
   return (
     <div className="flex flex-col gap-4">
       <Table aria-label="Documents trouvés en plein texte">
         <thead>
           <tr>
-            <Th scope="col">Aperçu</Th>
-            <Th scope="col">Type</Th>
+            <Th scope="col">Document</Th>
+            <Th scope="col">Dossier</Th>
             <Th scope="col">Déposé le</Th>
           </tr>
         </thead>
@@ -163,14 +137,22 @@ function Results({ items, hasMore, loadingMore, moreFailed, onMore }: ResultsPro
           {items.map((d) => (
             <tr key={d.id} className="hover:bg-gray-50">
               <Td>
-                {d.source.sijilId && <Thumbnail id={d.source.sijilId} label={d.type.label} />}
+                <span className="flex items-center gap-3">
+                  <span
+                    data-type-icon={d.type.code}
+                    className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700"
+                  >
+                    <TypeIcon code={d.type.code} />
+                  </span>
+                  {d.source.sijilId ? (
+                    <TextLink to={`/documents/${d.source.sijilId}`}>{d.type.label}</TextLink>
+                  ) : (
+                    d.type.label
+                  )}
+                </span>
               </Td>
               <Td>
-                {d.source.sijilId ? (
-                  <TextLink to={`/documents/${d.source.sijilId}`}>{d.type.label}</TextLink>
-                ) : (
-                  d.type.label
-                )}
+                <HolderFolder parties={d.parties} />
               </Td>
               <Td>{formatDate(d.createdAt)}</Td>
             </tr>
@@ -193,17 +175,20 @@ function Results({ items, hasMore, loadingMore, moreFailed, onMore }: ResultsPro
   );
 }
 
+function HolderFolder({ parties }: { parties: FullTextItem["parties"] }) {
+  const holder = parties?.find((p) => p.role === "HOLDER") ?? parties?.[0];
+  if (!holder) return null;
+  return (
+    <TextLink to={folderPath(holder.kind, holder.externalId)}>
+      {`${PARTY_TYPE_LABELS[holder.kind] ?? holder.kind} ${holder.externalId}`}
+    </TextLink>
+  );
+}
+
 function search(criteria: Criteria, cursor: string | undefined): Promise<FullTextPage> {
   return call(
     api.GET("/api/search", {
-      params: {
-        query: {
-          q: criteria.q,
-          partyType: criteria.partyType,
-          partyId: criteria.partyId,
-          ...(cursor ? { cursor } : {}),
-        },
-      },
+      params: { query: { q: criteria.q, ...(cursor ? { cursor } : {}) } },
     }),
   ) as unknown as Promise<FullTextPage>;
 }
