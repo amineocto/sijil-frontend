@@ -84,7 +84,7 @@ export function DepositPage() {
           </Section>
           {code && <DepositForm key={code} code={code} />}
         </div>
-        <aside className="flex flex-col gap-5 lg:sticky lg:top-0 lg:self-start">
+        <aside className="flex flex-col gap-5 lg:sticky lg:top-20 lg:self-start">
           <Section title="Comment se passe un dépôt">
             <ol className="flex flex-col gap-3 text-sm text-gray-700">
               {[

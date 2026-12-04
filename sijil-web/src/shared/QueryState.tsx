@@ -20,6 +20,9 @@ export function QueryState<T>({ query, children, notFound }: QueryStateProps<T>)
   if (notFound !== undefined && isApiError(query.error) && query.error.status === 404) {
     return <>{notFound}</>;
   }
+  if (isApiError(query.error) && query.error.status === 403) {
+    return <ErrorState error={query.error} title="Accès refusé" />;
+  }
   if (query.error || query.data === undefined) {
     const error = isApiError(query.error)
       ? query.error

@@ -81,6 +81,9 @@ export function Notice({
 
 export type TagVariant = NonNullable<BadgeProps["variant"]>;
 
+const READABLE_OUTLINE =
+  "inline-flex h-5 min-w-[20px] items-center justify-center gap-1 rounded-full border border-orange-700 bg-transparent px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-orange-700";
+
 /** Étiquette d'état (`Badge` d'`@awb/ui`). */
 export function Tag({
   variant = "default",
@@ -89,6 +92,9 @@ export function Tag({
   variant?: TagVariant;
   children: ReactNode;
 }) {
+  if (variant === "outline") {
+    return <span className={READABLE_OUTLINE}>{children}</span>;
+  }
   return (
     <Badge variant={variant} size="sm" className="gap-1 whitespace-nowrap">
       {children}

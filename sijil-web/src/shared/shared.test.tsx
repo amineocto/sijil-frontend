@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
+import { ApiError } from "@sijil/ui-kit";
 import { accessHeaders } from "@/shared/access";
 import { api, call, callWithETag, isApiError } from "@/shared/api";
 import { formatSize, statusLabel } from "@/shared/labels";
@@ -13,6 +14,7 @@ import {
 } from "@/shared/metadata";
 import { QueryState } from "@/shared/QueryState";
 import { canContribute } from "@/shared/session";
+import { Tag } from "@/shared/ui";
 import { CIN } from "@/mocks/data";
 import { server } from "@/test/setup";
 
@@ -42,6 +44,30 @@ describe("code partagé", () => {
       </QueryState>,
     );
     expect(screen.getByRole("alert")).toHaveTextContent("Une erreur inattendue est survenue.");
+  });
+
+  it("dit qu'un refus est un refus, sans proposer de réessayer", () => {
+    const refused = new ApiError(403, { title: "Accès refusé", detail: "Rôle requis." }, "c-1");
+    render(
+      <QueryState
+        query={{ data: undefined, error: refused, isPending: false, refetch: () => null }}
+      >
+        {() => null}
+      </QueryState>,
+    );
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Accès refusé");
+    expect(alert).toHaveTextContent("Rôle requis.");
+    expect(alert).toHaveTextContent("c-1");
+    expect(alert).not.toHaveTextContent("Une erreur est survenue");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("écrit l'étiquette à contour en orange-700, lisible sur fond blanc (4,5:1)", () => {
+    render(<Tag variant="outline">Carte</Tag>);
+    const tag = screen.getByText("Carte");
+    expect(tag).toHaveClass("text-orange-700", "border-orange-700");
+    expect(tag).not.toHaveClass("text-orange-600");
   });
 
   it("relaie finalité et motif en en-têtes, sans valeur vide", () => {

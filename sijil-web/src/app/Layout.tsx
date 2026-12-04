@@ -52,13 +52,13 @@ export function Layout() {
   }
   const expanded = compact || !menu.collapsed;
   return (
-    <div className="flex h-dvh min-h-0 overflow-hidden bg-gray-50 text-gray-900">
+    <div className="flex min-h-dvh bg-gray-50 text-gray-900">
       <a href="#contenu" className="sijil-skip-link">
         Aller au contenu
       </a>
       {!compact && (
         <aside
-          className="relative flex shrink-0 flex-col border-e border-gray-200 bg-white transition-[width] duration-300 motion-reduce:transition-none"
+          className="sticky top-0 flex h-dvh shrink-0 flex-col border-e border-gray-200 bg-white transition-[width] duration-300 motion-reduce:transition-none"
           style={{ width: expanded ? 280 : 80 }}
         >
           <button
@@ -83,7 +83,7 @@ export function Layout() {
         </aside>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="z-20 flex h-16 shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-4 shadow-sm sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-4 shadow-sm sm:px-6">
           {compact && (
             <>
               <button
@@ -113,7 +113,7 @@ export function Layout() {
           )}
           <PartyLookup className="ms-auto w-full lg:max-w-xl" tour="global-search" />
         </header>
-        <main id="contenu" className="min-h-0 flex-1 overflow-y-auto">
+        <main id="contenu" className="flex-1">
           <Outlet />
         </main>
       </div>
