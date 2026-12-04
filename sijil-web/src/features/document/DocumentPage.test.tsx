@@ -1,7 +1,8 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { READER } from "@/mocks/data";
+import { initialDocuments, READER } from "@/mocks/data";
+import type { DocumentView } from "@/shared/types";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
 
@@ -14,6 +15,28 @@ beforeEach(() => {
 });
 
 describe("Fiche document", () => {
+  it("dit qu'aucun type n'a été reconnu quand la détection ne nomme aucun type", async () => {
+    const own = initialDocuments()[0] as DocumentView;
+    server.use(
+      http.get(`/api/documents/${own.id}`, () =>
+        HttpResponse.json(
+          { ...own, verification: { status: "TO_VERIFY" } },
+          { headers: { ETag: '"v1"' } },
+        ),
+      ),
+    );
+    renderAt(OWN);
+
+    await screen.findByText("Type à vérifier");
+    const notice = screen
+      .getAllByRole("status")
+      .find((n) => n.textContent.includes("Type à vérifier"));
+    expect(notice).toHaveTextContent(
+      "Les traitements n'ont reconnu aucun type de document dans ce contenu",
+    );
+    expect(notice).not.toHaveTextContent("undefined");
+  });
+
   it("montre métadonnées, aperçu relayé et historique", async () => {
     const { container } = renderAt(OWN);
     const user = userEvent.setup();

@@ -160,9 +160,10 @@ function Sheet({
     <>
       {document.verification && (
         <Notice tone="warning" title="Type à vérifier" role="status">
-          Les traitements ont détecté un document de type {document.verification.detectedType}, et
-          non {document.documentType}. Le parcours doit vérifier le type, et le corriger s&apos;il
-          le faut.
+          {document.verification.detectedType
+            ? `Les traitements ont détecté un document de type ${document.verification.detectedType}, et non ${document.documentType}.`
+            : `Les traitements n'ont reconnu aucun type de document dans ce contenu : rien ne confirme qu'il s'agit d'un document de type ${document.documentType}.`}{" "}
+          Le parcours doit vérifier le type, et le corriger s&apos;il le faut.
         </Notice>
       )}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">

@@ -23,7 +23,7 @@ export interface DocumentView {
   metadata: Record<string, unknown>;
   content: { mediaType: string; size: number; sha256: string };
   /** Écart entre le type déclaré et le type détecté par les traitements (lot 5). */
-  verification?: { status: "TO_VERIFY"; detectedType: string };
+  verification?: { status: "TO_VERIFY"; detectedType?: string };
   /** Restitué dans le portefeuille client 360 (ADR 0025) ; fiche seulement. */
   sharedInPortfolio?: boolean;
 }
