@@ -7,7 +7,7 @@ import { PartyLookup } from "@/features/folder/PartyLookup";
 import { hasSeenTour, markTourSeen, tourSettings } from "@/features/tour/seen";
 import { profileLabel, tourSteps } from "@/features/tour/steps";
 import { logout } from "@/shared/logout";
-import { useSession, type Session } from "@/shared/session";
+import { canReadDocuments, useSession, type Session } from "@/shared/session";
 import { Drawer } from "@/shared/ui/Drawer";
 import { CompassIcon, ChevronIcon, LogoutIcon } from "@/shared/ui/icons";
 import { COMPACT, useMedia } from "@/shared/ui/media";
@@ -111,7 +111,9 @@ export function Layout() {
               <img src={awbLogo} alt="" className="size-9 shrink-0 max-sm:hidden" />
             </>
           )}
-          <PartyLookup className="ms-auto w-full lg:max-w-xl" tour="global-search" />
+          {canReadDocuments(session.data) && (
+            <PartyLookup className="ms-auto w-full lg:max-w-xl" tour="global-search" />
+          )}
         </header>
         <main id="contenu" className="flex-1">
           <Outlet />

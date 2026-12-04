@@ -1,6 +1,8 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { REVIEWER } from "@/mocks/catalogue-data";
 import { renderAt, seriousViolations } from "@/test/render";
+import { stub } from "@/test/setup";
 
 /** Fait passer l'écran sous `below` px : les requêtes `max-width` d'au moins cette valeur s'appliquent. */
 function narrowScreen(below: number) {
@@ -68,5 +70,26 @@ describe("Coquille du poste CRC", () => {
     } finally {
       restore();
     }
+  });
+
+  it("ne propose ni recherche ni dossier à un profil qui ne lit pas les documents, et l'accueille au catalogue", async () => {
+    stub.session = REVIEWER;
+    const { router } = renderAt("/");
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/catalogue");
+    });
+    const nav = await screen.findByRole("navigation", { name: "Navigation principale" });
+    expect(await within(nav).findByRole("link", { name: "Catalogue" })).toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: "Recherche" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("search", { name: "Ouvrir un dossier" })).not.toBeInTheDocument();
+  });
+
+  it("garde la recherche et le dossier pour un profil qui lit les documents", async () => {
+    renderAt("/");
+
+    const nav = await screen.findByRole("navigation", { name: "Navigation principale" });
+    expect(await within(nav).findByRole("link", { name: "Recherche" })).toBeInTheDocument();
+    expect(screen.getByRole("search", { name: "Ouvrir un dossier" })).toBeInTheDocument();
   });
 });

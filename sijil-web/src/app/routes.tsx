@@ -7,7 +7,7 @@ const screens: RouteObject[] = [
   {
     index: true,
     lazy: async () => ({
-      Component: (await import("@/features/search/SearchPage")).SearchPage,
+      Component: (await import("@/app/HomePage")).HomePage,
     }),
   },
   {

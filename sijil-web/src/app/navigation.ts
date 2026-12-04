@@ -2,6 +2,7 @@ import { type ComponentType, type SVGProps } from "react";
 import {
   canAdministerSharing,
   canContribute,
+  canReadDocuments,
   canReview,
   canSeeCatalogue,
   type Session,
@@ -32,7 +33,7 @@ export const NAV: NavItem[] = [
     icon: SearchIcon,
     tour: "nav-search",
     end: true,
-    visible: () => true,
+    visible: (s) => canReadDocuments(s),
   },
   {
     to: "/depot",

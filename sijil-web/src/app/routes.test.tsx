@@ -22,7 +22,7 @@ describe("Écrans de repli et cache partagé entre écrans", () => {
       "href",
       "/",
     );
-    expect(screen.getByRole("search", { name: "Ouvrir un dossier" })).toBeInTheDocument();
+    expect(await screen.findByRole("search", { name: "Ouvrir un dossier" })).toBeInTheDocument();
   });
 
   it("propose de recharger quand un écran échoue, au lieu de l'écran anglais du routeur", async () => {

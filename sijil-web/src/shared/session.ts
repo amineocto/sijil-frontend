@@ -16,6 +16,12 @@ export function useSession() {
   });
 }
 
+const DOCUMENT_READER_ROLES = ["sijil-reader", "sijil-contributor", "sijil-admin"];
+
+export function canReadDocuments(session: Session | undefined): boolean {
+  return session?.roles.some((role) => DOCUMENT_READER_ROLES.includes(role)) ?? false;
+}
+
 /** Contributeur du parcours propriétaire : seul à modifier un document Sijil. */
 export function canContribute(session: Session | undefined, domain?: string): boolean {
   if (!session?.roles.includes("sijil-contributor")) return false;

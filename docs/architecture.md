@@ -32,7 +32,7 @@ ui-kit/src/     @sijil/ui-kit : thème, états, client HTTP et ApiError, i18n
 
 | Route | Fonctionnalité | Contenu |
 |---|---|---|
-| `/`, `/recherche` | `search` | Recherche d'un client, d'une personne ou d'un compte |
+| `/`, `/recherche` | `search` | Recherche d'un client, d'une personne ou d'un compte ; `/` (`app/HomePage`) mène au catalogue un profil qui ne lit pas les documents |
 | `/recherche/plein-texte` | `search` | Recherche plein texte |
 | `/recherche/completude`, `/dossiers/:type/:id/completude` | `completeness` | Complétude d'un dossier face à un jeu d'exigences |
 | `/dossiers/:type/:id` | `folder` | Documents d'une partie, par famille |
@@ -71,6 +71,7 @@ Une adresse inconnue affiche « Page introuvable » dans la coquille (`app/NotFo
 
 - Composants et charte **`@awb/ui`** (ADR 0037), Tailwind 4.
 - Icônes **`lucide-react`** (ADR 0040) ; les correspondances entre un code métier et son icône sont dans `shared/ui/icons.tsx`.
+- Menu, recherche de l'en-tête et visite guidée suivent les droits du profil (`shared/session`). « Recherche » et « Ouvrir un dossier » ne sont montrés qu'à un profil qui lit les documents (`canReadDocuments` : `sijil-reader`, `sijil-contributor`, `sijil-admin`, la règle `@DocumentReaders` du BFF) ; réviseur, admin de parcours et Data Office n'y trouvaient que des refus (décision du responsable, E2E-PILE-Q1).
 - La page défile dans la fenêtre ; le menu latéral et l'en-tête restent collés (`sticky`). Aucune zone de défilement interne : un écran en lecture seule n'a parfois rien de focalisable, et une zone qui défile sans élément focalisable ne se parcourt pas au clavier (axe `scrollable-region-focusable`, trouvé par `e2e-stack`).
 - Défauts de contraste d'`@awb/ui` contournés dans `shared/ui` : boutons, onglet actif, étiquette à contour (`Tag variant="outline"`, orange-700 au lieu d'orange-600, 3,96:1).
 - Lecture seule : les mêmes formulaires que l'édition, dans un `fieldset` désactivé. Les contrôles d'édition y sont masqués (`in-[fieldset:disabled]:hidden`) ; les onglets restent hors du `fieldset`.

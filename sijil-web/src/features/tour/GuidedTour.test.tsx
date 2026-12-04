@@ -31,6 +31,8 @@ describe("Visite guidée", () => {
     expect(targets(CONTRIBUTOR)).toContain("nav-deposit");
     expect(targets(CONTRIBUTOR)).not.toContain("nav-reviews");
     expect(targets(REVIEWER)).toContain("nav-reviews");
+    expect(targets(REVIEWER)).not.toContain("global-search");
+    expect(targets(REVIEWER)).not.toContain("nav-search");
     expect(targets(REVIEWER)).not.toContain("nav-deposit");
     expect(targets(DOMAIN_ADMIN)).toContain("nav-sharing");
     expect(targets(DATA_OFFICE)).toContain("nav-dictionary");

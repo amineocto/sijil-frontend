@@ -5,10 +5,10 @@ import { expect, type Browser, type Page } from "@playwright/test";
 export const PROFILES = {
   lecteur: ["Recherche", "Catalogue", "Exigences", "Dictionnaire"],
   contributeur: ["Recherche", "Déposer un document", "Catalogue", "Exigences", "Dictionnaire"],
-  reviseur: ["Recherche", "Catalogue", "Exigences", "Dictionnaire", "File de revue"],
+  reviseur: ["Catalogue", "Exigences", "Dictionnaire", "File de revue"],
   admin: ["Recherche"],
-  "admin-domaine": ["Recherche", "Catalogue", "Exigences", "Dictionnaire", "Partage 360"],
-  "data-office": ["Recherche", "Catalogue", "Exigences", "Dictionnaire"],
+  "admin-domaine": ["Catalogue", "Exigences", "Dictionnaire", "Partage 360"],
+  "data-office": ["Catalogue", "Exigences", "Dictionnaire"],
   "bris-de-glace": ["Recherche", "Catalogue", "Exigences", "Dictionnaire"],
 } as const;
 

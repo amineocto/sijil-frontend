@@ -1,6 +1,7 @@
 import {
   canAdministerSharing,
   canBreakGlass,
+  canReadDocuments,
   canContribute,
   canContributeToCatalogue,
   canGovernDictionary,
@@ -56,7 +57,9 @@ export function tourSteps(session: Session): TourStep[] {
       title: "Bienvenue dans Sijil",
       body: `Sijil est la plateforme documentaire de la banque : chaque document y est classé par type, rattaché à ses clients, conservé selon sa règle de rétention et tracé. Cette visite présente les écrans ouverts à votre profil : ${profileLabel(session)}.`,
     },
-    {
+  ];
+  if (canReadDocuments(session)) {
+    steps.push({
       target: "global-search",
       below: true,
       title: "Ouvrir un dossier",
@@ -65,13 +68,13 @@ export function tourSteps(session: Session): TourStep[] {
         (canBreakGlass(session)
           ? " Les documents restreints demandent en plus un motif de bris de glace, tracé et contrôlé."
           : ""),
-    },
-    {
+    });
+    steps.push({
       target: "nav-search",
       title: "Rechercher",
       body: "Trois façons de chercher : le dossier d'une partie, le plein texte dans le contenu des documents, et la complétude d'un dossier à plusieurs parties face à un jeu d'exigences.",
-    },
-  ];
+    });
+  }
   if (canContribute(session)) {
     steps.push({
       target: "nav-deposit",
