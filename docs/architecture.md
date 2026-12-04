@@ -73,7 +73,7 @@ Une adresse inconnue affiche « Page introuvable » dans la coquille (`app/NotFo
 - Icônes **`lucide-react`** (ADR 0040) ; les correspondances entre un code métier et son icône sont dans `shared/ui/icons.tsx`. Un type de document a son icône (`TYPE_ICONS`), à défaut celle de sa famille.
 - Menu, recherche de l'en-tête et visite guidée suivent les droits du profil (`shared/session`). « Recherche » et la recherche globale de l'en-tête ne sont montrés qu'à un profil qui lit les documents (`canReadDocuments` : `sijil-reader`, `sijil-contributor`, `sijil-admin`, la règle `@DocumentReaders` du BFF) ; réviseur, admin de parcours et Data Office n'y trouvaient que des refus (décision du responsable, E2E-PILE-Q1).
 - La page défile dans la fenêtre ; le menu latéral et l'en-tête restent collés (`sticky`). Aucune zone de défilement interne : un écran en lecture seule n'a parfois rien de focalisable, et une zone qui défile sans élément focalisable ne se parcourt pas au clavier (axe `scrollable-region-focusable`, trouvé par `e2e-stack`).
-- Défauts de contraste d'`@awb/ui` contournés dans `shared/ui` : boutons, onglet actif, étiquette à contour (`Tag variant="outline"`, orange-700 au lieu d'orange-600, 3,96:1).
+- Défauts de contraste d'`@awb/ui` contournés dans `shared/ui` : boutons, onglet actif, étiquette à contour (`Tag variant="outline"`, orange-700 au lieu d'orange-600, 3,96:1), texte du bouton secondaire foncé au survol et à l'appui (orange-700 sur orange-200 : 4,28:1, trouvé par axe en pleine transition).
 - Lecture seule : les mêmes formulaires que l'édition, dans un `fieldset` désactivé. Les contrôles d'édition y sont masqués (`in-[fieldset:disabled]:hidden`) ; les onglets restent hors du `fieldset`.
 
 ## Tests

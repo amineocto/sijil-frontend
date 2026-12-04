@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { http, HttpResponse } from "msw";
 import { ApiError } from "@sijil/ui-kit";
 import { accessHeaders } from "@/shared/access";
@@ -14,7 +15,7 @@ import {
 } from "@/shared/metadata";
 import { QueryState } from "@/shared/QueryState";
 import { canContribute } from "@/shared/session";
-import { Tag } from "@/shared/ui";
+import { Button, ButtonLink, Tag } from "@/shared/ui";
 import { FAMILY_ICONS, TYPE_ICONS, typeIcon } from "@/shared/ui/icons";
 import { CIN } from "@/mocks/data";
 import { server } from "@/test/setup";
@@ -69,6 +70,28 @@ describe("code partagé", () => {
     const tag = screen.getByText("Carte");
     expect(tag).toHaveClass("text-orange-700", "border-orange-700");
     expect(tag).not.toHaveClass("text-orange-600");
+  });
+
+  it("fonce le texte du lien-bouton secondaire au survol, lisible sur orange-200 (4,5:1)", () => {
+    render(
+      <MemoryRouter>
+        <ButtonLink variant="secondary" to="/catalogue">
+          Catalogue
+        </ButtonLink>
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("link", { name: "Catalogue" })).toHaveClass(
+      "hover:bg-orange-200",
+      "hover:text-orange-800",
+    );
+  });
+
+  it("fonce le texte du bouton secondaire au survol et à l'appui (4,5:1 sur orange-200 et orange-300)", () => {
+    render(<Button variant="secondary">Enregistrer</Button>);
+    expect(screen.getByRole("button", { name: "Enregistrer" })).toHaveClass(
+      "hover:text-orange-800",
+      "active:text-orange-900",
+    );
   });
 
   it("donne à chaque type son icône, à défaut celle de sa famille", () => {

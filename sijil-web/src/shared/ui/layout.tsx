@@ -169,7 +169,8 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
 
 const BUTTON_LINK = {
   primary: "bg-orange-700 text-white hover:bg-orange-800",
-  secondary: "border border-orange-300 bg-orange-100 text-orange-700 hover:bg-orange-200",
+  secondary:
+    "border border-orange-300 bg-orange-100 text-orange-700 hover:bg-orange-200 hover:text-orange-800",
 };
 
 /** Lien présenté comme un bouton de la charte ; désactivé, il n'est plus suivi. */
