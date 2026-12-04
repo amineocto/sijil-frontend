@@ -71,6 +71,8 @@ Une adresse inconnue affiche « Page introuvable » dans la coquille (`app/NotFo
 
 - Composants et charte **`@awb/ui`** (ADR 0037), Tailwind 4.
 - Icônes **`lucide-react`** (ADR 0040) ; les correspondances entre un code métier et son icône sont dans `shared/ui/icons.tsx`.
+- La page défile dans la fenêtre ; le menu latéral et l'en-tête restent collés (`sticky`). Aucune zone de défilement interne : un écran en lecture seule n'a parfois rien de focalisable, et une zone qui défile sans élément focalisable ne se parcourt pas au clavier (axe `scrollable-region-focusable`, trouvé par `e2e-stack`).
+- Défauts de contraste d'`@awb/ui` contournés dans `shared/ui` : boutons, onglet actif, étiquette à contour (`Tag variant="outline"`, orange-700 au lieu d'orange-600, 3,96:1).
 - Lecture seule : les mêmes formulaires que l'édition, dans un `fieldset` désactivé. Les contrôles d'édition y sont masqués (`in-[fieldset:disabled]:hidden`) ; les onglets restent hors du `fieldset`.
 
 ## Tests
@@ -80,7 +82,8 @@ Une adresse inconnue affiche « Page introuvable » dans la coquille (`app/NotFo
 | Composants et écrans | Vitest, Testing Library, MSW | `*.test.ts(x)` à côté du code ; couverture des branches ≥ 80 % |
 | Accessibilité | axe | dans les tests d'écran (`seriousViolations`) et en Playwright |
 | Bout en bout | Playwright sur le serveur de développement et MSW | `sijil-web/e2e` |
+| Intégration sur la pile réelle | Playwright contre `admin-channel` (BFF, Keycloak, API, Oracle, MinIO, Kafka, ClamAV, OpenSearch) | `sijil-web/e2e-stack`, `make e2e-stack` ; hors de `make ci` |
 | Budget | `scripts/check-bundle-size.mjs` | bundle initial < 250 Ko gzip |
 | Règles d'écriture (ADR 0046) | ESLint : `max-lines` et la règle locale `eslint-rules/no-comments.mjs` | 300 lignes par fichier de `src` (500 pour un test), aucun commentaire ; dérogations provisoires dans `eslint-rules/exemptions-adr-0046.json`, tenues à jour par `scripts/check-code-rule-exemptions.mjs` |
 
-L'essai contre le BFF réel et Keycloak reste une validation manuelle ou de niveau B (B-015, B-021).
+L'essai contre le BFF réel et Keycloak est la suite `e2e-stack` : elle demande la pile locale lancée et ne tourne donc pas dans `make ci`. Ses fichiers de session et ses traces, qui contiennent de vrais jetons de la pile locale, sont écrits dans le dossier temporaire du système (`sijil-e2e-stack`), jamais dans le dépôt.

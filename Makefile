@@ -1,7 +1,7 @@
 # Sijil frontend : front unique sijil-web et kit d'interface (ADR 0032, 0037).
 # Le backend vit dans le dépôt voisin sijil-kit (BFF, API, contrats).
 .DEFAULT_GOAL := help
-.PHONY: help ci install secrets vulns awb-ui contract-sync dev dev-bff build
+.PHONY: help ci install secrets vulns awb-ui contract-sync dev dev-bff build e2e-stack
 
 AWB_UI_VERSION := 1.3.0-SNAPSHOT
 AWB_UI_TGZ := vendor/awb-ui-$(AWB_UI_VERSION).tgz
@@ -40,3 +40,6 @@ dev-bff: ## Front en développement contre le BFF local (make run-admin-channel 
 
 build: ## Build de production, embarqué par admin-channel (voir sijil-kit, channel/admin-channel/pom.xml)
 	npm run build -w sijil-web
+
+e2e-stack: ## Essais de bout en bout sur la pile locale réelle (BFF, Keycloak, API, Oracle, MinIO, Kafka, ClamAV) ; hors de make ci
+	npm run e2e:stack -w sijil-web

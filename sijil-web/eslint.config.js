@@ -34,7 +34,12 @@ export default tseslint.config(
   jsxA11y.flatConfigs.strict,
   ...codeRules("sijil-web"),
   {
-    files: ["e2e/**/*.ts", "playwright.config.ts"],
+    files: [
+      "e2e/**/*.ts",
+      "e2e-stack/**/*.ts",
+      "playwright.config.ts",
+      "playwright.stack.config.ts",
+    ],
     languageOptions: { globals: { ...globals.node } },
   },
   {

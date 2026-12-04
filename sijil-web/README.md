@@ -32,4 +32,17 @@ Limites assumées (fiche `docs/spec/lots/lot-4E-bff-sijil-web.md`) : documents S
 
 ## Scénario de bout en bout (L4E-05)
 
-`npm run e2e -w sijil-web` (inclus dans `npm run ci`) : Playwright sur le serveur de développement et les bouchons MSW ; un contributeur dépose une carte d'identité, le document passe la quarantaine, s'ouvre et se retrouve dans la recherche ; axe sur chaque écran, contraste compris. L'essai avec le BFF réel, Keycloak et le stockage est une validation de niveau B (B-021).
+`npm run e2e -w sijil-web` (inclus dans `npm run ci`) : Playwright sur le serveur de développement et les bouchons MSW ; un contributeur dépose une carte d'identité, le document passe la quarantaine, s'ouvre et se retrouve dans la recherche ; axe sur chaque écran, contraste compris. L'essai avec le BFF réel, Keycloak et le stockage est la suite suivante.
+
+## Essais sur la pile réelle
+
+`make e2e-stack` (ou `npm run e2e:stack -w sijil-web`) : Playwright contre Sijil web servi par `admin-channel` (http://localhost:8082, ou `SIJIL_WEB_URL`), sans bouchon. Il faut la pile locale lancée depuis `sijil-kit` (`make up`, les cinq applications, la façade avec `VISION360_SIJIL_ENABLED=true make run-vision360-api` pour la recherche plein texte) et un `admin-channel` qui embarque le build courant (`make build` ici, puis relancer `admin-channel`). Hors de `make ci`, qui n'a pas de pile.
+
+| Fichier              | Ce qu'il vérifie                                                                                                                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `connexion.setup.ts` | Connexion des sept comptes de test par la page de Keycloak ; sessions gardées hors du dépôt, dans le dossier temporaire du système                                                                                                         |
+| `screens.stack.ts`   | Pour chaque profil : le menu attendu ; chaque écran sans erreur affichée, sans erreur JavaScript ni réponse 5xx, sans débordement, sans violation axe sérieuse ; refus clair du dossier pour un profil qui ne lit pas les documents        |
+| `document.stack.ts`  | Dépôt d'une carte d'identité générée (PDF dont le texte porte le numéro déclaré), quarantaine réelle (ClamAV, format, contenu), fiche et aperçu, volet du dossier, recherche plein texte, finalité demandée au lecteur d'un autre parcours |
+| `catalogue.stack.ts` | Quatre yeux : le contributeur soumet une nouvelle version d'un type, le réviseur l'approuve et la publie ; déconnexion qui close aussi la session Keycloak                                                                                 |
+
+Chaque passage laisse des traces sur la pile locale : une carte d'identité de plus dans le dossier du client 15243 et une version de plus du type `TRADE_REGISTER_EXTRACT` (seule sa description change).

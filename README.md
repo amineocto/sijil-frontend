@@ -43,6 +43,7 @@ make dev-bff
 | Mise en forme | `npm run format -w sijil-web` |
 | Contrat du BFF changé dans `sijil-kit` | `make contract-sync` (recopie puis régénère `src/api/schema.d.ts`) |
 | Build de production | `make build` |
+| Essais sur la pile locale réelle (hors CI) | `make e2e-stack` |
 
 ## Lien avec le BFF
 
