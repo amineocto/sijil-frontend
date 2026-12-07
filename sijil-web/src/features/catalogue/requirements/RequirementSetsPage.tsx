@@ -32,7 +32,19 @@ export function RequirementSetsPage() {
       <QueryState query={sets}>
         {(items) =>
           items.length === 0 ? (
-            <EmptyState title="Aucun jeu d'exigences" />
+            <EmptyState
+              title="Aucun jeu d'exigences"
+              description="Un jeu d'exigences liste les pièces attendues pour un dossier d'un parcours ; la complétude des dossiers s'évalue avec les jeux publiés."
+              {...(canContributeToCatalogue(session.data)
+                ? {
+                    action: (
+                      <ButtonLink to="/catalogue/exigences/nouveau">
+                        Créer un jeu d&apos;exigences
+                      </ButtonLink>
+                    ),
+                  }
+                : {})}
+            />
           ) : (
             <DataTable
               label="Dernière version de chaque jeu"

@@ -12,29 +12,50 @@ describe("Liste des types", () => {
     const table = await screen.findByRole("table");
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(5);
-    expect(rows[1]).toHaveTextContent("CIN");
-    expect(rows[1]).toHaveTextContent("Brouillon");
-    expect(screen.getByRole("link", { name: "CIN" })).toHaveAttribute(
-      "href",
-      "/catalogue/types/CIN",
-    );
+    const cin = screen.getByRole("link", { name: "Carte d'identité nationale" });
+    expect(cin).toHaveAttribute("href", "/catalogue/types/CIN");
+    expect(cin.closest("tr")).toHaveTextContent("CIN");
+    expect(cin.closest("tr")).toHaveTextContent("Brouillon");
     expect(screen.getByRole("button", { name: "Se déconnecter" })).toBeVisible();
     expect(await seriousViolations(container)).toEqual([]);
   });
 
-  it("applique les filtres depuis l'URL et les y reflète", async () => {
+  it("trie les types par libellé, comme ils s'affichent", async () => {
+    renderAt("/catalogue");
+    const table = await screen.findByRole("table");
+    const names = within(table)
+      .getAllByRole("link")
+      .map((link) => link.textContent);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "fr")));
+  });
+
+  it("filtre pendant la saisie et reflète les filtres dans l'URL", async () => {
     const user = userEvent.setup();
     const { router } = renderAt("/catalogue?status=PUBLISHED");
-    await screen.findByRole("link", { name: "LOAN_OFFER" });
-    expect(screen.queryByRole("link", { name: "CIN" })).not.toBeInTheDocument();
+    await screen.findByRole("link", { name: "Offre de prêt" });
+    expect(
+      screen.queryByRole("link", { name: "Carte d'identité nationale" }),
+    ).not.toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText("Statut"), "");
-    await user.type(screen.getByLabelText(/Recherche \(code ou libellé\)/), "rib");
-    await user.click(screen.getByRole("button", { name: "Filtrer" }));
+    await user.type(screen.getByLabelText(/Recherche \(libellé ou code\)/), "rib");
 
-    await screen.findByRole("link", { name: "RIB" });
-    expect(router.state.location.search).toBe("?q=rib");
-    expect(screen.queryByRole("link", { name: "LOAN_OFFER" })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(router.state.location.search).toBe("?q=rib");
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("link", { name: "Offre de prêt" })).not.toBeInTheDocument();
+    });
+    expect(await screen.findByRole("link", { name: "Relevé d'identité bancaire" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Filtrer" })).not.toBeInTheDocument();
+  });
+
+  it("signale une recherche d'un seul caractère sans l'appliquer", async () => {
+    const user = userEvent.setup();
+    const { router } = renderAt("/catalogue");
+    await user.type(await screen.findByLabelText(/Recherche \(libellé ou code\)/), "r");
+    expect(await screen.findByText("Deux caractères au moins")).toBeVisible();
+    expect(router.state.location.search).toBe("");
   });
 
   it("charge la page suivante par curseur", async () => {

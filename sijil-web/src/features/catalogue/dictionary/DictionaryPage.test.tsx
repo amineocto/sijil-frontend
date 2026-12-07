@@ -16,8 +16,14 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     expect(cin).toHaveTextContent("Numéro de CIN");
     expect(cin).toHaveTextContent("Personnelle");
     expect(within(table).getByRole("row", { name: /endDate/ })).toHaveTextContent("Déprécié");
+    expect(cin).toHaveTextContent("ex. AB123456");
+    expect(cin).not.toHaveTextContent("^[A-Z]");
+    const labels = within(table)
+      .getAllByRole("button")
+      .map((b) => b.textContent);
+    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, "fr")));
     expect(screen.queryByRole("button", { name: "Nouveau terme" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^Modifier/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /, modifier$/ })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Dictionnaire" })).toBeVisible();
     expect(await seriousViolations(container)).toEqual([]);
 
@@ -36,7 +42,7 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     renderAt("/catalogue/dictionnaire");
 
     expect(await screen.findByText("Dictionnaire tenu par le Data Office")).toBeVisible();
-    await user.click(await screen.findByRole("button", { name: "Consulter cinNumber" }));
+    await user.click(await screen.findByRole("button", { name: /cinNumber, consulter$/ }));
     const form = await screen.findByRole("form", { name: "Terme cinNumber" });
     expect(within(form).getByLabelText(/Libellé français/)).toBeDisabled();
     expect(within(form).getByLabelText(/Libellé français/)).toHaveValue("Numéro de CIN");
@@ -92,7 +98,7 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     const user = userEvent.setup();
     renderAt("/catalogue/dictionnaire");
 
-    await user.click(await screen.findByRole("button", { name: "Modifier cinNumber" }));
+    await user.click(await screen.findByRole("button", { name: /cinNumber, modifier$/ }));
     const form = await screen.findByRole("form", { name: "Modification du terme cinNumber" });
     expect(within(form).getByLabelText(/^Nom technique/)).toHaveAttribute("readonly");
     expect(within(form).getByLabelText(/^Format/)).toBeDisabled();
@@ -113,7 +119,7 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     });
 
     // Révision périmée : le terme a changé entre-temps.
-    await user.click(screen.getByRole("button", { name: "Modifier amount" }));
+    await user.click(screen.getByRole("button", { name: /amount, modifier$/ }));
     const stale = await screen.findByRole("form", { name: "Modification du terme amount" });
     const amount = stub.terms.find((t) => t.code === "amount");
     if (amount) amount.revision = 5;
@@ -126,7 +132,7 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     const user = userEvent.setup();
     renderAt("/catalogue/dictionnaire");
 
-    await user.click(await screen.findByRole("button", { name: "Modifier cinNumber" }));
+    await user.click(await screen.findByRole("button", { name: /cinNumber, modifier$/ }));
     const form = await screen.findByRole("form", { name: "Modification du terme cinNumber" });
     await user.selectOptions(within(form).getByLabelText(/^Statut/), "WITHDRAWN");
     await user.click(within(form).getByRole("button", { name: "Enregistrer" }));

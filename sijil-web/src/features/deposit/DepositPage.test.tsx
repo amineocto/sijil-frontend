@@ -25,6 +25,35 @@ async function fillAndSend(user: ReturnType<typeof userEvent.setup>, documentNum
 }
 
 describe("Dépôt", () => {
+  it("regroupe les types par famille, triés par libellé, sans jargon", async () => {
+    server.use(
+      http.get("/api/document-types", () =>
+        HttpResponse.json({
+          items: [
+            { code: "RIB", label: "Relevé d'identité bancaire", family: "ACCOUNT" },
+            { code: "PASSPORT", label: "Passeport", family: "IDENTITY" },
+            { code: "CIN", label: "Carte d'identité nationale", family: "IDENTITY" },
+            { code: "NOTE", label: "Note libre", family: null },
+          ],
+        }),
+      ),
+    );
+    renderAt("/depot");
+    const select = await screen.findByRole("combobox", { name: /Type de document/ });
+    await screen.findByRole("option", { name: "Passeport" });
+    const groups = [...select.querySelectorAll("optgroup")].map((g) => ({
+      label: g.label,
+      options: [...g.querySelectorAll("option")].map((o) => o.textContent),
+    }));
+    expect(groups).toEqual([
+      { label: "Identité", options: ["Carte d'identité nationale", "Passeport"] },
+      { label: "Compte", options: ["Relevé d'identité bancaire"] },
+      { label: "Autres", options: ["Note libre"] },
+    ]);
+    expect(screen.getByRole("option", { name: "Choisir un type de document" })).toBeVisible();
+    expect(screen.queryByText(/type publié/i)).not.toBeInTheDocument();
+  });
+
   it("dépose, envoie le fichier et suit la quarantaine jusqu'à l'admission", async () => {
     const { container } = renderAt("/depot");
     const user = userEvent.setup();

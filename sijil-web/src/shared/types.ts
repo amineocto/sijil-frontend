@@ -90,6 +90,7 @@ export interface Reception {
 export interface TypeSummary {
   code: string;
   label?: string | null;
+  family?: string | null;
 }
 
 /** Propriété du schéma de métadonnées d'un type (JSON Schema, sous-ensemble affiché). */

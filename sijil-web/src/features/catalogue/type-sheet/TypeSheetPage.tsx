@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useParams } from "react-router";
 import { ErrorState } from "@sijil/ui-kit";
 import { api, call, isApiError, type Schemas } from "@/shared/api";
 import { Page, Section } from "@/shared/ui/page";
@@ -23,6 +23,9 @@ import {
 } from "@/shared/ui";
 import { CodeIcon, FAMILY_ICONS } from "@/shared/ui/icons";
 import { queryKeys } from "@/shared/queryKeys";
+import { useNewVersion } from "@/features/catalogue/shared/newVersion";
+import { formatDate } from "@/shared/labels";
+import { useDomainLabel } from "@/shared/domains";
 
 type Version = Schemas["TypeVersion"];
 
@@ -42,18 +45,9 @@ export function TypeSheetPage() {
 }
 
 function Sheet({ sheet }: { sheet: Schemas["TypeSheet"] }) {
-  const navigate = useNavigate();
+  const domainLabel = useDomainLabel();
   const latest = sheet.versions[0];
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
-  const newVersion = useMutation({
-    mutationFn: () =>
-      call(
-        api.POST("/api/types/{code}/new-version", {
-          params: { path: { code: sheet.code }, header: { "Idempotency-Key": idempotencyKey } },
-        }),
-      ),
-    onSuccess: () => void navigate(`/catalogue/types/${sheet.code}/brouillon`),
-  });
+  const newVersion = useNewVersion(sheet.code);
   const draftInProgress = latest?.status === "DRAFT";
   const definition = latest?.definition as
     { labels?: { fr?: string }; description?: string } | undefined;
@@ -73,7 +67,7 @@ function Sheet({ sheet }: { sheet: Schemas["TypeSheet"] }) {
           <span className="inline-flex items-center gap-1.5">
             <CodeIcon icons={FAMILY_ICONS} code={sheet.family} />
             {sheet.family ? familyLabel(sheet.family) : "Famille non renseignée"} · parcours{" "}
-            {sheet.ownerDomain} · référent {sheet.referentDomain}
+            {domainLabel(sheet.ownerDomain)} · référent {domainLabel(sheet.referentDomain)}
           </span>
           {latest && <StatusBadge status={latest.status} />}
         </>
@@ -126,7 +120,7 @@ function Sheet({ sheet }: { sheet: Schemas["TypeSheet"] }) {
                 <Td>
                   <StatusBadge status={v.status} />
                 </Td>
-                <Td>{v.effectiveFrom ?? "—"}</Td>
+                <Td>{v.effectiveFrom ? formatDate(v.effectiveFrom) : "—"}</Td>
                 <Td>{v.submittedBy ?? "—"}</Td>
                 <Td>{v.reviewedBy ?? "—"}</Td>
               </tr>

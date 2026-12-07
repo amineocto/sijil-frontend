@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, call, type Schemas } from "@/shared/api";
+import { patternExample } from "@/features/catalogue/dictionary/patternExample";
 
 /** Terme du dictionnaire de métadonnées (ADR 0038). */
 export type Term = Schemas["MetadataTerm"];
@@ -38,7 +39,10 @@ export function useTerms() {
 export function constraintsOf(term: Term): string {
   const parts: string[] = [];
   if (term.maxLength != null) parts.push(`${String(term.maxLength)} caractères au plus`);
-  if (term.pattern) parts.push(`motif ${term.pattern}`);
+  if (term.pattern) {
+    const example = patternExample(term.pattern);
+    parts.push(example ? `ex. ${example}` : "format contrôlé");
+  }
   if (term.values.length) parts.push(`valeurs : ${term.values.join(", ")}`);
   if (term.minimum != null && term.maximum != null) {
     parts.push(`entre ${String(term.minimum)} et ${String(term.maximum)}`);

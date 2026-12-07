@@ -15,6 +15,20 @@ async function openPanel() {
 }
 
 describe("Panneau complétude (L7-05)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("propose d'emblée le jeu publié, sans attendre un choix", async () => {
+    const user = userEvent.setup();
+    renderAt("/");
+    await user.click(await screen.findByRole("link", { name: /Complétude d.un dossier/ }));
+    const choice = await screen.findByRole("combobox", { name: "Jeu d'exigences" });
+    await within(choice).findByRole("option", { name: /Crédit immobilier particulier/ });
+    expect(choice).toHaveValue("HOME_LOAN_INDIVIDUAL");
+    expect(screen.queryByText(/Choisissez d.abord/)).not.toBeInTheDocument();
+  });
+
   it("évalue un jeu publié pour le titulaire, sans violation axe", async () => {
     const { user, container } = await openPanel();
     await user.click(screen.getByRole("button", { name: "Évaluer la complétude" }));

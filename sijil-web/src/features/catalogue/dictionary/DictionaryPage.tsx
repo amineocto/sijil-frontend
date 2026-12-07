@@ -13,7 +13,6 @@ import {
   type Term,
   useTerms,
 } from "@/features/catalogue/dictionary/terms";
-import { EditIcon, ViewIcon } from "@/shared/ui/icons";
 
 type StatusFilter = "" | Term["status"];
 
@@ -42,20 +41,10 @@ export function DictionaryPage() {
   };
   // Le Data Office modifie un terme non retiré ; les autres profils le consultent.
   const editable = (t: Term) => governs && t.status !== "WITHDRAWN";
-  const edit = (t: Term) => (
-    <Button
-      variant="secondary"
-      size="sm"
-      aria-label={`${editable(t) ? "Modifier" : "Consulter"} ${t.code}`}
-      onClick={() => {
-        setSaved(null);
-        setOpen(t);
-      }}
-    >
-      {editable(t) ? <EditIcon className="size-4" /> : <ViewIcon className="size-4" />}
-      {editable(t) ? "Modifier" : "Consulter"}
-    </Button>
-  );
+  const openTerm = (t: Term) => {
+    setSaved(null);
+    setOpen(t);
+  };
 
   return (
     <Page
@@ -87,7 +76,9 @@ export function DictionaryPage() {
       )}
       <QueryState query={terms}>
         {(items) => {
-          const rows = items.filter(matches);
+          const rows = items
+            .filter(matches)
+            .sort((a, b) => a.labelFr.localeCompare(b.labelFr, "fr", { sensitivity: "base" }));
           return (
             <DataTable
               label="Termes du dictionnaire"
@@ -127,7 +118,7 @@ export function DictionaryPage() {
               columns={[
                 {
                   header: "Terme",
-                  cell: (t) => <TermName term={t} />,
+                  cell: (t) => <TermName term={t} editable={editable(t)} onOpen={openTerm} />,
                 },
                 { header: "Format", cell: (t) => FORMAT_LABELS[t.format] },
                 {
@@ -137,18 +128,16 @@ export function DictionaryPage() {
                 },
                 { header: "Donnée personnelle", cell: (t) => PERSONAL_DATA_LABELS[t.personalData] },
                 { header: "Statut", cell: (t) => <StatusTag term={t} /> },
-                { header: "Action", align: "end" as const, cell: edit },
               ]}
               mobile={(t) => (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-3">
-                    <TermName term={t} />
+                    <TermName term={t} editable={editable(t)} onOpen={openTerm} />
                     <StatusTag term={t} />
                   </div>
                   <span className="text-sm text-gray-600">
                     {FORMAT_LABELS[t.format]} · {constraintsOf(t)}
                   </span>
-                  <div>{edit(t)}</div>
                 </div>
               )}
             />
@@ -173,12 +162,27 @@ export function DictionaryPage() {
   );
 }
 
-function TermName({ term }: { term: Term }) {
+function TermName({
+  term,
+  editable,
+  onOpen,
+}: {
+  term: Term;
+  editable: boolean;
+  onOpen: (term: Term) => void;
+}) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="font-semibold">{term.labelFr}</span>
+    <button
+      type="button"
+      className="group flex min-w-0 cursor-pointer flex-col gap-0.5 rounded text-start focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:outline-none"
+      onClick={() => {
+        onOpen(term);
+      }}
+    >
+      <span className="font-semibold text-orange-700 group-hover:underline">{term.labelFr}</span>
       <span className="font-mono text-xs text-gray-600">{term.code}</span>
-    </div>
+      <span className="sr-only">, {editable ? "modifier" : "consulter"}</span>
+    </button>
   );
 }
 

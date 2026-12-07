@@ -52,7 +52,7 @@ describe("Rubriques de l'éditeur : conversions", () => {
       type: "boolean",
       title: "Montant",
     });
-    expect(constraintsOf(term("cinNumber"))).toBe("motif ^[A-Z]{1,2}[0-9]{1,6}$");
+    expect(constraintsOf(term("cinNumber"))).toBe("ex. AB123456");
     expect(constraintsOf(term("documentNumber"))).toBe("200 caractères au plus");
     expect(constraintsOf(term("amount"))).toBe("au moins 0");
     expect(constraintsOf({ ...term("amount"), minimum: null, maximum: 5 })).toBe("au plus 5");

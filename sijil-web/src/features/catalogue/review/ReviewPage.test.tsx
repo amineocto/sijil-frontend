@@ -36,6 +36,11 @@ describe("File de revue", () => {
     stub.types = stub.types.filter((t) => t.code !== "SALARY_CERTIFICATE");
     renderAt("/catalogue/revues");
     expect(await screen.findByText("Aucune version en attente de revue")).toBeVisible();
+    expect(screen.getByText(/Une version soumise par un contributeur apparaît ici/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Voir le catalogue des types" })).toHaveAttribute(
+      "href",
+      "/catalogue",
+    );
   });
 
   it("signale une panne et propose de réessayer", async () => {

@@ -28,7 +28,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Types publiés que l'utilisateur peut déposer (écran « Dépôt ») */
+        /** Types publiés que l'utilisateur peut déposer (écran « Dépôt »), tous en une réponse */
         get: operations["listDocumentTypes"];
         put?: never;
         post?: never;

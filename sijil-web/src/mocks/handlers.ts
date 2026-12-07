@@ -55,7 +55,9 @@ export class SijilStub extends CatalogueStub {
         HttpResponse.json(completeness((await request.json()) as CompletenessRequest)),
       ),
       http.get("/api/document-types", () =>
-        HttpResponse.json({ items: [{ code: "CIN", label: CIN.definition.labels?.fr }] }),
+        HttpResponse.json({
+          items: [{ code: "CIN", label: CIN.definition.labels?.fr, family: "IDENTITY" }],
+        }),
       ),
       http.get("/api/document-types/:code", ({ params }) =>
         params["code"] === "CIN" ? HttpResponse.json(CIN) : problem(404, "Type inconnu."),

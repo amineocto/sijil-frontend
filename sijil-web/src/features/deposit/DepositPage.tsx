@@ -11,7 +11,16 @@ import { Page, Section } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { canContribute, useSession } from "@/shared/session";
 import type { Items, PartyType, TypeSummary, TypeVersion } from "@/shared/types";
-import { Button, FileField, Notice, ProgressBar, SelectField, TextField } from "@/shared/ui";
+import {
+  Button,
+  FileField,
+  Notice,
+  ProgressBar,
+  SelectField,
+  TextField,
+  type Option,
+} from "@/shared/ui";
+import { FAMILY_LABELS, familyLabel } from "@/features/folder/folder";
 import {
   at,
   fileProblem,
@@ -28,7 +37,7 @@ import { useRefusedSubmit } from "@/shared/refusedSubmit";
 import { Follow } from "@/features/deposit/ReceptionFollow";
 
 /**
- * Écran « Dépôt » : type publié, métadonnées générées depuis son schéma, titulaire, fichier envoyé
+ * Écran « Dépôt » : type de document, métadonnées générées depuis son schéma, titulaire, fichier envoyé
  * directement vers la quarantaine avec progression, puis suivi du contrôle jusqu'à l'admission.
  */
 export function DepositPage() {
@@ -64,15 +73,16 @@ export function DepositPage() {
               {({ items }) =>
                 items.length === 0 ? (
                   <EmptyState
-                    title="Aucun type publié"
-                    description="Le catalogue ne propose aucun type."
+                    title="Aucun type de document disponible"
+                    description="Le catalogue ne propose encore aucun type en vigueur : un type devient déposable une fois approuvé en revue."
                   />
                 ) : (
                   <SelectField
                     label="Type de document"
                     required
-                    placeholder="Choisir un type publié"
-                    options={items.map((t) => ({ value: t.code, label: t.label ?? t.code }))}
+                    placeholder="Choisir un type de document"
+                    description="Les types sont regroupés par famille ; tapez les premières lettres pour aller plus vite."
+                    options={typeOptions(items)}
                     value={code ?? ""}
                     onChange={(e) => {
                       setCode(e.currentTarget.value || null);
@@ -88,7 +98,7 @@ export function DepositPage() {
           <Section title="Comment se passe un dépôt">
             <ol className="flex flex-col gap-3 text-sm text-gray-700">
               {[
-                "Choisissez un type publié : il fixe les informations demandées.",
+                "Choisissez le type de document : il fixe les informations demandées.",
                 "Renseignez ses informations et son titulaire.",
                 "Envoyez le fichier : il part directement en quarantaine.",
                 "Antivirus, format et empreinte sont contrôlés ; le document devient consultable dès son admission.",
@@ -242,4 +252,25 @@ function Form({ type }: { type: TypeVersion }) {
       </div>
     </form>
   );
+}
+
+const FAMILY_ORDER = Object.keys(FAMILY_LABELS);
+
+function familyRank(family: string | null | undefined): number {
+  const rank = family ? FAMILY_ORDER.indexOf(family) : -1;
+  return rank < 0 ? FAMILY_ORDER.length : rank;
+}
+
+function typeOptions(items: TypeSummary[]): Option[] {
+  return [...items]
+    .sort(
+      (a, b) =>
+        familyRank(a.family) - familyRank(b.family) ||
+        (a.label ?? a.code).localeCompare(b.label ?? b.code, "fr", { sensitivity: "base" }),
+    )
+    .map((t) => ({
+      value: t.code,
+      label: t.label ?? t.code,
+      group: t.family && FAMILY_LABELS[t.family] ? familyLabel(t.family) : "Autres",
+    }));
 }

@@ -88,11 +88,6 @@ function Folder({
       subtitle={documents.data && <Summary documents={documents.data.documents} />}
       actions={
         <>
-          {tab === "documents" && (
-            <ButtonLink to={`${base}/completude`} variant="secondary">
-              Vérifier la complétude
-            </ButtonLink>
-          )}
           {canContribute(session.data) && (
             <ButtonLink
               to={`/depot?partyType=${partyType}&partie=${encodeURIComponent(partyId)}`}

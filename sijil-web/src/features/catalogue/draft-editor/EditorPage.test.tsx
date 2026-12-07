@@ -46,6 +46,7 @@ describe("Éditeur de brouillon", () => {
       "href",
       "/catalogue/types/RIB",
     );
+    expect(await screen.findByRole("button", { name: "Nouvelle version" })).toBeVisible();
     cleanup();
     renderAt("/catalogue/types/RIB/soumission");
     expect(await screen.findByText("Aucun brouillon en cours")).toBeVisible();
@@ -134,7 +135,10 @@ describe("Éditeur de brouillon", () => {
     const field = within(panel).getByRole("listitem", { name: /Métadonnée 1 : Date d'expiration/ });
     await user.click(within(field).getByRole("switch", { name: "Obligatoire au dépôt" }));
     const preview = within(panel).getByRole("group", { name: "Aperçu du formulaire généré" });
-    expect(within(preview).getByLabelText(/Date d'expiration/)).toHaveAttribute("type", "date");
+    expect(within(preview).getByLabelText(/Date d'expiration/)).toHaveAttribute(
+      "placeholder",
+      "jj/mm/aaaa",
+    );
 
     await user.click(screen.getByRole("tab", { name: "Validité" }));
     const validity = screen.getByRole("tabpanel", { name: "Validité" });
@@ -228,7 +232,10 @@ describe("Éditeur de brouillon", () => {
     await user.click(await screen.findByRole("tab", { name: "Métadonnées" }));
     const preview = screen.getByRole("group", { name: "Aperçu du formulaire généré" });
     expect(within(preview).getByLabelText(/Numéro/)).toBeDisabled();
-    expect(within(preview).getByLabelText("Date d'expiration")).toHaveAttribute("type", "date");
+    expect(within(preview).getByLabelText("Date d'expiration")).toHaveAttribute(
+      "placeholder",
+      "jj/mm/aaaa",
+    );
     expect(screen.getByText("Préciser la base légale de la rétention.")).toBeVisible();
   });
 

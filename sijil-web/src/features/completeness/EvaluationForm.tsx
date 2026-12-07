@@ -6,7 +6,7 @@ import {
   type CompletenessParty,
   type CompletenessRequest,
 } from "@/features/completeness/completeness";
-import { Button, SelectField, TextAreaField, TextField } from "@/shared/ui";
+import { Button, DateField, SelectField, TextAreaField, TextField } from "@/shared/ui";
 import { at, EXTERNAL_ID, EXTERNAL_ID_HINT, idProblem, isIsoDate } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 
@@ -132,15 +132,12 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
             setContext(event.currentTarget.value);
           }}
         />
-        <TextField
+        <DateField
           label="Date d'évaluation"
           description="Aujourd'hui par défaut"
-          type="date"
           error={checked ? problems["date"] : undefined}
           value={date}
-          onChange={(event) => {
-            setDate(event.currentTarget.value);
-          }}
+          onChange={setDate}
         />
         {problemSummary}
         <div>

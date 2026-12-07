@@ -1,4 +1,5 @@
 import { CheckboxField, TextField } from "@/shared/ui";
+import { DATE_PLACEHOLDER } from "@/shared/dates";
 
 interface Property {
   type?: string;
@@ -27,7 +28,13 @@ export function MetadataPreview({ schemaText }: { schemaText: string }) {
           return property.type === "boolean" ? (
             <CheckboxField key={name} label={label} />
           ) : (
-            <TextField key={name} label={label} required={required} type={inputType(property)} />
+            <TextField
+              key={name}
+              label={label}
+              required={required}
+              type={inputType(property)}
+              {...(property.format === "date" ? { placeholder: DATE_PLACEHOLDER } : {})}
+            />
           );
         })
       )}
@@ -36,7 +43,6 @@ export function MetadataPreview({ schemaText }: { schemaText: string }) {
 }
 
 function inputType(property: Property): string {
-  if (property.format === "date") return "date";
   if (property.type === "integer" || property.type === "number") return "number";
   return "text";
 }

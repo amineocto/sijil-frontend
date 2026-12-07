@@ -19,7 +19,11 @@ export function ReviewQueuePage() {
       <QueryState query={queue}>
         {(page) =>
           page.items.length === 0 ? (
-            <EmptyState title="Aucune version en attente de revue" />
+            <EmptyState
+              title="Aucune version en attente de revue"
+              description="Une version soumise par un contributeur apparaît ici, avec ses différences. Rien n'attend votre décision pour le moment."
+              action={<TextLink to="/catalogue">Voir le catalogue des types</TextLink>}
+            />
           ) : (
             <DataTable
               label="Versions en revue, par code de type"

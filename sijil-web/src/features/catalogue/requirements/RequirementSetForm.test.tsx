@@ -99,6 +99,34 @@ describe("Formulaire d'un jeu d'exigences", () => {
     });
   });
 
+  it("replie les exigences d'un jeu qui en compte plusieurs, et les déplie à la demande", async () => {
+    const { user } = renderForm({
+      ...ONE,
+      requirements: [IDENTITY, { ...IDENTITY, id: "rib", label: "RIB", anyOf: ["RIB"] }],
+    });
+    const card = screen.getByRole("region", { name: "Identité" });
+    const toggle = within(card).getByRole("button", { name: "Déplier Identité" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(within(card).getByText(/^Accepte :/)).toBeVisible();
+    expect(within(card).queryByLabelText("Libellé")).not.toBeInTheDocument();
+
+    await user.click(toggle);
+    expect(within(card).getByLabelText("Libellé")).toHaveValue("Identité");
+    expect(within(card).getByRole("button", { name: "Replier Identité" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  });
+
+  it("garde dépliée une exigence qui a un champ à corriger", () => {
+    renderForm({
+      ...ONE,
+      requirements: [IDENTITY, { ...IDENTITY, id: "rib", label: "RIB", anyOf: [] }],
+    });
+    const card = screen.getByRole("region", { name: "RIB" });
+    expect(within(card).getByText("Choisissez au moins un type")).toBeVisible();
+  });
+
   it("règle les parties, la confiance, la réutilisation et les conditions", async () => {
     const { user, value } = renderForm({
       ...ONE,

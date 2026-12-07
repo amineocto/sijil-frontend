@@ -1,5 +1,5 @@
 import type { MetadataField } from "@/shared/metadata";
-import { CheckboxField, SelectField, TextField } from "@/shared/ui";
+import { CheckboxField, DateField, SelectField, TextField } from "@/shared/ui";
 
 /** Formulaire généré depuis le schéma de métadonnées du type ; erreurs par champ de `sijil-api`. */
 export function MetadataFields({
@@ -50,12 +50,23 @@ export function MetadataFields({
                 }}
               />
             );
+          case "date":
+            return (
+              <DateField
+                key={field.name}
+                {...common}
+                value={value}
+                onChange={(next) => {
+                  set(field.name, next);
+                }}
+              />
+            );
           default:
             return (
               <TextField
                 key={field.name}
                 {...common}
-                type={field.kind === "date" ? "date" : field.kind === "number" ? "number" : "text"}
+                type={field.kind === "number" ? "number" : "text"}
                 {...(field.kind === "number" ? { inputMode: "decimal" as const, step: "any" } : {})}
                 maxLength={field.maxLength}
                 value={value}

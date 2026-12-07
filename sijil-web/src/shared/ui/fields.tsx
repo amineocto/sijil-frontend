@@ -76,6 +76,35 @@ export function TextAreaField({
 export interface Option {
   value: string;
   label: string;
+  group?: string;
+}
+
+function groupsOf(options: Option[]): [string, Option[]][] {
+  const groups = new Map<string, Option[]>();
+  for (const option of options) {
+    const group = option.group ?? "";
+    groups.set(group, [...(groups.get(group) ?? []), option]);
+  }
+  return [...groups];
+}
+
+function OptionList({ options }: { options: Option[] }) {
+  if (!options.some((o) => o.group !== undefined)) {
+    return options.map((o) => (
+      <option key={o.value} value={o.value}>
+        {o.label}
+      </option>
+    ));
+  }
+  return groupsOf(options).map(([group, members]) => (
+    <optgroup key={group} label={group}>
+      {members.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </optgroup>
+  ));
 }
 
 /**
@@ -113,11 +142,7 @@ export function SelectField({
             className={twMerge(CONTROL, "sijil-select pe-9")}
           >
             {placeholder !== undefined && <option value="">{placeholder}</option>}
-            {options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
+            <OptionList options={options} />
           </select>
           <Chevron />
         </div>

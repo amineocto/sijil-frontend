@@ -30,6 +30,25 @@ describe("Exigences documentaires (L7-04)", () => {
     expect(router.state.location.pathname).toBe("/catalogue/exigences/CAR_LOAN/versions/1");
   });
 
+  it("laisse « Enregistrer » actif et dit ce qui manque", async () => {
+    const user = userEvent.setup();
+    renderAt("/catalogue/exigences/nouveau");
+    const save = await screen.findByRole("button", { name: "Enregistrer le brouillon" });
+    expect(save).toBeEnabled();
+    await user.click(save);
+
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveTextContent("Code du jeu");
+    expect(alert).toHaveTextContent("Libellé du jeu");
+    expect(screen.getByLabelText(/Code du jeu/)).toHaveFocus();
+  });
+
+  it("place le simulateur à côté du formulaire", async () => {
+    renderAt("/catalogue/exigences/nouveau");
+    const simulator = await screen.findByRole("region", { name: "Simulateur" });
+    expect(simulator.closest("[data-editor-layout]")).not.toBeNull();
+  });
+
   it("décrit les exigences dans un formulaire et signale ce qui manque", async () => {
     const user = userEvent.setup();
     renderAt("/catalogue/exigences/nouveau");

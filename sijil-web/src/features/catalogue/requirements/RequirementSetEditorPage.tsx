@@ -5,11 +5,12 @@ import { CompletenessResultView } from "@/features/completeness/CompletenessResu
 import { EvaluationForm } from "@/features/completeness/EvaluationForm";
 import { evaluate } from "@/features/completeness/completeness";
 import { SET_STATUS_LABELS } from "@/features/catalogue/requirements/RequirementSetsPage";
-import { api, call, isApiError, type Schemas } from "@/shared/api";
+import { api, call, type Schemas } from "@/shared/api";
 import { Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { canContributeToCatalogue, canReview, useSession } from "@/shared/session";
-import { Button, ConfirmDialog, Heading, Notice, Panel, Tag, TextField } from "@/shared/ui";
+import { Button, ConfirmDialog, Heading, Panel, Tag, TextField } from "@/shared/ui";
+import { Problem, problemList } from "@/features/catalogue/requirements/requirementProblems";
 import { RequirementSetForm } from "@/features/catalogue/requirements/RequirementSetForm";
 import {
   cleaned,
@@ -69,13 +70,13 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
   const editable = draft && canContributeToCatalogue(session.data, set?.domain);
   const codeProblem =
     set === undefined ? idProblem(code, UPPER_CODE, { hint: CODE_HINT }) : undefined;
-  const problemCount = (codeProblem ? 1 : 0) + Object.keys(problemsOf(definition)).length;
-  const valid = problemCount === 0;
+  const problems = problemList(codeProblem, problemsOf(definition));
+  const valid = problems.length === 0;
   const {
     container: editorRef,
     refuse,
     summary: problemSummary,
-  } = useRefusedSubmit<HTMLDivElement>(problemCount);
+  } = useRefusedSubmit<HTMLDivElement>(problems.length, problems);
 
   const save = useMutation({
     mutationFn: (d: Definition) =>
@@ -129,143 +130,108 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
       subtitle={set && <Tag>{SET_STATUS_LABELS[set.status] ?? set.status}</Tag>}
       width="wide"
     >
-      <Panel className="flex flex-col gap-4">
-        <div ref={editorRef} className="flex flex-col gap-4">
-          {set === undefined && (
-            <TextField
-              label="Code du jeu"
-              description="Majuscules, chiffres et _ ; par exemple HOME_LOAN_INDIVIDUAL"
-              required
-              maxLength={64}
-              error={checked ? codeProblem : undefined}
-              value={code}
-              onChange={(event) => {
-                setCode(event.currentTarget.value.toUpperCase());
+      <div
+        data-editor-layout
+        className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_26rem] xl:items-start"
+      >
+        <Panel className="flex min-w-0 flex-col gap-4">
+          <div ref={editorRef} className="flex flex-col gap-4">
+            {set === undefined && (
+              <TextField
+                label="Code du jeu"
+                description="Majuscules, chiffres et _ ; par exemple HOME_LOAN_INDIVIDUAL"
+                required
+                maxLength={64}
+                error={checked ? codeProblem : undefined}
+                value={code}
+                onChange={(event) => {
+                  setCode(event.currentTarget.value.toUpperCase());
+                }}
+              />
+            )}
+            <RequirementSetForm
+              value={definition}
+              onChange={(next) => {
+                setDefinition(next);
+                setHasUnsavedChanges(true);
               }}
+              readOnly={!editable}
+              showErrors={checked}
             />
+          </div>
+          {problemSummary}
+          {save.error && <Problem error={save.error} title="Enregistrement refusé" />}
+          {publish.error && <Problem error={publish.error} title="Publication refusée" />}
+          <div className="flex flex-wrap gap-3">
+            {editable && (
+              <Button
+                loading={save.isPending}
+                onClick={() => {
+                  setChecked(true);
+                  if (valid) save.mutate(cleaned(definition));
+                  else refuse();
+                }}
+              >
+                Enregistrer le brouillon
+              </Button>
+            )}
+            {set?.status === "DRAFT" && canReview(session.data) && (
+              <Button
+                variant="secondary"
+                loading={publish.isPending}
+                disabled={hasUnsavedChanges}
+                onClick={() => {
+                  setConfirmingPublication(true);
+                }}
+              >
+                Publier
+              </Button>
+            )}
+          </div>
+          {set?.status === "DRAFT" && canReview(session.data) && hasUnsavedChanges && (
+            <p className="text-sm text-gray-600">
+              Enregistrez le brouillon avant de publier : la publication porte sur la version
+              enregistrée.
+            </p>
           )}
-          <RequirementSetForm
-            value={definition}
-            onChange={(next) => {
-              setDefinition(next);
-              setHasUnsavedChanges(true);
-            }}
-            readOnly={!editable}
-            showErrors={checked}
-          />
-        </div>
-        {problemSummary}
-        {save.error && <Problem error={save.error} title="Enregistrement refusé" />}
-        {publish.error && <Problem error={publish.error} title="Publication refusée" />}
-        <div className="flex flex-wrap gap-3">
-          {editable && (
-            <Button
-              disabled={set === undefined && !code}
-              loading={save.isPending}
-              onClick={() => {
-                setChecked(true);
-                if (valid) save.mutate(cleaned(definition));
-                else refuse();
+          {confirmingPublication && set && (
+            <ConfirmDialog
+              title={`Publier la version ${String(set.version)} du jeu ${set.code} ?`}
+              confirmLabel="Publier la version"
+              pending={publish.isPending}
+              onCancel={() => {
+                setConfirmingPublication(false);
+              }}
+              onConfirm={() => {
+                setConfirmingPublication(false);
+                publish.mutate(set);
               }}
             >
-              Enregistrer le brouillon
-            </Button>
+              Une version publiée ne se modifie plus : elle s&apos;applique aux évaluations de
+              complétude du parcours {set.domain} et remplace la version publiée précédente.
+            </ConfirmDialog>
           )}
-          {set?.status === "DRAFT" && canReview(session.data) && (
-            <Button
-              variant="secondary"
-              loading={publish.isPending}
-              disabled={hasUnsavedChanges}
-              onClick={() => {
-                setConfirmingPublication(true);
-              }}
-            >
-              Publier
-            </Button>
-          )}
-        </div>
-        {set?.status === "DRAFT" && canReview(session.data) && hasUnsavedChanges && (
-          <p className="text-sm text-gray-600">
-            Enregistrez le brouillon avant de publier : la publication porte sur la version
-            enregistrée.
-          </p>
-        )}
-        {confirmingPublication && set && (
-          <ConfirmDialog
-            title={`Publier la version ${String(set.version)} du jeu ${set.code} ?`}
-            confirmLabel="Publier la version"
-            pending={publish.isPending}
-            onCancel={() => {
-              setConfirmingPublication(false);
-            }}
-            onConfirm={() => {
-              setConfirmingPublication(false);
-              publish.mutate(set);
-            }}
-          >
-            Une version publiée ne se modifie plus : elle s&apos;applique aux évaluations de
-            complétude du parcours {set.domain} et remplace la version publiée précédente.
-          </ConfirmDialog>
-        )}
-      </Panel>
-      {canContributeToCatalogue(session.data) && (
-        <Panel className="flex flex-col gap-4">
-          <Heading level={3}>Simulateur</Heading>
-          <EvaluationForm
-            submitLabel="Simuler"
-            pending={simulate.isPending}
-            onSubmit={(evaluation) => {
-              simulate.mutate({ definition: cleaned(definition), ...evaluation });
-            }}
-          />
-          {simulate.error && <Problem error={simulate.error} title="Simulation impossible" />}
-          {simulate.data && <CompletenessResultView result={simulate.data} />}
         </Panel>
-      )}
+        {canContributeToCatalogue(session.data) && (
+          <section aria-label="Simulateur" className="xl:sticky xl:top-20">
+            <Panel className="flex flex-col gap-4">
+              <Heading level={3}>Simulateur</Heading>
+              <p className="text-sm text-gray-600">
+                Essayez le jeu tel qu&apos;il est saisi, sans l&apos;enregistrer, sur un dossier.
+              </p>
+              <EvaluationForm
+                submitLabel="Simuler"
+                pending={simulate.isPending}
+                onSubmit={(evaluation) => {
+                  simulate.mutate({ definition: cleaned(definition), ...evaluation });
+                }}
+              />
+              {simulate.error && <Problem error={simulate.error} title="Simulation impossible" />}
+              {simulate.data && <CompletenessResultView result={simulate.data} />}
+            </Panel>
+          </section>
+        )}
+      </div>
     </Page>
   );
-}
-
-function Problem({ error, title }: { error: unknown; title: string }) {
-  if (!isApiError(error)) {
-    return (
-      <Notice tone="danger" title={title}>
-        Une erreur inattendue est survenue.
-      </Notice>
-    );
-  }
-  return (
-    <Notice tone="danger" title={title}>
-      {error.message}
-      {error.fieldErrors.length > 0 && (
-        <ul className="mt-2 list-disc ps-5">
-          {error.fieldErrors.map((f) => (
-            <li key={`${f.field}-${f.code}`}>
-              {fieldLabel(f.field)} : {f.code}
-            </li>
-          ))}
-        </ul>
-      )}
-    </Notice>
-  );
-}
-
-/** `/requirements/0/anyOf` → « Exigence 1, types acceptés ». */
-function fieldLabel(pointer: string): string {
-  const names: Record<string, string> = {
-    label: "libellé",
-    id: "identifiant",
-    anyOf: "types acceptés",
-    count: "nombre de pièces",
-    for: "parties concernées",
-    freshness: "fraîcheur",
-    minAssurance: "confiance minimale",
-    when: "conditions",
-  };
-  const [, root, index, key] = pointer.split("/");
-  if (root === "requirements" && index !== undefined) {
-    const n = Number(index) + 1;
-    return `Exigence ${String(n)}${key ? `, ${names[key] ?? key}` : ""}`;
-  }
-  return root ? (names[root] ?? root) : "Définition";
 }

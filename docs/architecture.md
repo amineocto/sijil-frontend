@@ -36,7 +36,7 @@ ui-kit/src/     @sijil/ui-kit : thème, états, client HTTP et ApiError, i18n
 | `/recherche`, `/recherche/plein-texte` | `search` | Recherche globale : texte, métadonnées et identifiants de parties de tous les documents lisibles, sans choix de partie. Le champ de l'en-tête (`search/GlobalSearch`) est le seul champ de recherche : il y mène, le texte passé dans l'état de navigation, jamais dans l'adresse, et le garde affiché sur la page des résultats. Les résultats (`search/SearchResults`) donnent le total, le statut, la confidentialité et la version, et proposent d'ouvrir le dossier d'une partie dont l'identifiant est le texte cherché |
 | `/recherche/completude`, `/dossiers/:type/:id/completude` | `completeness` | Complétude d'un dossier face à un jeu d'exigences |
 | `/dossiers/:type/:id` | `folder` | Documents d'une partie, par famille ; chaque pièce porte l'icône de son type (`TypeIcon`), sans vignette du contenu, et son numéro (`shared/reference`) ; statut et confidentialité en colonnes distinctes ; parcours par leur libellé (`shared/domains`) |
-| `/depot` | `deposit` | Dépôt : type, métadonnées générées depuis le schéma, fichier, quarantaine |
+| `/depot` | `deposit` | Dépôt : type (regroupés par famille, tous les types publiés), métadonnées générées depuis le schéma, fichier, quarantaine |
 | `/documents/:id` | `document` | Fiche, aperçu, versions, historique, actions ; finalité et bris de glace. Fil d'Ariane vers le dossier du titulaire, parties en liens, détails techniques repliés (`document/DocumentFacts`), suppression à l'écart des autres actions |
 | `/catalogue` | `catalogue/types-list` | Types de document |
 | `/catalogue/types/nouveau`, `/catalogue/types/:code` | `catalogue/type-sheet` | Fiche d'un type : définition en lecture, versions, différences champ par champ |
@@ -45,7 +45,7 @@ ui-kit/src/     @sijil/ui-kit : thème, états, client HTTP et ApiError, i18n
 | `/catalogue/revues`, `…/versions/:v/revue` | `catalogue/review` | File et revue d'une version |
 | `/catalogue/exigences…` | `catalogue/requirements` | Jeux d'exigences en formulaire |
 | `/catalogue/dictionnaire` | `catalogue/dictionary` | Dictionnaire de métadonnées (Data Office ; lecture pour les autres) |
-| `/catalogue/partage` | `catalogue/sharing` | Partage des types au portefeuille 360 (administration de domaine) |
+| `/catalogue/partage` | `catalogue/sharing` | Partage des types au portefeuille 360 (administration de domaine) : un interrupteur par type, filtre partagés / non partagés |
 
 La visite guidée (`features/tour`) présente les écrans selon le profil de l'utilisateur.
 
@@ -61,7 +61,10 @@ Une adresse inconnue affiche « Page introuvable » dans la coquille (`app/NotFo
 - **États** : `QueryState` rend chargement, erreur (avec référence) et, sur demande, un affichage dédié au 404.
 - **Concurrence** : écritures avec `If-Match` (ETag) ; un 412 est expliqué à l'utilisateur.
 - **Formulaires** : tout ce que le navigateur peut contrôler l'est **avant l'envoi**, avec les règles du serveur : contrats du BFF et de `sijil-api`, schéma de métadonnées du type, schéma de définition d'un type (`draft-editor/definitionChecks.ts`). Rien n'est envoyé, aucun fichier compris, tant qu'un champ est signalé. Les contrôles communs sont dans `shared/validation.ts`. Les formulaires désactivent la validation native du navigateur (`noValidate`) pour afficher leurs propres messages en français.
-- **Formulaire refusé** : `shared/refusedSubmit.tsx` annonce le nombre de champs à corriger (`role="alert"`) et place le focus sur le premier champ en erreur. Tous les formulaires l'emploient.
+- **Formulaire refusé** : `shared/refusedSubmit.tsx` annonce le nombre de champs à corriger (`role="alert"`), en liste les messages quand le formulaire les fournit (jeu d'exigences), et place le focus sur le premier champ en erreur. Tous les formulaires l'emploient ; un bouton d'envoi n'est jamais grisé sans dire pourquoi.
+- **Dates** : affichées et saisies en jj/mm/aaaa (`shared/dates.ts`, `DateField` de `shared/ui`), quelle que soit la langue du navigateur ; la valeur envoyée reste AAAA-MM-JJ. Le champ natif `type="date"` n'est plus employé : il suivait la langue du navigateur (« mm/dd/yyyy »).
+- **Listes du catalogue** : triées par libellé, ce qui s'affiche ; le lien porte le libellé, le code est en gris dessous. Les filtres s'appliquent pendant la saisie (liste des types : après 300 ms, dès deux caractères). Le dictionnaire montre un exemple tiré du motif (`patternExample`) au lieu de l'expression régulière.
+- **Choix mémorisés** : le dernier jeu d'exigences choisi pour la complétude est gardé dans le navigateur (`sijil.completeness.requirementSet`) ; à défaut, le premier jeu publié par libellé. Le dossier s'évalue dès l'ouverture de l'onglet « Complétude ».
 - **Actions irréversibles** : retirer un terme, publier un jeu d'exigences et publier une version de type passent par `ConfirmDialog` (`shared/ui`), qui dit la conséquence. Une publication est impossible tant que le formulaire a des modifications non enregistrées, et la revue ne présélectionne aucune décision.
 - **Dossier volumineux** : au-delà de 200 documents chargés, le dossier affiche un avertissement et le compteur porte un « + ».
 - **Refus du serveur** : il reste juge. Ses erreurs (`errors[].field`, pointeur JSON, par exemple `metadata/numero`) sont rattachées au champ, et leurs codes traduits en phrases (`serverProblems`).

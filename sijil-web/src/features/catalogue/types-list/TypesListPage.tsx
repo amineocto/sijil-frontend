@@ -1,4 +1,4 @@
-import { type SyntheticEvent, useState } from "react";
+import { useEffect, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { EmptyState } from "@sijil/ui-kit";
@@ -10,9 +10,14 @@ import { QueryState } from "@/shared/QueryState";
 import { canContributeToCatalogue, useSession } from "@/shared/session";
 import { StatusBadge } from "@/features/catalogue/shared/StatusBadge";
 import { Button, ButtonLink, Panel, SelectField, TextField, TextLink } from "@/shared/ui";
+import { useDomainLabel } from "@/shared/domains";
 import { FAMILY_ICONS, Labelled } from "@/shared/ui/icons";
 
 const STATUSES = Object.keys(STATUS_LABELS) as TypeStatus[];
+const TYPING_PAUSE_MS = 300;
+
+const byLabel = (a: { code: string; label?: string | null }, b: typeof a) =>
+  (a.label ?? a.code).localeCompare(b.label ?? b.code, "fr", { sensitivity: "base" });
 
 /** Écran « Liste des types » : filtres reflétés dans l'URL, pagination par curseur. */
 export function TypesListPage() {
@@ -47,22 +52,37 @@ export function TypesListPage() {
     getNextPageParam: (last) => (last.hasMore ? (last.nextCursor ?? undefined) : undefined),
   });
 
-  const [queryProblem, setQueryProblem] = useState<string | undefined>();
-
-  function applyFilters(event: SyntheticEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const next = new URLSearchParams();
-    for (const key of ["q", "domain", "status"]) {
-      const raw = form.get(key);
-      const value = typeof raw === "string" ? raw.trim() : "";
-      if (value) next.set(key, value);
-    }
-    // Le serveur ignore une recherche d'un seul caractère : on le dit au lieu de l'ignorer.
-    const tooShort = (next.get("q") ?? "").length === 1;
-    setQueryProblem(tooShort ? "Deux caractères au moins" : undefined);
-    if (!tooShort) setParams(next);
+  const domainLabel = useDomainLabel();
+  const [text, setText] = useState(filters.q);
+  const [appliedQuery, setAppliedQuery] = useState(filters.q);
+  if (filters.q !== appliedQuery) {
+    setAppliedQuery(filters.q);
+    if (text.trim() !== filters.q) setText(filters.q);
   }
+  const typed = text.trim();
+  const queryProblem = typed.length === 1 ? "Deux caractères au moins" : undefined;
+
+  const applyFilter = (key: "q" | "domain" | "status", value: string) => {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  useEffect(() => {
+    if (typed.length === 1 || typed === filters.q) return;
+    const pause = setTimeout(() => {
+      applyFilter("q", typed);
+    }, TYPING_PAUSE_MS);
+    return () => {
+      clearTimeout(pause);
+    };
+  });
 
   return (
     <Page
@@ -75,24 +95,24 @@ export function TypesListPage() {
       }
     >
       <Panel className="p-4">
-        <form
-          onSubmit={applyFilters}
-          aria-label="Filtres"
-          key={params.toString()}
-          className="grid items-start gap-4 md:grid-cols-[2fr_1fr_1fr_auto]"
-        >
+        <search aria-label="Filtres" className="grid items-start gap-4 md:grid-cols-[2fr_1fr_1fr]">
           <TextField
-            name="q"
-            label="Recherche (code ou libellé)"
-            description="Deux caractères au moins"
+            type="search"
+            label="Recherche (libellé ou code)"
+            description="La liste se filtre pendant la saisie, dès deux caractères."
             maxLength={100}
             error={queryProblem}
-            defaultValue={filters.q}
+            value={text}
+            onChange={(event) => {
+              setText(event.currentTarget.value);
+            }}
           />
           <SelectField
-            name="domain"
             label="Parcours"
-            defaultValue={filters.domain}
+            value={filters.domain}
+            onChange={(event) => {
+              applyFilter("domain", event.currentTarget.value);
+            }}
             options={[
               { value: "", label: "Tous" },
               ...(domain.data ?? []).map((p) => ({
@@ -102,24 +122,21 @@ export function TypesListPage() {
             ]}
           />
           <SelectField
-            name="status"
             label="Statut"
-            defaultValue={filters.status}
+            value={filters.status}
+            onChange={(event) => {
+              applyFilter("status", event.currentTarget.value);
+            }}
             options={[
               { value: "", label: "Tous" },
               ...STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s] })),
             ]}
           />
-          <div className="md:mt-[1.625rem]">
-            <Button type="submit" variant="secondary">
-              Filtrer
-            </Button>
-          </div>
-        </form>
+        </search>
       </Panel>
       <QueryState query={types}>
         {(data) => {
-          const items = data.pages.flatMap((page) => page.items);
+          const items = data.pages.flatMap((page) => page.items).sort(byLabel);
           if (items.length === 0) {
             return (
               <EmptyState
@@ -137,19 +154,7 @@ export function TypesListPage() {
                 columns={[
                   {
                     header: "Type",
-                    cell: (type) => (
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-gray-900">
-                          {type.label ?? type.code}
-                        </span>
-                        <TextLink
-                          to={`/catalogue/types/${type.code}`}
-                          className="font-mono text-xs"
-                        >
-                          {type.code}
-                        </TextLink>
-                      </div>
-                    ),
+                    cell: (type) => <TypeName code={type.code} label={type.label} />,
                   },
                   {
                     header: "Famille",
@@ -162,7 +167,7 @@ export function TypesListPage() {
                         "—"
                       ),
                   },
-                  { header: "Parcours", cell: (type) => type.ownerDomain },
+                  { header: "Parcours", cell: (type) => domainLabel(type.ownerDomain) },
                   {
                     header: "Dernière version",
                     cell: (type) => (
@@ -176,12 +181,10 @@ export function TypesListPage() {
                 mobile={(type) => (
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="font-semibold text-gray-900">{type.label ?? type.code}</span>
-                      <TextLink to={`/catalogue/types/${type.code}`} className="font-mono text-xs">
-                        {type.code}
-                      </TextLink>
+                      <TypeName code={type.code} label={type.label} />
                       <span className="text-sm text-gray-600">
-                        {type.family ? familyLabel(type.family) : "—"} · {type.ownerDomain}
+                        {type.family ? familyLabel(type.family) : "—"} ·{" "}
+                        {domainLabel(type.ownerDomain)}
                       </span>
                     </div>
                     <span className="flex shrink-0 items-center gap-2">
@@ -205,5 +208,16 @@ export function TypesListPage() {
         }}
       </QueryState>
     </Page>
+  );
+}
+
+function TypeName({ code, label }: { code: string; label?: string | null | undefined }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <TextLink to={`/catalogue/types/${code}`} className="font-semibold">
+        {label ?? code}
+      </TextLink>
+      <span className="font-mono text-xs text-gray-600">{code}</span>
+    </div>
   );
 }

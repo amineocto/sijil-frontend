@@ -6,9 +6,21 @@ import { formatDate } from "@/shared/labels";
 import { DataTable, Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { canAdministerSharing, useSession } from "@/shared/session";
-import { Button, Heading, Notice, Panel, SelectField, Tag, TextAreaField } from "@/shared/ui";
+import {
+  Button,
+  Heading,
+  Notice,
+  Panel,
+  SelectField,
+  Tag,
+  TextAreaField,
+  TextField,
+  ToggleButton,
+} from "@/shared/ui";
+import { useDomainLabel } from "@/shared/domains";
 
 type Sharing = Schemas["TypeSharing"];
+type Shown = "" | "SHARED" | "NOT_SHARED";
 
 /**
  * Écran « Partage 360 » (ADR 0025) : l'administrateur du domaine choisit les types éligibles de son
@@ -20,6 +32,7 @@ export function SharingPage() {
   const domains = session.data?.domains ?? [];
   const [chosen, setChosen] = useState<string | null>(null);
   const domain = chosen ?? domains[0];
+  const domainLabel = useDomainLabel();
 
   if (session.isPending) return <LoadingState />;
   if (!canAdministerSharing(session.data) || domain === undefined) {
@@ -41,7 +54,7 @@ export function SharingPage() {
         <div className="max-w-xs">
           <SelectField
             label="Parcours"
-            options={domains.map((p) => ({ value: p, label: p }))}
+            options={domains.map((p) => ({ value: p, label: domainLabel(p) }))}
             value={domain}
             onChange={(e) => {
               setChosen(e.currentTarget.value);
@@ -49,13 +62,15 @@ export function SharingPage() {
           />
         </div>
       )}
-      <SharingList key={domain} domain={domain} />
+      <SharingList key={domain} domain={domain} domainLabel={domainLabel(domain)} />
     </Page>
   );
 }
 
-function SharingList({ domain }: { domain: string }) {
+function SharingList({ domain, domainLabel }: { domain: string; domainLabel: string }) {
   const [selected, setSelected] = useState<Sharing | null>(null);
+  const [shown, setShown] = useState<Shown>("");
+  const [text, setText] = useState("");
   const [done, setDone] = useState<Sharing | null>(null);
   const doneRef = useRef<HTMLDivElement>(null);
   const sharing = useQuery({
@@ -68,28 +83,41 @@ function SharingList({ domain }: { domain: string }) {
     queryFn: () => call(api.GET("/api/types", { params: { query: { domain } } })),
   });
   const labels = new Map((types.data?.items ?? []).map((t) => [t.code, t.label]));
+  const nameOf = (s: Sharing) => labels.get(s.typeCode) ?? s.typeCode;
+  const query = text.trim().toLowerCase();
+  const visible = (s: Sharing) =>
+    (shown === "" || s.shared === (shown === "SHARED")) &&
+    (query === "" ||
+      nameOf(s).toLowerCase().includes(query) ||
+      s.typeCode.toLowerCase().includes(query));
   useEffect(() => {
     if (done) doneRef.current?.scrollIntoView({ block: "nearest" });
   }, [done]);
   const decided = (s: Sharing) =>
     s.decidedBy ? `${s.decidedBy}${s.decidedAt ? `, le ${formatDate(s.decidedAt)}` : ""}` : "—";
   const action = (s: Sharing) => (
-    <Button
-      variant="secondary"
-      size="sm"
-      aria-label={`${s.shared ? "Ne plus partager" : "Partager"} ${s.typeCode}`}
-      onClick={() => {
+    <ToggleButton
+      label={`Partage de ${nameOf(s)}`}
+      checked={selected?.typeCode === s.typeCode ? !s.shared : s.shared}
+      onToggle={() => {
         setDone(null);
-        setSelected(s);
+        setSelected(selected?.typeCode === s.typeCode ? null : s);
       }}
-    >
-      {s.shared ? "Ne plus partager" : "Partager"}
-    </Button>
+    />
+  );
+  const name = (s: Sharing) => (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <span className="font-semibold">{nameOf(s)}</span>
+      <span className="font-mono text-xs text-gray-600">{s.typeCode}</span>
+    </div>
   );
   return (
     <QueryState query={sharing}>
-      {({ items }) =>
-        items.length === 0 ? (
+      {({ items }) => {
+        const rows = items
+          .filter(visible)
+          .sort((a, b) => nameOf(a).localeCompare(nameOf(b), "fr", { sensitivity: "base" }));
+        return items.length === 0 ? (
           <EmptyState
             title="Aucun type éligible"
             description="Le catalogue ne déclare aucun type éligible au portefeuille client."
@@ -99,25 +127,50 @@ function SharingList({ domain }: { domain: string }) {
             {done && (
               <div ref={doneRef}>
                 <Notice tone="success" role="status" title="Partage enregistré">
-                  {done.typeCode} est {done.shared ? "partagé" : "retiré du partage"} pour le domain{" "}
-                  {domain}.
+                  {nameOf(done)} est {done.shared ? "partagé" : "retiré du partage"} dans le
+                  parcours {domainLabel}.
                 </Notice>
               </div>
             )}
             <DataTable
-              label={`Partage des types du parcours ${domain}`}
-              rows={items}
+              label={`Partage des types du parcours ${domainLabel}`}
+              rows={rows}
               rowKey={(s) => s.typeCode}
+              toolbar={
+                <div className="grid gap-4 sm:grid-cols-2 lg:max-w-2xl">
+                  <TextField
+                    type="search"
+                    label="Rechercher un type"
+                    placeholder="Libellé ou code"
+                    value={text}
+                    onChange={(e) => {
+                      setText(e.currentTarget.value);
+                    }}
+                  />
+                  <SelectField
+                    label="Afficher"
+                    options={[
+                      { value: "", label: "Tous les types" },
+                      { value: "SHARED", label: "Partagés" },
+                      { value: "NOT_SHARED", label: "Non partagés" },
+                    ]}
+                    value={shown}
+                    onChange={(e) => {
+                      setShown(e.currentTarget.value as Shown);
+                    }}
+                  />
+                </div>
+              }
+              footer={
+                rows.length === 0 ? (
+                  <EmptyState
+                    title="Aucun type"
+                    description="Aucun type éligible ne correspond à ces filtres."
+                  />
+                ) : undefined
+              }
               columns={[
-                {
-                  header: "Type",
-                  cell: (s) => (
-                    <div className="flex flex-col gap-0.5">
-                      <span className="font-semibold">{labels.get(s.typeCode) ?? s.typeCode}</span>
-                      <span className="font-mono text-xs text-gray-600">{s.typeCode}</span>
-                    </div>
-                  ),
-                },
+                { header: "Type", cell: name },
                 {
                   header: "État",
                   cell: (s) =>
@@ -125,19 +178,17 @@ function SharingList({ domain }: { domain: string }) {
                 },
                 { header: "Décidé par", cell: (s) => decided(s) },
                 { header: "Motif", cell: (s) => s.reason ?? "—", className: "max-xl:hidden" },
-                { header: "Action", align: "end", cell: (s) => action(s) },
+                { header: "Partagé", align: "end", cell: action },
               ]}
               mobile={(s) => (
                 <div className="flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="font-semibold">{labels.get(s.typeCode) ?? s.typeCode}</span>
-                      <span className="font-mono text-xs text-gray-600">{s.typeCode}</span>
-                    </div>
-                    {s.shared ? <Tag variant="success">Partagé</Tag> : <Tag>Non partagé</Tag>}
+                    {name(s)}
+                    {action(s)}
                   </div>
-                  <span className="text-sm text-gray-600">{decided(s)}</span>
-                  <div>{action(s)}</div>
+                  <span className="text-sm text-gray-600">
+                    {s.shared ? "Partagé" : "Non partagé"} · {decided(s)}
+                  </span>
                 </div>
               )}
             />
@@ -145,6 +196,7 @@ function SharingList({ domain }: { domain: string }) {
               <Decision
                 key={selected.typeCode}
                 domain={domain}
+                name={nameOf(selected)}
                 current={selected}
                 onCancel={() => {
                   setSelected(null);
@@ -156,19 +208,21 @@ function SharingList({ domain }: { domain: string }) {
               />
             )}
           </div>
-        )
-      }
+        );
+      }}
     </QueryState>
   );
 }
 
 function Decision({
   domain,
+  name,
   current,
   onCancel,
   onDone,
 }: {
   domain: string;
+  name: string;
   current: Sharing;
   onCancel: () => void;
   onDone: (saved: Sharing) => void;
@@ -199,7 +253,7 @@ function Decision({
     <div ref={panel}>
       <Panel>
         <form
-          aria-label={`Décision de partage pour ${current.typeCode}`}
+          aria-label={`Décision de partage pour ${name}`}
           className="flex max-w-xl flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
@@ -207,7 +261,7 @@ function Decision({
           }}
         >
           <Heading level={3}>
-            {shared ? "Partager" : "Ne plus partager"} {current.typeCode}
+            {shared ? "Partager" : "Ne plus partager"} {name}
           </Heading>
           <TextAreaField
             label="Motif (facultatif)"

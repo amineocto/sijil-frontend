@@ -1,10 +1,13 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 2.3.0
+  version: 2.3.1
   description: |
-    2.3.0 : la session porte le nom affiché de l'utilisateur (`name`) ; la recherche relaie
-    l'extrait et le total de la façade (`vision360-api` 1.4.0).
+    2.3.1 : `/api/document-types` rend tous les types publiés (`items`, jusqu'à 1 000), lus page
+    après page dans le catalogue, au lieu de sa première page.
+
+    2.3.0 : la session porte le nom affiché de l'utilisateur (`name`) ; la recherche relaie le
+    total de la façade (`vision360-api` 1.4.0).
 
     2.2.1 : le BFF s'appelle `admin-channel` (module `channel/admin-channel`, ADR 0043) ; aucune
     opération ne change.
@@ -49,7 +52,7 @@ paths:
   /api/document-types:
     get:
       operationId: listDocumentTypes
-      summary: Types publiés que l'utilisateur peut déposer (écran « Dépôt »)
+      summary: Types publiés que l'utilisateur peut déposer (écran « Dépôt »), tous en une réponse
       parameters:
         - { name: q, in: query, schema: { type: string, minLength: 2, maxLength: 100 } }
       responses:

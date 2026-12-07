@@ -12,12 +12,12 @@ import { reviewSchema, today, type ReviewForm } from "@/features/catalogue/revie
 import {
   Button,
   ConfirmDialog,
+  DateField,
   Heading,
   Notice,
   Panel,
   RadioGroup,
   TextAreaField,
-  TextField,
   TextLink,
 } from "@/shared/ui";
 import { formatDate } from "@/shared/labels";
@@ -225,15 +225,14 @@ function Decision({
           </p>
         )}
         {form.decision === "APPROVE" && (
-          <TextField
-            type="date"
+          <DateField
             label="Date d'effet"
             description="Aujourd'hui ou plus tard"
             required
             value={form.effectiveFrom}
             error={errors["effectiveFrom"]}
-            onChange={(e) => {
-              setForm({ ...form, effectiveFrom: e.currentTarget.value });
+            onChange={(effectiveFrom) => {
+              setForm({ ...form, effectiveFrom });
             }}
           />
         )}

@@ -1,3 +1,4 @@
+import { frenchDate } from "@/shared/dates";
 export const STATUS_LABELS: Record<string, string> = {
   QUARANTINED: "En contrôle",
   ACTIVE: "Actif",
@@ -38,6 +39,7 @@ export function statusLabel(status: string): string {
 }
 
 export function formatDate(iso: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return frenchDate(iso);
   return new Date(iso).toLocaleDateString("fr-FR");
 }
 

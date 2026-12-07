@@ -30,7 +30,6 @@
     "sijil-web/src/features/catalogue/review/ReviewPage.tsx",
     "sijil-web/src/features/catalogue/review/ReviewQueuePage.tsx",
     "sijil-web/src/features/catalogue/review/form.ts",
-    "sijil-web/src/features/catalogue/shared/NoDraft.tsx",
     "sijil-web/src/features/catalogue/shared/labels.ts",
     "sijil-web/src/features/catalogue/shared/rubrics.ts",
     "sijil-web/src/features/catalogue/sharing/SharingPage.tsx",
