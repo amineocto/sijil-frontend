@@ -60,8 +60,6 @@
     "sijil-web/src/features/folder/folder.ts",
     "sijil-web/src/features/folder/paths.ts",
     "sijil-web/src/features/folder/typeIndex.ts",
-    "sijil-web/src/features/search/FullTextSearch.tsx",
-    "sijil-web/src/features/search/SearchPage.tsx",
     "sijil-web/src/features/tour/GuidedTour.tsx",
     "sijil-web/src/features/tour/seen.ts",
     "sijil-web/src/features/tour/steps.ts",

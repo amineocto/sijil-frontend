@@ -5,7 +5,7 @@ import { renderAt, seriousViolations } from "@/test/render";
 async function openPanel() {
   const user = userEvent.setup();
   const view = renderAt("/");
-  await user.click(await screen.findByRole("link", { name: "Complétude" }));
+  await user.click(await screen.findByRole("link", { name: /Complétude d.un dossier/ }));
   await user.selectOptions(
     await screen.findByRole("combobox", { name: "Jeu d'exigences" }),
     await screen.findByRole("option", { name: /Crédit immobilier particulier/ }),

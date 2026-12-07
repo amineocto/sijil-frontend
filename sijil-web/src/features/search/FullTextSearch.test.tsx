@@ -1,8 +1,15 @@
-import { screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { screen, within } from "@testing-library/react";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server } from "@/test/setup";
+
+async function searchFromHeader(user: UserEvent, text: string) {
+  const header = await screen.findByRole("search", { name: "Rechercher dans Sijil" });
+  const field = within(header).getByRole("searchbox");
+  await user.clear(field);
+  await user.type(field, `${text}{Enter}`);
+}
 
 describe("Recherche globale", () => {
   it("cherche un texte dans tous les documents lisibles, sans partie, et mène au document et à son dossier", async () => {
@@ -17,9 +24,7 @@ describe("Recherche globale", () => {
     );
     const { container } = renderAt("/");
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("link", { name: "Recherche globale" }));
-    await user.type(await screen.findByRole("textbox", { name: /Texte cherché/ }), "carte");
-    await user.click(screen.getByRole("button", { name: "Chercher" }));
+    await searchFromHeader(user, "carte");
 
     const table = await screen.findByRole("table", { name: "Documents trouvés en plein texte" });
     expect(
@@ -31,6 +36,13 @@ describe("Recherche globale", () => {
       "href",
       "/dossiers/client/CLI-42",
     );
+    expect(screen.getByRole("heading", { name: "2 documents pour « carte »" })).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: /Texte cherché/ })).not.toBeInTheDocument();
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(rows[0]).toHaveTextContent("Type à vérifier");
+    expect(rows[0]).toHaveTextContent("Sensible");
+    expect(rows[0]).toHaveTextContent("Version 1");
+    expect(rows[1]).toHaveTextContent("Valide");
     expect(query.get("q")).toBe("carte");
     expect(query.has("partyType")).toBe(false);
     expect(query.has("partyId")).toBe(false);
@@ -40,9 +52,7 @@ describe("Recherche globale", () => {
   it("dit qu'aucun document ne contient le texte, et rend l'erreur de la façade", async () => {
     renderAt("/");
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("link", { name: "Recherche globale" }));
-    await user.type(await screen.findByRole("textbox", { name: /Texte cherché/ }), "introuvable");
-    await user.click(screen.getByRole("button", { name: "Chercher" }));
+    await searchFromHeader(user, "introuvable");
     expect(await screen.findByText("Aucun document")).toBeInTheDocument();
 
     server.use(
@@ -53,10 +63,25 @@ describe("Recherche globale", () => {
         ),
       ),
     );
-    await user.clear(screen.getByRole("textbox", { name: /Texte cherché/ }));
-    await user.type(await screen.findByRole("textbox", { name: /Texte cherché/ }), "autre texte");
-    await user.click(screen.getByRole("button", { name: "Chercher" }));
+    await searchFromHeader(user, "autre texte");
     expect(await screen.findByRole("alert")).toHaveTextContent("c-7");
+  });
+
+  it("mène directement au dossier quand le texte cherché est l'identifiant d'une partie", async () => {
+    renderAt("/catalogue");
+    const user = userEvent.setup();
+    await searchFromHeader(user, "CLI-42");
+    const shortcut = await screen.findByRole("link", { name: "Ouvrir le dossier Client CLI-42" });
+    expect(shortcut).toHaveAttribute("href", "/dossiers/client/CLI-42");
+    const header = screen.getByRole("search", { name: "Rechercher dans Sijil" });
+    expect(within(header).getByRole("searchbox")).toHaveValue("CLI-42");
+  });
+
+  it("invite à chercher depuis l'en-tête quand rien n'est encore cherché", async () => {
+    renderAt("/recherche/plein-texte");
+    expect(
+      await screen.findByText(/Saisissez un client, un compte, un numéro de pièce ou un texte/),
+    ).toBeInTheDocument();
   });
 
   it("charge la page suivante avec le curseur rendu par la façade", async () => {
@@ -82,9 +107,7 @@ describe("Recherche globale", () => {
     );
     renderAt("/");
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("link", { name: "Recherche globale" }));
-    await user.type(await screen.findByRole("textbox", { name: /Texte cherché/ }), "carte");
-    await user.click(screen.getByRole("button", { name: "Chercher" }));
+    await searchFromHeader(user, "carte");
     expect(await screen.findByRole("link", { name: "CIN 1" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Résultats suivants" }));
@@ -125,9 +148,7 @@ describe("Recherche globale", () => {
     );
     renderAt("/");
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("link", { name: "Recherche globale" }));
-    await user.type(await screen.findByRole("textbox", { name: /Texte cherché/ }), "carte");
-    await user.click(screen.getByRole("button", { name: "Chercher" }));
+    await searchFromHeader(user, "carte");
     await user.click(await screen.findByRole("button", { name: "Résultats suivants" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Résultats suivants indisponibles");

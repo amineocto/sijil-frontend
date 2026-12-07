@@ -1,8 +1,11 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 2.2.1
+  version: 2.3.0
   description: |
+    2.3.0 : la session porte le nom affiché de l'utilisateur (`name`) ; la recherche relaie
+    l'extrait et le total de la façade (`vision360-api` 1.4.0).
+
     2.2.1 : le BFF s'appelle `admin-channel` (module `channel/admin-channel`, ADR 0043) ; aucune
     opération ne change.
 
@@ -1094,6 +1097,9 @@ components:
       additionalProperties: false
       properties:
         user: { type: string }
+        name:
+          description: Nom affiché de l'utilisateur, lu dans le jeton d'identité (revendication `name`).
+          type: [string, 'null']
         profileCode: { type: [string, 'null'] }
         domains:
           description: Parcours pour lesquels l'utilisateur contribue.

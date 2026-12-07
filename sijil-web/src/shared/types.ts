@@ -34,13 +34,16 @@ export interface FullTextItem {
   type: { code: string; label: string };
   parties?: { kind: PartyType; externalId: string; role: string }[];
   createdAt: string;
+  expiresAt?: string | null;
+  status?: "VALID" | "EXPIRED" | "TO_VERIFY" | "REJECTED";
   sensitivity: string;
+  version?: number;
   source: { system: string; sijilId?: string };
 }
 
 export interface FullTextPage {
   items: FullTextItem[];
-  page: { size: number; nextCursor?: string | null; hasMore: boolean };
+  page: { size: number; nextCursor?: string | null; hasMore: boolean; total?: number };
 }
 
 export interface DocumentPage {

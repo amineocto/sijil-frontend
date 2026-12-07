@@ -120,10 +120,16 @@ export class SijilStub extends CatalogueStub {
             type: { code: d.documentType, label: "Carte d'identité nationale" },
             parties: d.parties.map((p) => ({ kind: p.type, externalId: p.id, role: p.role })),
             createdAt: d.createdAt,
+            expiresAt: null,
+            status: d.verification ? "TO_VERIFY" : "VALID",
             sensitivity: d.sensitivity,
+            version: d.currentVersion,
             source: { system: "SIJIL", sijilId: d.id },
           }));
-        return HttpResponse.json({ items, page: { size: 20, hasMore: false } });
+        return HttpResponse.json({
+          items,
+          page: { size: 20, hasMore: false, total: items.length },
+        });
       }),
       http.get("/api/documents/:id/reception", ({ params }) =>
         this.reception(String(params["id"])),

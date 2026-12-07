@@ -79,6 +79,7 @@ function sized(Icon: LucideIcon): LucideIcon {
 
 // Menu et en-tête.
 export const SearchIcon = sized(Search);
+export const HomeIcon = sized(House);
 export const ClientIcon = sized(User);
 export const UploadIcon = sized(Upload);
 export const CatalogueIcon = sized(FileText);
@@ -181,6 +182,12 @@ export function TypeIcon({
 }
 
 /** État du cycle de vie d'un document. */
+export const PARTY_ICONS: Record<string, LucideIcon> = {
+  CUSTOMER: User,
+  PERSON: Contact,
+  ACCOUNT: Wallet,
+};
+
 export const LIFECYCLE_ICONS: Record<string, LucideIcon> = {
   QUARANTINED: ShieldQuestion,
   ACTIF: CircleCheck,

@@ -27,8 +27,11 @@ export function tourSelector(target: string): string {
 }
 
 /** Profil en clair, tel que la visite le présente. */
-export function profileLabel(session: Session): string {
-  const domain = session.domains.join(", ");
+export function profileLabel(
+  session: Session,
+  domainLabel: (code: string) => string = (code) => code,
+): string {
+  const domain = session.domains.map(domainLabel).join(", ");
   const roles: string[] = [];
   const documents = canContribute(session);
   const catalogue = canContributeToCatalogue(session);
@@ -37,7 +40,7 @@ export function profileLabel(session: Session): string {
   else if (documents) roles.push(`contributeur des documents du parcours ${domain}`);
   else if (catalogue) roles.push(`rédacteur du catalogue pour le parcours ${domain}`);
   if (canReview(session)) roles.push("réviseur du catalogue");
-  if (canAdministerSharing(session)) roles.push(`administrateur du domaine ${domain}`);
+  if (canAdministerSharing(session)) roles.push(`administrateur du parcours ${domain}`);
   if (canGovernDictionary(session)) roles.push("Data Office");
   if (roles.length === 0) roles.push("lecteur");
   if (canBreakGlass(session)) roles.push("habilité au bris de glace");
@@ -49,13 +52,16 @@ export function profileLabel(session: Session): string {
  * montrer que les écrans ouverts à l'utilisateur. Affichage seulement : chaque service revérifie
  * les droits.
  */
-export function tourSteps(session: Session): TourStep[] {
+export function tourSteps(
+  session: Session,
+  domainLabel: (code: string) => string = (code) => code,
+): TourStep[] {
   const steps: TourStep[] = [
     {
       target: "accueil",
       centered: true,
       title: "Bienvenue dans Sijil",
-      body: `Sijil est la plateforme documentaire de la banque : chaque document y est classé par type, rattaché à ses clients, conservé selon sa règle de rétention et tracé. Cette visite présente les écrans ouverts à votre profil : ${profileLabel(session)}.`,
+      body: `Sijil est la plateforme documentaire de la banque : chaque document y est classé par type, rattaché à ses clients, conservé selon sa règle de rétention et tracé. Cette visite présente les écrans ouverts à votre profil : ${profileLabel(session, domainLabel)}.`,
     },
   ];
   if (canReadDocuments(session)) {
@@ -70,9 +76,9 @@ export function tourSteps(session: Session): TourStep[] {
           : ""),
     });
     steps.push({
-      target: "nav-search",
-      title: "Rechercher",
-      body: "Trois façons de chercher : le dossier d'une partie, la recherche globale dans le contenu et les identifiants des documents, et la complétude d'un dossier à plusieurs parties face à un jeu d'exigences.",
+      target: "nav-home",
+      title: "Accueil",
+      body: "Vos dossiers récemment ouverts et les actions de votre profil, dont la complétude d'un dossier à plusieurs parties face à un jeu d'exigences.",
     });
   }
   if (canContribute(session)) {

@@ -81,7 +81,7 @@ describe("Coquille du poste CRC", () => {
     });
     const nav = await screen.findByRole("navigation", { name: "Navigation principale" });
     expect(await within(nav).findByRole("link", { name: "Catalogue" })).toBeInTheDocument();
-    expect(within(nav).queryByRole("link", { name: "Recherche" })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: "Accueil" })).not.toBeInTheDocument();
     expect(screen.queryByRole("search", { name: "Rechercher dans Sijil" })).not.toBeInTheDocument();
   });
 
@@ -89,7 +89,18 @@ describe("Coquille du poste CRC", () => {
     renderAt("/");
 
     const nav = await screen.findByRole("navigation", { name: "Navigation principale" });
-    expect(await within(nav).findByRole("link", { name: "Recherche" })).toBeInTheDocument();
+    expect(await within(nav).findByRole("link", { name: "Accueil" })).toBeInTheDocument();
     expect(screen.getByRole("search", { name: "Rechercher dans Sijil" })).toBeInTheDocument();
+  });
+
+  it("présente l'utilisateur par son nom et son parcours par son libellé", async () => {
+    stub.session = { ...stub.session, name: "Amina Benali" };
+    renderAt("/");
+    const user = await screen.findByRole("group", { name: "Utilisateur connecté" });
+    expect(within(user).getByText("Amina Benali")).toBeInTheDocument();
+    expect(
+      await within(user).findByText(/contributeur du parcours Entrée en relation/),
+    ).toBeInTheDocument();
+    expect(user).toHaveTextContent("T00002");
   });
 });

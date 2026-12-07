@@ -37,6 +37,31 @@ describe("Fiche document", () => {
     expect(notice).not.toHaveTextContent("undefined");
   });
 
+  it("situe le document dans le dossier de son titulaire et range les détails techniques", async () => {
+    renderAt(OWN);
+    const trail = await screen.findByRole("navigation", { name: "Fil d'Ariane" });
+    expect(within(trail).getByRole("link", { name: "Client CLI-42" })).toHaveAttribute(
+      "href",
+      "/dossiers/client/CLI-42",
+    );
+    expect(screen.getAllByRole("link", { name: "Client CLI-42" })).toHaveLength(2);
+    expect(screen.getByText("N° AB12345 · version 1")).toBeInTheDocument();
+    const details = screen.getByText(/sha256/).closest("details");
+    expect(details).not.toBeNull();
+    expect(details).not.toHaveAttribute("open");
+    expect(within(details as HTMLElement).getByText("Détails techniques")).toBeInTheDocument();
+    expect(await screen.findByText("Entrée en relation")).toBeInTheDocument();
+    expect(screen.getByText("Carte d'identité nationale, version 2 du type")).toBeInTheDocument();
+  });
+
+  it("sépare la suppression des autres actions", async () => {
+    renderAt(OWN);
+    const edits = await screen.findByRole("group", { name: "Modifier le document" });
+    expect(within(edits).getByRole("button", { name: "Nouvelle version" })).toBeInTheDocument();
+    expect(within(edits).queryByRole("button", { name: "Supprimer" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Supprimer" })).toBeInTheDocument();
+  });
+
   it("montre métadonnées, aperçu relayé et historique", async () => {
     const { container } = renderAt(OWN);
     const user = userEvent.setup();

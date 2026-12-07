@@ -20,7 +20,7 @@ describe("Visite guidée", () => {
     expect(targets(READER)).toEqual([
       "accueil",
       "global-search",
-      "nav-search",
+      "nav-home",
       "nav-catalogue",
       "nav-requirements",
       "nav-dictionary",
@@ -32,7 +32,7 @@ describe("Visite guidée", () => {
     expect(targets(CONTRIBUTOR)).not.toContain("nav-reviews");
     expect(targets(REVIEWER)).toContain("nav-reviews");
     expect(targets(REVIEWER)).not.toContain("global-search");
-    expect(targets(REVIEWER)).not.toContain("nav-search");
+    expect(targets(REVIEWER)).not.toContain("nav-home");
     expect(targets(REVIEWER)).not.toContain("nav-deposit");
     expect(targets(DOMAIN_ADMIN)).toContain("nav-sharing");
     expect(targets(DATA_OFFICE)).toContain("nav-dictionary");
@@ -58,7 +58,9 @@ describe("Visite guidée", () => {
 
     await user.click(await screen.findByRole("button", { name: "Visite guidée" }));
     const dialog = await screen.findByRole("dialog", { name: "Bienvenue dans Sijil" });
-    expect(dialog).toHaveTextContent("contributeur du parcours eer");
+    await waitFor(() => {
+      expect(dialog).toHaveTextContent("contributeur du parcours Entrée en relation");
+    });
     expect(dialog).toHaveTextContent(`étape 1 sur ${String(tourSteps(CONTRIBUTOR).length)}`);
     expect(within(dialog).getByRole("button", { name: "Suivant" })).toHaveFocus();
     expect(await seriousViolations(container.ownerDocument.body)).toEqual([]);
@@ -66,11 +68,11 @@ describe("Visite guidée", () => {
     await user.click(within(dialog).getByRole("button", { name: "Suivant" }));
     expect(await screen.findByRole("dialog", { name: "Recherche globale" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Suivant" }));
-    expect(await screen.findByRole("dialog", { name: "Rechercher" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Accueil" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Suivant" }));
     expect(await screen.findByRole("dialog", { name: "Déposer un document" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Précédent" }));
-    expect(await screen.findByRole("dialog", { name: "Rechercher" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Accueil" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Fermer la visite" }));
     await waitFor(() => {
@@ -86,7 +88,9 @@ describe("Visite guidée", () => {
     const first = renderAt("/");
 
     const dialog = await screen.findByRole("dialog", { name: "Bienvenue dans Sijil" });
-    expect(dialog).toHaveTextContent("administrateur du domaine eer");
+    await waitFor(() => {
+      expect(dialog).toHaveTextContent("administrateur du parcours Entrée en relation");
+    });
     await user.click(within(dialog).getByRole("button", { name: "Passer la visite" }));
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

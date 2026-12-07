@@ -32,12 +32,12 @@ ui-kit/src/     @sijil/ui-kit : thème, états, client HTTP et ApiError, i18n
 
 | Route | Fonctionnalité | Contenu |
 |---|---|---|
-| `/`, `/recherche` | `search` | Recherche d'un client, d'une personne ou d'un compte ; `/` (`app/HomePage`) mène au catalogue un profil qui ne lit pas les documents |
-| `/recherche/plein-texte` | `search` | Recherche globale : texte, métadonnées et identifiants de parties de tous les documents lisibles, sans choix de partie ; chaque résultat mène au document et au dossier de son titulaire. La recherche de l'en-tête (`search/GlobalSearch`) y mène, le texte passé dans l'état de navigation, jamais dans l'adresse |
+| `/` | `app/HomePage` | Accueil : actions du profil (dépôt, complétude d'un dossier, catalogue) et dossiers récemment ouverts ; mène au catalogue un profil qui ne lit pas les documents |
+| `/recherche`, `/recherche/plein-texte` | `search` | Recherche globale : texte, métadonnées et identifiants de parties de tous les documents lisibles, sans choix de partie. Le champ de l'en-tête (`search/GlobalSearch`) est le seul champ de recherche : il y mène, le texte passé dans l'état de navigation, jamais dans l'adresse, et le garde affiché sur la page des résultats. Les résultats (`search/SearchResults`) donnent le total, le statut, la confidentialité et la version, et proposent d'ouvrir le dossier d'une partie dont l'identifiant est le texte cherché |
 | `/recherche/completude`, `/dossiers/:type/:id/completude` | `completeness` | Complétude d'un dossier face à un jeu d'exigences |
-| `/dossiers/:type/:id` | `folder` | Documents d'une partie, par famille ; chaque pièce porte l'icône de son type (`TypeIcon`), sans vignette du contenu |
+| `/dossiers/:type/:id` | `folder` | Documents d'une partie, par famille ; chaque pièce porte l'icône de son type (`TypeIcon`), sans vignette du contenu, et son numéro (`shared/reference`) ; statut et confidentialité en colonnes distinctes ; parcours par leur libellé (`shared/domains`) |
 | `/depot` | `deposit` | Dépôt : type, métadonnées générées depuis le schéma, fichier, quarantaine |
-| `/documents/:id` | `document` | Fiche, aperçu, versions, historique, actions ; finalité et bris de glace |
+| `/documents/:id` | `document` | Fiche, aperçu, versions, historique, actions ; finalité et bris de glace. Fil d'Ariane vers le dossier du titulaire, parties en liens, détails techniques repliés (`document/DocumentFacts`), suppression à l'écart des autres actions |
 | `/catalogue` | `catalogue/types-list` | Types de document |
 | `/catalogue/types/nouveau`, `/catalogue/types/:code` | `catalogue/type-sheet` | Fiche d'un type : définition en lecture, versions, différences champ par champ |
 | `/catalogue/types/:code/brouillon` | `catalogue/draft-editor` | Éditeur par rubriques (formulaires, aucun JSON) |
@@ -71,7 +71,7 @@ Une adresse inconnue affiche « Page introuvable » dans la coquille (`app/NotFo
 
 - Composants et charte **`@awb/ui`** (ADR 0037), Tailwind 4.
 - Icônes **`lucide-react`** (ADR 0040) ; les correspondances entre un code métier et son icône sont dans `shared/ui/icons.tsx`. Un type de document a son icône (`TYPE_ICONS`), à défaut celle de sa famille.
-- Menu, recherche de l'en-tête et visite guidée suivent les droits du profil (`shared/session`). « Recherche » et la recherche globale de l'en-tête ne sont montrés qu'à un profil qui lit les documents (`canReadDocuments` : `sijil-reader`, `sijil-contributor`, `sijil-admin`, la règle `@DocumentReaders` du BFF) ; réviseur, admin de parcours et Data Office n'y trouvaient que des refus (décision du responsable, E2E-PILE-Q1).
+- Menu, recherche de l'en-tête et visite guidée suivent les droits du profil (`shared/session`). « Accueil » et la recherche globale de l'en-tête ne sont montrés qu'à un profil qui lit les documents (`canReadDocuments` : `sijil-reader`, `sijil-contributor`, `sijil-admin`, la règle `@DocumentReaders` du BFF) ; réviseur, admin de parcours et Data Office n'y trouvaient que des refus (décision du responsable, E2E-PILE-Q1).
 - La page défile dans la fenêtre ; le menu latéral et l'en-tête restent collés (`sticky`). Aucune zone de défilement interne : un écran en lecture seule n'a parfois rien de focalisable, et une zone qui défile sans élément focalisable ne se parcourt pas au clavier (axe `scrollable-region-focusable`, trouvé par `e2e-stack`).
 - Défauts de contraste d'`@awb/ui` contournés dans `shared/ui` : boutons, onglet actif, étiquette à contour (`Tag variant="outline"`, orange-700 au lieu d'orange-600, 3,96:1), texte du bouton secondaire foncé au survol et à l'appui (orange-700 sur orange-200 : 4,28:1, trouvé par axe en pleine transition).
 - Lecture seule : les mêmes formulaires que l'édition, dans un `fieldset` désactivé. Les contrôles d'édition y sont masqués (`in-[fieldset:disabled]:hidden`) ; les onglets restent hors du `fieldset`.

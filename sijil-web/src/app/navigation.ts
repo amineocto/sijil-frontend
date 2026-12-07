@@ -11,8 +11,8 @@ import {
   CatalogueIcon,
   ChecklistIcon,
   DictionaryIcon,
+  HomeIcon,
   ReviewIcon,
-  SearchIcon,
   ShareIcon,
   UploadIcon,
 } from "@/shared/ui/icons";
@@ -29,9 +29,9 @@ export interface NavItem {
 export const NAV: NavItem[] = [
   {
     to: "/",
-    label: "Recherche",
-    icon: SearchIcon,
-    tour: "nav-search",
+    label: "Accueil",
+    icon: HomeIcon,
+    tour: "nav-home",
     end: true,
     visible: (s) => canReadDocuments(s),
   },

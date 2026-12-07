@@ -674,6 +674,8 @@ export interface components {
         };
         Session: {
             user: string;
+            /** @description Nom affiché de l'utilisateur, lu dans le jeton d'identité (revendication `name`). */
+            name?: string | null;
             profileCode?: string | null;
             /** @description Parcours pour lesquels l'utilisateur contribue. */
             domains: string[];

@@ -8,6 +8,7 @@ import {
   type Validity,
 } from "@/features/folder/folder";
 import { formatDate, SENSITIVITY_LABELS, statusLabel } from "@/shared/labels";
+import { documentReference } from "@/shared/reference";
 import { useSession } from "@/shared/session";
 import type { DocumentView } from "@/shared/types";
 import { SelectField, Tag, TextField, type TagVariant } from "@/shared/ui";
@@ -52,7 +53,8 @@ export function Pieces({
       return (
         !needle ||
         typeLabel(d.documentType, types).toLowerCase().includes(needle) ||
-        d.documentType.toLowerCase().includes(needle)
+        d.documentType.toLowerCase().includes(needle) ||
+        (documentReference(d.metadata)?.toLowerCase().includes(needle) ?? false)
       );
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -131,9 +133,7 @@ export function Pieces({
               <Miniature code={d.documentType} family={familyOf(d)} />
               <div className="flex min-w-0 flex-col gap-0.5">
                 {open(d)}
-                <span className="text-xs text-gray-600">
-                  {d.documentType} · v{d.currentVersion}
-                </span>
+                <span className="text-xs text-gray-600">{reference(d)}</span>
               </div>
             </div>
           ),
@@ -154,8 +154,13 @@ export function Pieces({
           cell: (d) => <span className="text-gray-700">{formatDate(d.createdAt)}</span>,
         },
         {
-          header: "État",
+          header: "Statut",
           cell: (d) => <States document={d} otherDomain={otherDomain(d)} />,
+        },
+        {
+          header: "Confidentialité",
+          cell: (d) => <Confidentiality document={d} />,
+          className: "max-lg:hidden",
         },
         { header: "Validité", cell: (d) => <ValidityTag validity={validity(d, today)} /> },
       ]}
@@ -165,11 +170,12 @@ export function Pieces({
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             {open(d)}
             <span className="text-sm text-gray-600">
-              {familyLabel(familyOf(d))} · déposé le {formatDate(d.createdAt)}
+              {reference(d)} · déposé le {formatDate(d.createdAt)}
             </span>
             <div className="flex flex-wrap gap-1.5">
               <ValidityTag validity={validity(d, today)} />
               <States document={d} otherDomain={otherDomain(d)} />
+              {d.sensitivity !== "STANDARD" && <Confidentiality document={d} />}
             </div>
           </div>
         </div>
@@ -189,31 +195,32 @@ function Miniature({ code, family }: { code: string; family: string }) {
   );
 }
 
+function reference(d: DocumentView): string {
+  const number = documentReference(d.metadata);
+  return number
+    ? `${number} · v${String(d.currentVersion)}`
+    : `Version ${String(d.currentVersion)}`;
+}
+
 function States({ document, otherDomain }: { document: DocumentView; otherDomain: boolean }) {
-  const tags = [
-    document.status !== "ACTIVE" && (
-      <Tag key="s" variant="info">
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      <Tag variant={document.status === "ACTIVE" ? "default" : "info"}>
         <CodeIcon icons={LIFECYCLE_ICONS} code={document.status} />
         {statusLabel(document.status)}
       </Tag>
-    ),
-    document.verification && (
-      <Tag key="v" variant="warning">
-        Type à vérifier
-      </Tag>
-    ),
-    otherDomain && <Tag key="p">Autre parcours</Tag>,
-    document.sensitivity !== "STANDARD" && (
-      <Tag key="n">
-        <CodeIcon icons={SENSITIVITY_ICONS} code={document.sensitivity} />
-        {SENSITIVITY_LABELS[document.sensitivity]}
-      </Tag>
-    ),
-  ].filter(Boolean);
-  return tags.length > 0 ? (
-    <span className="flex flex-wrap gap-1.5">{tags}</span>
-  ) : (
-    <span className="text-gray-600">—</span>
+      {document.verification && <Tag variant="warning">Type à vérifier</Tag>}
+      {otherDomain && <Tag>Autre parcours</Tag>}
+    </span>
+  );
+}
+
+function Confidentiality({ document }: { document: DocumentView }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-sm text-gray-700">
+      <CodeIcon icons={SENSITIVITY_ICONS} code={document.sensitivity} />
+      {SENSITIVITY_LABELS[document.sensitivity]}
+    </span>
   );
 }
 

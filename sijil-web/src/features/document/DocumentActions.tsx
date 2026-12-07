@@ -33,7 +33,7 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
   return (
     <div className="flex flex-col gap-4">
       <Heading level={3}>Actions</Heading>
-      <div className="flex flex-wrap gap-3">
+      <div role="group" aria-label="Modifier le document" className="flex flex-wrap gap-3">
         <Button
           variant="secondary"
           onClick={() => {
@@ -49,15 +49,6 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
           }}
         >
           Nouvelle version
-        </Button>
-        <Button
-          variant="ghost"
-          classes={{ button: "text-red-700 border-red-300 hover:bg-red-50" }}
-          onClick={() => {
-            setMode("delete");
-          }}
-        >
-          Supprimer
         </Button>
       </div>
       {mode === "metadata" && (
@@ -79,6 +70,22 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
             void refresh();
           }}
         />
+      )}
+      {mode !== "delete" && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
+          <p className="text-sm text-gray-600">
+            Suppression logique, avec un motif : le document reste restaurable.
+          </p>
+          <Button
+            variant="ghost"
+            classes={{ button: "text-red-700 border-red-300 hover:bg-red-50" }}
+            onClick={() => {
+              setMode("delete");
+            }}
+          >
+            Supprimer
+          </Button>
+        </div>
       )}
       {mode === "delete" && (
         <Delete

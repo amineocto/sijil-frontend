@@ -3,21 +3,21 @@ import userEvent from "@testing-library/user-event";
 import { renderAt, seriousViolations } from "@/test/render";
 
 describe("Recherche", () => {
-  it("ouvre le dossier de la partie saisie, sans violation axe", async () => {
-    const { container, router } = renderAt("/");
-    const user = userEvent.setup();
-
-    const form = await screen.findByRole("form", {
-      name: "Ouvrir un dossier depuis la recherche",
-    });
+  it("l'accueil propose les actions du profil et invite à chercher, sans violation axe", async () => {
+    const { container } = renderAt("/");
+    expect(await screen.findByRole("heading", { level: 1, name: "Accueil" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Partie" })).not.toBeInTheDocument();
+    expect(screen.getByText(/aucun dossier ouvert récemment/i)).toBeInTheDocument();
+    const main = screen.getByRole("main");
+    expect(within(main).getByRole("link", { name: /Déposer un document/ })).toHaveAttribute(
+      "href",
+      "/depot",
+    );
+    expect(within(main).getByRole("link", { name: /Complétude d'un dossier/ })).toHaveAttribute(
+      "href",
+      "/recherche/completude",
+    );
     expect(await seriousViolations(container)).toEqual([]);
-    await user.selectOptions(within(form).getByRole("combobox", { name: "Partie" }), "ACCOUNT");
-    await user.type(within(form).getByRole("textbox", { name: /Identifiant/ }), " CPT 7 ");
-    await user.click(within(form).getByRole("button", { name: "Ouvrir le dossier" }));
-
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe("/dossiers/compte/CPT%207");
-    });
   });
 
   it("garde dans l'en-tête de chaque écran une recherche globale, sans choix de partie", async () => {
@@ -30,8 +30,7 @@ describe("Recherche", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/recherche/plein-texte");
     });
-    expect(await screen.findByRole("form", { name: "Recherche globale" })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /Texte cherché/ })).toHaveValue("CLI-42");
+    expect(within(header).getByRole("searchbox")).toHaveValue("CLI-42");
     expect((await screen.findAllByRole("link", { name: "Client CLI-42" }))[0]).toBeInTheDocument();
   });
 

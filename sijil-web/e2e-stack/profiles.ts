@@ -3,13 +3,13 @@ import { join } from "node:path";
 import { expect, type Browser, type Page } from "@playwright/test";
 
 export const PROFILES = {
-  lecteur: ["Recherche", "Catalogue", "Exigences", "Dictionnaire"],
-  contributeur: ["Recherche", "Déposer un document", "Catalogue", "Exigences", "Dictionnaire"],
+  lecteur: ["Accueil", "Catalogue", "Exigences", "Dictionnaire"],
+  contributeur: ["Accueil", "Déposer un document", "Catalogue", "Exigences", "Dictionnaire"],
   reviseur: ["Catalogue", "Exigences", "Dictionnaire", "File de revue"],
-  admin: ["Recherche"],
+  admin: ["Accueil"],
   "admin-domaine": ["Catalogue", "Exigences", "Dictionnaire", "Partage 360"],
   "data-office": ["Catalogue", "Exigences", "Dictionnaire"],
-  "bris-de-glace": ["Recherche", "Catalogue", "Exigences", "Dictionnaire"],
+  "bris-de-glace": ["Accueil", "Catalogue", "Exigences", "Dictionnaire"],
 } as const;
 
 export type Profile = keyof typeof PROFILES;

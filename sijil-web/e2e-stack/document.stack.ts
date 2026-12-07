@@ -66,12 +66,14 @@ test.describe.serial("un document sur la pile réelle", () => {
     test("la recherche globale retrouve le document par son contenu, sans partie", async ({
       page,
     }) => {
-      await page.goto("/recherche/plein-texte");
-      const form = page.getByRole("form", { name: "Recherche globale" });
-      await form.getByRole("textbox", { name: /Texte cherché/ }).fill(number);
+      await page.goto("/");
+      const field = page
+        .getByRole("search", { name: "Rechercher dans Sijil" })
+        .getByRole("searchbox");
       const results = page.getByRole("table", { name: "Documents trouvés en plein texte" });
       await expect(async () => {
-        await form.getByRole("button", { name: "Chercher" }).click();
+        await field.fill(number);
+        await field.press("Enter");
         await expect(results).toContainText("Carte", { timeout: 3_000 });
       }).toPass({ timeout: 90_000 });
     });

@@ -6,25 +6,25 @@ import { AccessFields, accessProblem } from "@/shared/AccessFields";
 import { accessHeaders, type Access } from "@/shared/access";
 import { api, callWithETag, isApiError } from "@/shared/api";
 import { displayValue } from "@/shared/metadata";
-import {
-  formatDate,
-  formatSize,
-  PARTY_ROLE_LABELS,
-  PARTY_TYPE_LABELS,
-  SENSITIVITY_LABELS,
-  statusLabel,
-} from "@/shared/labels";
+import { SENSITIVITY_LABELS, statusLabel } from "@/shared/labels";
+import { documentReference } from "@/shared/reference";
 import { QueryState } from "@/shared/QueryState";
 import { canContribute, useSession } from "@/shared/session";
 import type { DocumentView } from "@/shared/types";
 import { DocumentActions } from "@/features/document/DocumentActions";
+import {
+  DocumentParties,
+  DocumentRecord,
+  holderOf,
+  PartyLink,
+} from "@/features/document/DocumentFacts";
 import { typeLabel } from "@/features/folder/folder";
 import { useTypeIndex } from "@/features/folder/typeIndex";
 import { DocumentHistory } from "@/features/document/DocumentHistory";
 import { useMetadataLabel } from "@/features/document/metadataLabels";
 import { Preview } from "@/features/document/Preview";
 import { Button, Heading, Notice, Panel, Table, Tabs, Tag, Td, Th } from "@/shared/ui";
-import { KeyValues, Page, Section } from "@/shared/ui/page";
+import { Page, Section } from "@/shared/ui/page";
 import { CodeIcon, LIFECYCLE_ICONS, SENSITIVITY_ICONS } from "@/shared/ui/icons";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 
@@ -141,8 +141,13 @@ function Sheet({
   const metadataLabel = useMetadataLabel(document.documentType);
   if (session.isPending) return <LoadingState />;
   const heading = title ?? typeLabel(document.documentType, types);
+  const number = documentReference(document.metadata);
+  const version = `version ${String(document.currentVersion)}`;
   const tags = (
     <>
+      <span className="text-sm text-gray-700">
+        {number ? `${number} · ${version}` : `Version ${String(document.currentVersion)}`}
+      </span>
       <Tag variant="info">
         <CodeIcon icons={LIFECYCLE_ICONS} code={document.status} />
         {statusLabel(document.status)}
@@ -199,38 +204,8 @@ function Sheet({
               </tbody>
             </Table>
           </Section>
-          <Section title="Parties">
-            <ul className="flex flex-col gap-2 text-sm text-gray-900">
-              {document.parties.map((p) => (
-                <li
-                  key={`${p.type}-${p.id}-${p.role}`}
-                  className="flex items-center justify-between gap-3"
-                >
-                  <span>
-                    {PARTY_TYPE_LABELS[p.type] ?? p.type} {p.id}
-                  </span>
-                  <Tag>{PARTY_ROLE_LABELS[p.role] ?? p.role}</Tag>
-                </li>
-              ))}
-            </ul>
-          </Section>
-          <Section title="Conservation et traçabilité">
-            <KeyValues
-              items={[
-                ["Type", `${document.documentType} · version ${String(document.typeVersion)}`],
-                ["Parcours", document.domain],
-                ["Déposé le", formatDate(document.createdAt)],
-                ["Version du fichier", String(document.currentVersion)],
-                ["Format", `${document.content.mediaType}, ${formatSize(document.content.size)}`],
-                [
-                  "Empreinte",
-                  <code key="h" className="text-xs break-all">
-                    sha256 {document.content.sha256.slice(0, 12)}…
-                  </code>,
-                ],
-              ]}
-            />
-          </Section>
+          <DocumentParties document={document} />
+          <DocumentRecord document={document} />
           {canContribute(session.data, document.domain) && (
             <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
               <DocumentActions document={document} etag={etag} />
@@ -241,8 +216,21 @@ function Sheet({
     </>
   );
   if (frame === "page") {
+    const holder = holderOf(document);
     return (
-      <Page title={heading} subtitle={tags}>
+      <Page
+        title={heading}
+        subtitle={tags}
+        breadcrumb={
+          holder && (
+            <>
+              <PartyLink party={holder} />
+              <span aria-hidden="true">›</span>
+              <span aria-current="page">{heading}</span>
+            </>
+          )
+        }
+      >
         {body}
       </Page>
     );

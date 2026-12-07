@@ -48,6 +48,44 @@ describe("Dossier client", () => {
     server.events.removeAllListeners();
   });
 
+  it("distingue les pièces par leur numéro, leur statut et leur confidentialité", async () => {
+    renderAt("/dossiers/client/CLI-42");
+    const pieces = await screen.findByRole("region", { name: "Pièces du dossier" });
+    const table = await within(pieces).findByRole("table", { name: "Pièces" });
+    const headers = within(table)
+      .getAllByRole("columnheader")
+      .map((h) => h.textContent);
+    expect(headers).toEqual(expect.arrayContaining(["Statut", "Confidentialité"]));
+    expect(headers).not.toContain("État");
+    const rows = within(table).getAllByRole("row").slice(1);
+    const verified = rows.find((r) => r.textContent.includes("N° AB12345"));
+    expect(verified).toBeDefined();
+    expect(verified?.textContent).toContain("Sensible");
+    expect(rows.some((r) => r.textContent.includes("N° CD67890"))).toBe(true);
+    expect(rows.every((r) => !r.textContent.includes("CIN · v1"))).toBe(true);
+  });
+
+  it("montre le parcours par son libellé et la partie par une icône", async () => {
+    const { container } = renderAt("/dossiers/client/CLI-42");
+    await screen.findByRole("table", { name: "Pièces" });
+    expect(
+      await screen.findByText("Parcours Crédit immobilier · Entrée en relation"),
+    ).toBeInTheDocument();
+    expect(container.querySelector('[data-party-avatar="CUSTOMER"]')).not.toBeNull();
+  });
+
+  it("trouve une pièce par son numéro", async () => {
+    renderAt("/dossiers/client/CLI-42");
+    const user = userEvent.setup();
+    const pieces = await screen.findByRole("region", { name: "Pièces du dossier" });
+    await within(pieces).findByRole("table", { name: "Pièces" });
+    await user.type(
+      within(pieces).getByRole("searchbox", { name: "Rechercher une pièce" }),
+      "cd678",
+    );
+    expect(within(pieces).getByRole("status")).toHaveTextContent("1 sur 2");
+  });
+
   it("filtre les pièces par texte et par validité", async () => {
     server.use(
       http.get("/api/documents", () =>

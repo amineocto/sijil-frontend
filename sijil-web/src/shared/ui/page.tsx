@@ -16,6 +16,7 @@ export interface PageTab {
  */
 export function Page({
   title,
+  breadcrumb,
   subtitle,
   leading,
   actions,
@@ -25,6 +26,7 @@ export function Page({
   children,
 }: {
   title: ReactNode;
+  breadcrumb?: ReactNode;
   subtitle?: ReactNode;
   leading?: ReactNode;
   actions?: ReactNode;
@@ -38,6 +40,14 @@ export function Page({
   return (
     <div className="flex min-h-full flex-col">
       <div className="bg-white px-4 pt-5 shadow-sm sm:px-6 xl:px-8">
+        {breadcrumb && (
+          <nav
+            aria-label="Fil d'Ariane"
+            className="mb-2 flex flex-wrap items-center gap-1.5 text-sm text-gray-600"
+          >
+            {breadcrumb}
+          </nav>
+        )}
         <div
           className={`flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between ${tabs ? "" : "pb-5"}`}
         >

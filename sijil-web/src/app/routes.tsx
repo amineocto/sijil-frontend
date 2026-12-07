@@ -13,7 +13,7 @@ const screens: RouteObject[] = [
   {
     path: "recherche",
     lazy: async () => ({
-      Component: (await import("@/features/search/SearchPage")).SearchPage,
+      Component: (await import("@/features/search/SearchPage")).FullTextSearchPage,
     }),
   },
   {

@@ -6,6 +6,7 @@ import { useCollapsedMenu } from "@/app/menu";
 import { GlobalSearch } from "@/features/search/GlobalSearch";
 import { hasSeenTour, markTourSeen, tourSettings } from "@/features/tour/seen";
 import { profileLabel, tourSteps } from "@/features/tour/steps";
+import { useDomainLabel } from "@/shared/domains";
 import { logout } from "@/shared/logout";
 import { canReadDocuments, useSession, type Session } from "@/shared/session";
 import { Drawer } from "@/shared/ui/Drawer";
@@ -39,6 +40,7 @@ function useGuidedTour(user: string | undefined) {
  */
 export function Layout() {
   const session = useSession();
+  const domainLabel = useDomainLabel();
   const tour = useGuidedTour(session.data?.user);
   const menu = useCollapsedMenu();
   const compact = useMedia(COMPACT);
@@ -138,7 +140,7 @@ export function Layout() {
       )}
       {tour.open && session.data && (
         <Suspense fallback={null}>
-          <GuidedTour steps={tourSteps(session.data)} onClose={tour.close} />
+          <GuidedTour steps={tourSteps(session.data, domainLabel)} onClose={tour.close} />
         </Suspense>
       )}
     </div>
@@ -210,6 +212,12 @@ function UserBlock({
   expanded: boolean;
   onTour: () => void;
 }) {
+  const domainLabel = useDomainLabel();
+  const profile = profileLabel(session, domainLabel);
+  const name = session.name ?? session.user;
+  const summary = session.name
+    ? `${session.name} (${session.user}) · ${profile}`
+    : `${session.user} · ${profile}`;
   return (
     <div className="border-t border-gray-100 p-3">
       <div
@@ -217,17 +225,15 @@ function UserBlock({
         role="group"
         aria-label="Utilisateur connecté"
         data-tour="utilisateur"
-        title={expanded ? undefined : `${session.user} · ${profileLabel(session)}`}
+        title={summary}
       >
         {/* Teinte fixe : la couleur tirée du nom par @awb/ui descend jusqu'à 3,8:1 sous ses initiales. */}
-        <Avatar
-          size="sm"
-          name={session.user}
-          style={{ backgroundColor: "var(--color-orange-700)" }}
-        />
+        <Avatar size="sm" name={name} style={{ backgroundColor: "var(--color-orange-700)" }} />
         <div className={expanded ? "flex min-w-0 flex-col" : "sr-only"}>
-          <span className="truncate text-sm font-bold text-gray-900">{session.user}</span>
-          <span className="truncate text-xs text-gray-600">{profileLabel(session)}</span>
+          <span className="truncate text-sm font-bold text-gray-900">{name}</span>
+          <span className="truncate text-xs text-gray-600">
+            {session.name ? `${session.user} · ${profile}` : profile}
+          </span>
         </div>
       </div>
       <div className={`mt-1 flex gap-1 ${expanded ? "" : "flex-col items-center"}`}>

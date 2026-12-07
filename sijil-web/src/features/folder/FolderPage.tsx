@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Avatar } from "@awb/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useSearchParams } from "react-router";
 import { EmptyState } from "@sijil/ui-kit";
@@ -11,12 +10,14 @@ import { rememberFolder } from "@/shared/recentFolders";
 import { useTypeIndex } from "@/features/folder/typeIndex";
 import { accessHeaders, type Access } from "@/shared/access";
 import { api, call } from "@/shared/api";
+import { useDomainLabel } from "@/shared/domains";
 import { PARTY_TYPE_LABELS } from "@/shared/labels";
 import { QueryState } from "@/shared/QueryState";
 import { canBreakGlass, canContribute, useSession } from "@/shared/session";
 import type { DocumentPage, DocumentView, PartyType } from "@/shared/types";
 import { ButtonLink, Notice, Tag } from "@/shared/ui";
 import { Page } from "@/shared/ui/page";
+import { PartyAvatar } from "@/shared/ui/PartyAvatar";
 import { BreakGlass } from "@/features/folder/BreakGlass";
 import { Pieces } from "@/features/folder/FolderPieces";
 
@@ -82,9 +83,7 @@ function Folder({
 
   return (
     <Page
-      leading={
-        <Avatar size="lg" name={party} style={{ backgroundColor: "var(--color-orange-700)" }} />
-      }
+      leading={<PartyAvatar type={partyType} />}
       title={party}
       subtitle={documents.data && <Summary documents={documents.data.documents} />}
       actions={
@@ -166,7 +165,10 @@ function Folder({
 
 function Summary({ documents }: { documents: DocumentView[] }) {
   const today = new Date();
-  const domains = [...new Set(documents.map((d) => d.domain))].sort();
+  const domainLabel = useDomainLabel();
+  const domains = [...new Set(documents.map((d) => domainLabel(d.domain)))].sort((a, b) =>
+    a.localeCompare(b, "fr"),
+  );
   const soon = documents.filter((d) => validity(d, today).state === "SOON").length;
   const expired = documents.filter((d) => validity(d, today).state === "EXPIRED").length;
   return (
