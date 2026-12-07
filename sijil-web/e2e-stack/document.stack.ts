@@ -36,8 +36,8 @@ test.describe.serial("un document sur la pile réelle", () => {
       await page.goto("/depot");
       await page.getByRole("combobox", { name: "Type de document" }).selectOption("CIN");
       await page.getByRole("textbox", { name: /Numéro/ }).fill(number);
-      const expiry = page.locator("form[aria-label='Dépôt'] input[type='date']").first();
-      if ((await expiry.count()) > 0) await expiry.fill("2031-05-20");
+      const expiry = page.getByRole("textbox", { name: /Date d'expiration/ });
+      if ((await expiry.count()) > 0) await expiry.fill("20/05/2031");
       await page.getByRole("textbox", { name: /Identifiant du titulaire/ }).fill(HOLDER);
       await page.locator('input[type="file"]').setInputFiles({
         name: `cin-${number}.pdf`,
