@@ -22,15 +22,23 @@ import {
 export function Rubrics({
   form,
   readOnly,
+  selected,
+  onSelect,
+  pending,
 }: {
   form: UseFormReturn<EditorValues>;
   readOnly: boolean;
+  selected?: string;
+  onSelect?: (id: string) => void;
+  pending?: ReadonlySet<string>;
 }) {
   const errors = form.formState.errors;
   return (
     <Tabs
       label="Rubriques de la définition"
       keepMounted
+      {...(selected ? { selected } : {})}
+      {...(onSelect ? { onSelect } : {})}
       tabs={RUBRICS.map((rubric) => {
         const count = errorCount(rubric, errors);
         const jsonErrors = rubric.jsonKeys
@@ -38,10 +46,14 @@ export function Rubrics({
           .filter((m): m is string => Boolean(m));
         return {
           id: rubric.id,
+          ...(pending?.has(rubric.id) ? { description: "À compléter avant la soumission" } : {}),
           label: (
             <>
               <CodeIcon icons={RUBRIC_ICONS} code={rubric.id} className="size-4 shrink-0" />
               {rubric.label}
+              {pending?.has(rubric.id) && count === 0 && (
+                <span className="size-2 rounded-full bg-amber-500" aria-hidden="true" />
+              )}
               {count > 0 && (
                 <span
                   className="rounded-full bg-red-100 px-2 text-xs text-red-700"

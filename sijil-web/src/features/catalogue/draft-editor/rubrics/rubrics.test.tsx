@@ -146,6 +146,7 @@ describe("Rubriques de l'éditeur : saisie", () => {
     const { user, panel } = await openRubric("Traitements");
     await user.click(await within(panel).findByRole("checkbox", { name: "Entrée en relation" }));
     await user.type(within(panel).getByLabelText("Canaux de collecte"), "en ligne{Enter}");
+    await user.type(within(panel).getByLabelText("Canaux de collecte"), "agence");
     await user.click(within(panel).getByRole("switch", { name: /prospect/ }));
     await user.click(within(panel).getByRole("switch", { name: /OCR/ }));
     await user.selectOptions(within(panel).getByLabelText("Extraction de champs"), "MRZ");
@@ -157,7 +158,7 @@ describe("Rubriques de l'éditeur : saisie", () => {
     await save(user);
 
     expect(definition()).toMatchObject({
-      origins: { domains: ["eer"], channels: ["EN_LIGNE"], prospect: true },
+      origins: { domains: ["eer"], channels: ["EN_LIGNE", "AGENCE"], prospect: true },
       processing: {
         ocr: true,
         extraction: "MRZ",

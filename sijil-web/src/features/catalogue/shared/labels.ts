@@ -21,7 +21,7 @@ export const STATUS_COLORS: Record<TypeStatus, TagVariant> = {
 };
 
 const ERROR_LABELS: Record<string, string> = {
-  REQUIRED: "obligatoire",
+  REQUIRED: "à renseigner",
   PLACEHOLDER: "valeur provisoire à remplacer",
   TYPE: "type de valeur incorrect",
   PATTERN: "format incorrect",
@@ -33,6 +33,7 @@ const ERROR_LABELS: Record<string, string> = {
   SIZE_ABOVE_PLATFORM_MAX: "taille supérieure au maximum de la plateforme",
   FORMATS_NOT_PROCESSABLE: "formats incompatibles avec les traitements",
   DOMAIN_INACTIVE: "parcours inactif",
+  UNKNOWN_DOMAIN: "parcours inconnu ou inactif",
 };
 
 /** Libellé lisible d'un code d'erreur du serveur ; le code brut s'il est inconnu. */

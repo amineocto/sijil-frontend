@@ -160,8 +160,26 @@ export const REQUIRED_FOR_SUBMISSION = [
   "retention",
   "storage",
   "formats",
+  "origins",
   "sensitivity",
 ] as const;
+
+/** Contrôles de soumission du bouchon, au format du catalogue (pointeur préfixé). */
+export function pendingChecksOf(
+  definition: Record<string, unknown>,
+): { field: string; code: string }[] {
+  const missing = REQUIRED_FOR_SUBMISSION.filter((key) => !(key in definition)).map((key) => ({
+    field: `definition/${key}`,
+    code: "REQUIRED",
+  }));
+  const origins = definition["origins"] as Record<string, unknown> | undefined;
+  const nested = origins
+    ? (["channels", "domains"] as const)
+        .filter((key) => !(key in origins))
+        .map((key) => ({ field: `definition/origins/${key}`, code: "REQUIRED" }))
+    : [];
+  return [...missing, ...nested];
+}
 
 export function initialTypes(): MockType[] {
   const published: MockVersion = {

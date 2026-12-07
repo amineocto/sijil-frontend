@@ -744,6 +744,16 @@ export interface components {
             definition: {
                 [key: string]: unknown;
             };
+            /**
+             * @description Contrôles de soumission en échec d'un brouillon, recalculés à chaque lecture et à chaque
+             *     enregistrement par l'éditeur : ce qui reste à compléter. Vide pour une version qui n'est
+             *     pas un brouillon, et dans les réponses de la revue.
+             */
+            pendingChecks: {
+                /** @description Pointeur dans la définition, préfixé par definition/ */
+                field: string;
+                code: string;
+            }[];
         };
         NewType: {
             code: string;

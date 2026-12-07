@@ -153,6 +153,9 @@ export function ChipsField({
           onChange={(e) => {
             setDraft(e.currentTarget.value);
           }}
+          onBlur={() => {
+            if (draft.trim()) add();
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();

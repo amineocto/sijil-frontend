@@ -2,10 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { ErrorState } from "@sijil/ui-kit";
 import { api, call, isApiError, type Schemas } from "@/shared/api";
-import { errorLabel, STATUS_LABELS } from "@/features/catalogue/shared/labels";
+import { STATUS_LABELS } from "@/features/catalogue/shared/labels";
 import { Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
-import { RUBRICS, rubricOf } from "@/features/catalogue/shared/rubrics";
+import { ChecksByRubric, type Check } from "@/features/catalogue/shared/pendingChecks";
 import { Button, Notice, Panel, TextLink } from "@/shared/ui";
 import { NoDraft } from "@/features/catalogue/shared/NoDraft";
 import { queryKeys } from "@/shared/queryKeys";
@@ -64,18 +64,27 @@ function Submission({ draft }: { draft: Schemas["Editor"] }) {
     );
   }
   const failures = isApiError(submit.error) && submit.error.status === 422 ? submit.error : null;
+  const pending = draft.pendingChecks;
   return (
     <Panel className="flex flex-col gap-4">
       <p className="text-sm text-gray-900">
         Les contrôles vérifient que la définition de la version {draft.version} est complète, sans
         valeur provisoire, et que les parcours sont actifs.
       </p>
+      {pending.length > 0 && (
+        <section aria-label="À compléter avant la soumission">
+          <Notice tone="warning" title="À compléter avant la soumission" role="note">
+            <ChecksByRubric checks={pending} action={(rubric) => tabLink(draft.code, rubric)} />
+          </Notice>
+        </section>
+      )}
       <div>
         <Button
           onClick={() => {
             submit.mutate();
           }}
           loading={submit.isPending}
+          disabled={pending.length > 0}
         >
           Lancer les contrôles et soumettre
         </Button>
@@ -93,34 +102,18 @@ function Submission({ draft }: { draft: Schemas["Editor"] }) {
   );
 }
 
-function CheckResults({
-  errors,
-  code,
-}: {
-  errors: readonly { field: string; code: string }[];
-  code: string;
-}) {
-  const byRubric = RUBRICS.map((rubric) => ({
-    rubric,
-    errors: errors.filter((e) => rubricOf(e.field).id === rubric.id),
-  })).filter((group) => group.errors.length > 0);
+function tabLink(code: string, rubric: { id: string; label: string }) {
+  return (
+    <TextLink to={`/catalogue/types/${code}/brouillon?rubrique=${rubric.id}`}>
+      Compléter l&apos;onglet {rubric.label}
+    </TextLink>
+  );
+}
+
+function CheckResults({ errors, code }: { errors: readonly Check[]; code: string }) {
   return (
     <Notice tone="danger" title="Contrôles en échec" role="alert">
-      <div className="flex flex-col gap-2">
-        {byRubric.map(({ rubric, errors: list }) => (
-          <section key={rubric.id} aria-label={rubric.label}>
-            <p className="font-bold">{rubric.label}</p>
-            <ul className="list-disc ps-5">
-              {list.map((e) => (
-                <li key={`${e.field}-${e.code}`}>
-                  <code>{e.field}</code> : {errorLabel(e.code)}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-        <TextLink to={`/catalogue/types/${code}/brouillon`}>Corriger le brouillon</TextLink>
-      </div>
+      <ChecksByRubric checks={errors} action={(rubric) => tabLink(code, rubric)} />
     </Notice>
   );
 }

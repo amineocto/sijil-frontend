@@ -1,8 +1,11 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 2.3.1
+  version: 2.4.0
   description: |
+    2.4.0 : `Editor.pendingChecks` liste ce qui reste à compléter avant la soumission d'un
+    brouillon (contrôles du catalogue sans soumettre), à chaque lecture et enregistrement.
+
     2.3.1 : `/api/document-types` rend tous les types publiés (`items`, jusqu'à 1 000), lus page
     après page dans le catalogue, au lieu de sa première page.
 
@@ -1191,7 +1194,7 @@ components:
           type: boolean
     Editor:
       type: object
-      required: [code, version, status, etag, definition]
+      required: [code, version, status, etag, definition, pendingChecks]
       additionalProperties: false
       properties:
         code: { type: string }
@@ -1200,6 +1203,19 @@ components:
         etag: { type: string }
         reviewReason: { type: [string, 'null'] }
         definition: { type: object, additionalProperties: true }
+        pendingChecks:
+          description: |
+            Contrôles de soumission en échec d'un brouillon, recalculés à chaque lecture et à chaque
+            enregistrement par l'éditeur : ce qui reste à compléter. Vide pour une version qui n'est
+            pas un brouillon, et dans les réponses de la revue.
+          type: array
+          items:
+            type: object
+            required: [field, code]
+            additionalProperties: false
+            properties:
+              field: { type: string, description: "Pointeur dans la définition, préfixé par definition/" }
+              code: { type: string }
     NewType:
       type: object
       required: [code, definition]

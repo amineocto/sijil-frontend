@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Definition } from "@/shared/api";
-import { JSON_KEYS, topLevelKey } from "@/features/catalogue/shared/rubrics";
+import { definitionPointer, JSON_KEYS, topLevelKey } from "@/features/catalogue/shared/rubrics";
 
 export const LEVELS = ["CUSTOMER", "PERSON", "ACCOUNT"] as const;
 export const SENSITIVITIES = ["STANDARD", "SENSITIVE", "RESTRICTED"] as const;
@@ -88,7 +88,7 @@ const FIELD_OF_POINTER: Record<string, keyof EditorValues> = {
 
 /** Champ du formulaire qui porte une erreur du serveur (pointeur JSON), s'il y en a un. */
 export function fieldOfPointer(pointer: string): string | undefined {
-  const field = FIELD_OF_POINTER[pointer];
+  const field = FIELD_OF_POINTER[definitionPointer(pointer)];
   if (field) return field;
   const key = topLevelKey(pointer);
   return JSON_KEYS.includes(key) ? `json.${key}` : undefined;

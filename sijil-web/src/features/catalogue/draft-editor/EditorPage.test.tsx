@@ -31,6 +31,51 @@ describe("Éditeur de brouillon", () => {
     expect(puts).toBe(0);
   });
 
+  it("dit ce qui reste à compléter avant la soumission et ouvre l'onglet concerné", async () => {
+    const user = userEvent.setup();
+    const { container } = renderAt("/catalogue/types/RIB/brouillon");
+    const pending = await screen.findByRole("region", {
+      name: "À compléter avant la soumission",
+    });
+    expect(pending).toHaveTextContent("Rétention : à renseigner");
+    expect(pending).toHaveTextContent("Famille : à renseigner");
+    expect(screen.getByRole("tab", { name: /Rétention/ })).toHaveAccessibleDescription(
+      "À compléter avant la soumission",
+    );
+    expect(screen.getByRole("link", { name: "Soumettre" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(await seriousViolations(container)).toEqual([]);
+
+    await user.click(within(pending).getByRole("button", { name: "Ouvrir l'onglet Rétention" }));
+    expect(screen.getByRole("tab", { name: /Rétention/ })).toHaveAttribute("aria-selected", "true");
+
+    await user.selectOptions(screen.getByLabelText("Famille"), "ACCOUNT");
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole("region", { name: "À compléter avant la soumission" }),
+      ).not.toHaveTextContent("Famille");
+    });
+  });
+
+  it("ouvre l'onglet demandé dans l'adresse", async () => {
+    renderAt("/catalogue/types/RIB/brouillon?rubrique=processing");
+    expect(await screen.findByRole("tab", { name: /Traitements/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  it("annonce qu'un brouillon complet peut être soumis", async () => {
+    renderAt("/catalogue/types/CIN/brouillon");
+    expect(
+      await screen.findByText("Rien ne manque : le brouillon peut être soumis."),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Soumettre" })).not.toHaveAttribute("aria-disabled");
+  });
+
   it("dit qu'il n'y a pas de brouillon, au brouillon comme à la soumission", async () => {
     server.use(
       http.get("/api/types/:code/editor", () =>
@@ -264,5 +309,7 @@ describe("Éditeur de brouillon", () => {
     expect(fieldOfPointer("/labels/fr")).toBe("labelFr");
     expect(fieldOfPointer("/retention/duration")).toBe("json.retention");
     expect(fieldOfPointer("/autre")).toBeUndefined();
+    expect(fieldOfPointer("definition/family")).toBe("family");
+    expect(fieldOfPointer("definition/origins/channels")).toBe("json.origins");
   });
 });

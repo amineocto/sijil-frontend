@@ -52,7 +52,6 @@ export function ProcessingEditor({ form }: { form: Form }) {
         <ChipsField
           label="Canaux de collecte"
           description="En majuscules, par exemple BRANCH, ONLINE, CRC."
-          placeholder="BRANCH"
           values={stringsOf(o["channels"])}
           normalize={(c) => c.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}
           onChange={(next) => {

@@ -5,7 +5,7 @@ import {
   initialSharing,
   initialTerms,
   DOMAIN,
-  REQUIRED_FOR_SUBMISSION,
+  pendingChecksOf,
   SESSION,
   initialTypes,
   type MockType,
@@ -400,9 +400,7 @@ export class CatalogueStub {
     const draft = type && latest(type);
     if (!type || !draft) return notFound();
     if (ifMatch !== etagOf(type, draft)) return problem(412, "Version modifiée entre-temps");
-    const errors = REQUIRED_FOR_SUBMISSION.filter((key) => !(key in draft.definition)).map(
-      (key) => ({ field: `/${key}`, code: "REQUIRED" }),
-    );
+    const errors = pendingChecksOf(draft.definition);
     if (errors.length > 0) return problem(422, "Contrôles en échec", errors);
     // Comme le catalogue : contrôles réussis, la version passe directement IN_REVIEW.
     draft.status = "IN_REVIEW";
@@ -449,6 +447,7 @@ function editorOf(type: MockType, version: MockVersion): Schemas["Editor"] {
     etag: etagOf(type, version),
     reviewReason: version.reviewReason,
     definition: version.definition,
+    pendingChecks: version.status === "DRAFT" ? pendingChecksOf(version.definition) : [],
   };
 }
 

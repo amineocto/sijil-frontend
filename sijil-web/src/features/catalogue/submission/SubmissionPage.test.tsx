@@ -5,23 +5,53 @@ import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
 
 describe("Soumission", () => {
-  it("liste les contrôles en échec par rubrique", async () => {
-    const user = userEvent.setup();
+  it("dit d'emblée ce qui reste à compléter, rubrique par rubrique, avec l'onglet à ouvrir", async () => {
     const { container } = renderAt("/catalogue/types/RIB/soumission");
+    const pending = await screen.findByRole("region", {
+      name: "À compléter avant la soumission",
+    });
+    expect(within(pending).getByRole("region", { name: "Rétention" })).toHaveTextContent(
+      "Rétention : à renseigner",
+    );
+    expect(within(pending).getByRole("region", { name: "Identité" })).toHaveTextContent(
+      "Famille : à renseigner",
+    );
+    expect(
+      within(pending).getByRole("link", { name: "Compléter l'onglet Rétention" }),
+    ).toHaveAttribute("href", "/catalogue/types/RIB/brouillon?rubrique=retention");
+    expect(
+      screen.getByRole("button", { name: "Lancer les contrôles et soumettre" }),
+    ).toBeDisabled();
+    expect(await seriousViolations(container)).toEqual([]);
+  });
+
+  it("range les contrôles refusés par le serveur dans leur rubrique", async () => {
+    server.use(
+      http.post("/api/types/:code/submission", () =>
+        HttpResponse.json(
+          {
+            type: "about:blank",
+            title: "Contrôles en échec",
+            status: 422,
+            errors: [{ field: "definition/origins/channels", code: "REQUIRED" }],
+          },
+          { status: 422, headers: { "Content-Type": "application/problem+json" } },
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    renderAt("/catalogue/types/CIN/soumission");
     await user.click(
       await screen.findByRole("button", { name: "Lancer les contrôles et soumettre" }),
     );
 
     const alert = await screen.findByRole("alert");
-    expect(within(alert).getByRole("region", { name: "Rétention" })).toHaveTextContent(
-      "/retention : obligatoire",
+    expect(within(alert).getByRole("region", { name: "Traitements" })).toHaveTextContent(
+      "Canaux de collecte : à renseigner",
     );
-    expect(within(alert).getByRole("region", { name: "Identité" })).toHaveTextContent("/family");
-    expect(within(alert).getByRole("link", { name: "Corriger le brouillon" })).toHaveAttribute(
-      "href",
-      "/catalogue/types/RIB/brouillon",
-    );
-    expect(await seriousViolations(container)).toEqual([]);
+    expect(
+      within(alert).getByRole("link", { name: "Compléter l'onglet Traitements" }),
+    ).toHaveAttribute("href", "/catalogue/types/CIN/brouillon?rubrique=processing");
   });
 
   it("soumet un brouillon complet", async () => {

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm, type FieldErrors } from "react-hook-form";
-import { useParams } from "react-router";
+import { useParams, useSearchParams } from "react-router";
 import { ErrorState } from "@sijil/ui-kit";
 import { api, call, isApiError, type Schemas } from "@/shared/api";
 import { errorLabel, STATUS_LABELS } from "@/features/catalogue/shared/labels";
@@ -24,6 +24,9 @@ import {
 import { queryKeys } from "@/shared/queryKeys";
 import { ProblemSummary } from "@/shared/refusedSubmit";
 import { Rubrics } from "@/features/catalogue/draft-editor/Rubrics";
+import { RUBRICS } from "@/features/catalogue/shared/rubrics";
+import { PendingChecks } from "@/features/catalogue/draft-editor/PendingChecks";
+import { rubricsWithChecks } from "@/features/catalogue/shared/pendingChecks";
 
 /** Écran « Éditeur de brouillon » : formulaire par rubriques, enregistrement avec `If-Match`. */
 export function EditorPage() {
@@ -49,6 +52,12 @@ function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
   const queryClient = useQueryClient();
   const [etag, setEtag] = useState(initial.etag);
   const [unplaced, setUnplaced] = useState<string[]>([]);
+  const [params] = useSearchParams();
+  const asked = params.get("rubrique");
+  const [tab, setTab] = useState(
+    RUBRICS.find((r) => r.id === asked)?.id ?? (RUBRICS[0]?.id as string),
+  );
+  const pending = initial.status === "DRAFT" ? initial.pendingChecks : [];
   const form = useForm<EditorValues>({
     resolver: zodResolver(editorSchema),
     defaultValues: toValues(initial.definition),
@@ -123,9 +132,17 @@ function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
           Cette version est à l&apos;état « {STATUS_LABELS[initial.status]} ».
         </Notice>
       )}
-      <Panel>
-        <Rubrics form={form} readOnly={!editable} />
-      </Panel>
+      <div id="rubriques" className="scroll-mt-4">
+        <Panel>
+          <Rubrics
+            form={form}
+            readOnly={!editable}
+            selected={tab}
+            onSelect={setTab}
+            pending={rubricsWithChecks(pending)}
+          />
+        </Panel>
+      </div>
       {save.isSuccess && !form.formState.isDirty && (
         <Notice tone="success" role="status" title="Brouillon enregistré" />
       )}
@@ -149,6 +166,7 @@ function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
       {form.formState.submitCount > 0 && (
         <ProblemSummary count={problemCountOf(form.formState.errors)} />
       )}
+      {editable && <PendingChecks checks={pending} onOpen={setTab} />}
       {editable && (
         <div className="flex flex-wrap gap-3">
           <Button type="submit" loading={save.isPending}>
@@ -157,7 +175,7 @@ function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
           <ButtonLink
             to={`/catalogue/types/${initial.code}/soumission`}
             variant="secondary"
-            disabled={form.formState.isDirty}
+            disabled={form.formState.isDirty || pending.length > 0}
           >
             Soumettre
           </ButtonLink>

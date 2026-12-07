@@ -215,6 +215,7 @@ export interface Tab {
   id: string;
   label: ReactNode;
   content: ReactNode;
+  description?: string;
 }
 
 /**
@@ -226,12 +227,18 @@ export function Tabs({
   tabs,
   label,
   keepMounted = false,
+  selected: chosen,
+  onSelect,
 }: {
   tabs: Tab[];
   label: string;
   keepMounted?: boolean;
+  selected?: string;
+  onSelect?: (id: string) => void;
 }) {
-  const [selected, setSelected] = useState(tabs[0]?.id);
+  const [own, setOwn] = useState(tabs[0]?.id);
+  const selected = chosen ?? own;
+  const setSelected = onSelect ?? setOwn;
   const prefix = useId();
   return (
     <div>
@@ -248,6 +255,7 @@ export function Tabs({
             id={`${prefix}-${tab.id}`}
             aria-selected={selected === tab.id}
             aria-controls={`${prefix}-${tab.id}-panneau`}
+            aria-describedby={tab.description ? `${prefix}-${tab.id}-aide` : undefined}
             onClick={() => {
               setSelected(tab.id);
             }}
@@ -257,6 +265,13 @@ export function Tabs({
           </button>
         ))}
       </div>
+      {tabs
+        .filter((tab) => tab.description)
+        .map((tab) => (
+          <span key={tab.id} id={`${prefix}-${tab.id}-aide`} hidden>
+            {tab.description}
+          </span>
+        ))}
       {tabs
         .filter((tab) => keepMounted || tab.id === selected)
         .map((tab) => (
