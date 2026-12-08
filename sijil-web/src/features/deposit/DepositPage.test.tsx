@@ -122,6 +122,37 @@ describe("Dépôt", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Les champs concernés sont signalés.");
   });
 
+  it("place sous le fichier et le titulaire, ou dans l'avis, les autres refus du serveur", async () => {
+    server.use(
+      http.post("/api/documents", () =>
+        HttpResponse.json(
+          {
+            title: "Règle métier non respectée",
+            status: 422,
+            detail: "Dépôt non conforme au type.",
+            errors: [
+              { field: "mediaType", code: "UNSUPPORTED" },
+              { field: "parties", code: "ROLE_NOT_ALLOWED:GUARANTOR" },
+              { field: "documentType", code: "NOT_IN_FORCE" },
+            ],
+          },
+          { status: 422, headers: { "Content-Type": "application/problem+json" } },
+        ),
+      ),
+    );
+    renderAt("/depot");
+    const user = userEvent.setup();
+    await chooseCin(user);
+    await fillAndSend(user, "EE1");
+    expect(
+      await screen.findByText("Format de fichier non pris en charge par la plateforme"),
+    ).toBeVisible();
+    expect(screen.getByText("Rôle non admis pour ce type : GUARANTOR")).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Type de document : ce type n'est plus en vigueur, rechargez la page",
+    );
+  });
+
   it("garde la clé d'un fichier d'un essai à l'autre, et en change avec le fichier", async () => {
     const keys: (string | null)[] = [];
     server.use(

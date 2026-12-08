@@ -184,6 +184,8 @@ function Form({ type }: { type: TypeVersion }) {
     );
   }
   const server = isApiError(deposit.error) ? serverProblems(deposit.error.errorsByField()) : {};
+  const shownUnderAField = new Set(["file", "parties/0/id", ...fields.map((f) => f.name)]);
+  const elsewhere = Object.entries(server).filter(([field]) => !shownUnderAField.has(field));
   const errors = checked ? merged(local, server) : server;
   const blocked = checked && Object.keys(local).length > 0;
   return (
@@ -242,7 +244,16 @@ function Form({ type }: { type: TypeVersion }) {
       {!blocked && deposit.error && (
         <Notice tone="danger" role="alert" title="Dépôt refusé">
           {deposit.error.message}
-          {Object.keys(server).length > 0 && " Les champs concernés sont signalés."}
+          {Object.keys(server).length > elsewhere.length && " Les champs concernés sont signalés."}
+          {elsewhere.length > 0 && (
+            <ul className="mt-1 list-disc ps-5">
+              {elsewhere.map(([field, messages]) => (
+                <li key={field}>
+                  {OTHER_FIELD_LABELS[field] ?? field} : {messages.join(", ")}
+                </li>
+              ))}
+            </ul>
+          )}
         </Notice>
       )}
       <div className="flex justify-end">
@@ -253,6 +264,11 @@ function Form({ type }: { type: TypeVersion }) {
     </form>
   );
 }
+
+const OTHER_FIELD_LABELS: Record<string, string> = {
+  documentType: "Type de document",
+  channel: "Canal",
+};
 
 const FAMILY_ORDER = Object.keys(FAMILY_LABELS);
 

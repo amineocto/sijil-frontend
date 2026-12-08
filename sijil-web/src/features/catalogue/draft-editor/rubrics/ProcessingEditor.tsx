@@ -100,7 +100,7 @@ export function ProcessingEditor({ form }: { form: Form }) {
           <div className="grid gap-4 border-s-2 border-orange-100 ps-4 md:grid-cols-2">
             <ChipsField
               label="Mots-clés qui signalent ce type"
-              placeholder="carte nationale"
+              placeholder="Un mot-clé, puis Entrée"
               values={stringsOf(detection["keywords"])}
               onChange={(keywords) => {
                 updateDetection({ keywords: keywords.length ? keywords : undefined });

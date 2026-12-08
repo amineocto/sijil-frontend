@@ -106,6 +106,23 @@ describe("Contrôles du navigateur", () => {
     expect(fileProblem(pdf, ["application/pdf"], 5)).toBeUndefined();
   });
 
+  it("rattache au fichier et au titulaire les refus qui les concernent", () => {
+    expect(
+      serverProblems({
+        mediaType: ["UNSUPPORTED"],
+        size: ["TOO_LARGE"],
+        customerId: ["UNKNOWN"],
+        parties: ["ROLE_NOT_ALLOWED:CO_HOLDER"],
+      }),
+    ).toEqual({
+      file: [
+        "Format de fichier non pris en charge par la plateforme",
+        "Fichier trop volumineux pour ce type",
+      ],
+      "parties/0/id": ["Client inconnu", "Rôle non admis pour ce type : CO_HOLDER"],
+    });
+  });
+
   it("dit les refus du serveur sous le bon champ", () => {
     const server = serverProblems({
       "metadata/documentNumber": ["PATTERN"],

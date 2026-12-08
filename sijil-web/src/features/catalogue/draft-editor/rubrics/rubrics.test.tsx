@@ -152,6 +152,10 @@ describe("Rubriques de l'éditeur : saisie", () => {
     await user.selectOptions(within(panel).getByLabelText("Extraction de champs"), "MRZ");
     expect(within(panel).queryByRole("switch", { name: /PDF\/A/ })).not.toBeInTheDocument();
     await user.click(within(panel).getByRole("switch", { name: "Détection du type" }));
+    expect(
+      within(panel).getByLabelText(/Mots-clés/),
+      "une indication, jamais une valeur qu'on croirait déjà saisie",
+    ).toHaveAttribute("placeholder", "Un mot-clé, puis Entrée");
     await user.type(within(panel).getByLabelText(/Mots-clés/), "carte nationale{Enter}");
     await user.type(within(panel).getByLabelText(/Code MRZ/), "id");
     await user.type(within(panel).getByLabelText(/Score minimal/), "0.8");
@@ -216,15 +220,16 @@ describe("Rubriques de l'éditeur : saisie", () => {
 
     await user.click(within(panel).getByRole("button", { name: "Retirer inconnu" }));
     await user.click(within(panel).getByRole("button", { name: "Retirer Date de fin" }));
-    const add = within(panel).getByRole("button", { name: "Ajouter" });
-    expect(add).toBeDisabled();
+    expect(
+      within(panel).queryByRole("button", { name: "Ajouter" }),
+      "choisir un terme l'ajoute : rien ne se perd si l'on enregistre aussitôt",
+    ).toBeNull();
     await user.selectOptions(
       within(panel).getByLabelText("Métadonnée du dictionnaire"),
       "issuingCountry",
     );
-    await user.click(add);
+    expect(within(panel).getByLabelText("Métadonnée du dictionnaire")).toHaveValue("");
     await user.selectOptions(within(panel).getByLabelText("Métadonnée du dictionnaire"), "amount");
-    await user.click(within(panel).getByRole("button", { name: "Ajouter" }));
     await user.click(within(panel).getByRole("button", { name: "Monter Montant" }));
     expect(within(panel).getByRole("button", { name: "Monter Montant" })).toBeDisabled();
     await user.click(within(panel).getByRole("button", { name: "Descendre Montant" }));

@@ -22,9 +22,14 @@ export const STATUS_COLORS: Record<TypeStatus, TagVariant> = {
 
 const ERROR_LABELS: Record<string, string> = {
   REQUIRED: "à renseigner",
+  NOT_NULL: "à renseigner",
+  NOT_BLANK: "à renseigner",
+  SIZE: "longueur hors limites",
   PLACEHOLDER: "valeur provisoire à remplacer",
   TYPE: "type de valeur incorrect",
   PATTERN: "format incorrect",
+  MAXLENGTH: "trop long",
+  MINLENGTH: "trop court",
   ENUM: "valeur non autorisée",
   INVALID_JSON: "JSON invalide",
   INVALID_METADATA_SCHEMA: "schéma de métadonnées invalide",
@@ -34,6 +39,8 @@ const ERROR_LABELS: Record<string, string> = {
   FORMATS_NOT_PROCESSABLE: "formats incompatibles avec les traitements",
   DOMAIN_INACTIVE: "parcours inactif",
   UNKNOWN_DOMAIN: "parcours inconnu ou inactif",
+  UNKNOWN_TYPE: "type inconnu du catalogue",
+  DUPLICATE: "en double",
 };
 
 /** Libellé lisible d'un code d'erreur du serveur ; le code brut s'il est inconnu. */

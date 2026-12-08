@@ -1,8 +1,11 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 2.4.0
+  version: 2.4.1
   description: |
+    2.4.1 : les erreurs d'une définition, du catalogue comme des jeux d'exigences, sont toutes
+    nommées `definition` suivi du pointeur JSON (`definition/retention/policy`).
+
     2.4.0 : `Editor.pendingChecks` liste ce qui reste à compléter avant la soumission d'un
     brouillon (contrôles du catalogue sans soumettre), à chaque lecture et enregistrement.
 
@@ -741,7 +744,7 @@ paths:
         '409': { $ref: '#/components/responses/Problem' }
         '412': { $ref: '#/components/responses/Problem' }
         '422':
-          description: Contrôles en échec, erreurs par rubrique (pointeur JSON)
+          description: Contrôles en échec ; errors[].field vaut `definition` suivi du pointeur JSON dans la définition
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }

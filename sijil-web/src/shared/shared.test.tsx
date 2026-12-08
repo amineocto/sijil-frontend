@@ -72,7 +72,7 @@ describe("code partagé", () => {
     expect(tag).not.toHaveClass("text-orange-600");
   });
 
-  it("fonce le texte du lien-bouton secondaire au survol, lisible sur orange-200 (4,5:1)", () => {
+  it("garde le lien-bouton secondaire lisible au repos et au survol (4,5:1 sur orange-50 et orange-100)", () => {
     render(
       <MemoryRouter>
         <ButtonLink variant="secondary" to="/catalogue">
@@ -81,7 +81,9 @@ describe("code partagé", () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole("link", { name: "Catalogue" })).toHaveClass(
-      "hover:bg-orange-200",
+      "bg-orange-50",
+      "text-orange-700",
+      "hover:bg-orange-100",
       "hover:text-orange-800",
     );
   });

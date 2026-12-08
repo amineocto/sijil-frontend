@@ -1982,7 +1982,7 @@ export interface operations {
             404: components["responses"]["Problem"];
             409: components["responses"]["Problem"];
             412: components["responses"]["Problem"];
-            /** @description Contrôles en échec, erreurs par rubrique (pointeur JSON) */
+            /** @description Contrôles en échec ; errors[].field vaut `definition` suivi du pointeur JSON dans la définition */
             422: {
                 headers: {
                     [name: string]: unknown;

@@ -173,11 +173,30 @@ const SERVER_CODES: Record<string, string> = {
   CONTENT_MISSING: "Le fichier n'est pas arrivé : renvoyez-le",
   CONTENT_MISMATCH: "Le fichier reçu ne correspond pas : renvoyez-le",
   EXPIRED: "Session d'envoi expirée : renvoyez le fichier",
+  UNSUPPORTED: "Format de fichier non pris en charge par la plateforme",
+  NOT_ALLOWED: "Non admis pour ce type",
+  TOO_LARGE: "Fichier trop volumineux pour ce type",
+  MISMATCH: "Le fichier reçu ne correspond pas : renvoyez-le",
+  UNKNOWN: "Client inconnu",
+  UNKNOWN_TYPE: "type inconnu du catalogue",
+  NOT_IN_FORCE: "ce type n'est plus en vigueur, rechargez la page",
+  ORIGIN_NOT_ALLOWED: "votre parcours ne dépose pas ce type",
 };
 
 export function serverMessage(code: string): string {
-  return SERVER_CODES[code] ?? code;
+  const [base = code, detail] = code.split(":");
+  const message = SERVER_CODES[base] ?? code;
+  return detail && SERVER_CODES[base] ? `${message} : ${detail}` : message;
 }
+
+const FIELD_OF_SERVER: Record<string, string> = {
+  mediaType: "file",
+  size: "file",
+  sha256: "file",
+  content: "file",
+  customerId: "parties/0/id",
+  parties: "parties/0/id",
+};
 
 /**
  * Erreurs du serveur par champ du formulaire : `metadata/documentNumber` → `documentNumber`, `parties/0/id` →
@@ -186,7 +205,8 @@ export function serverMessage(code: string): string {
 export function serverProblems(byField: Record<string, string[]>): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const [field, codes] of Object.entries(byField)) {
-    const key = field.replace(/^\/?metadata\//, "");
+    const name = field.replace(/^\/?metadata\//, "");
+    const key = FIELD_OF_SERVER[name] ?? name;
     (out[key] ??= []).push(...codes.map(serverMessage));
   }
   return out;

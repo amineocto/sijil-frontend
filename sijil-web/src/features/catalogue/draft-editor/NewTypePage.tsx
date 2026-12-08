@@ -9,6 +9,8 @@ import { api, call, isApiError } from "@/shared/api";
 import { Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { useSession } from "@/shared/session";
+import { useDomainLabel } from "@/shared/domains";
+import { errorLabel } from "@/features/catalogue/shared/labels";
 import { Button, Panel, SelectField, TextField } from "@/shared/ui";
 import { ProblemSummary } from "@/shared/refusedSubmit";
 
@@ -40,8 +42,15 @@ export function NewTypePage() {
   );
 }
 
+const FIELD_OF_SERVER: Record<string, keyof NewTypeValues> = {
+  code: "code",
+  referentDomain: "referentDomain",
+  "definition/labels/fr": "labelFr",
+};
+
 function NewTypeForm({ domains }: { domains: string[] }) {
   const navigate = useNavigate();
+  const domainLabel = useDomainLabel();
   const form = useForm<NewTypeValues>({
     resolver: zodResolver(newTypeSchema),
     defaultValues: {
@@ -67,11 +76,14 @@ function NewTypeForm({ domains }: { domains: string[] }) {
       ),
     onSuccess: (created) => void navigate(`/catalogue/types/${created.code}/brouillon`),
     onError: (error) => {
-      if (isApiError(error) && error.status === 409) {
-        form.setError("code", {
-          type: "server",
-          message: "Ce code existe déjà",
-        });
+      if (!isApiError(error)) return;
+      if (error.status === 409) {
+        form.setError("code", { type: "server", message: "Ce code existe déjà" });
+        return;
+      }
+      for (const { field, code } of error.fieldErrors) {
+        const name = FIELD_OF_SERVER[field];
+        if (name) form.setError(name, { type: "server", message: errorLabel(code) });
       }
     },
   });
@@ -91,7 +103,7 @@ function NewTypeForm({ domains }: { domains: string[] }) {
         <TextField label="Code" required error={errors.code?.message} {...form.register("code")} />
         <SelectField
           label="Parcours référent"
-          options={domains.map((p) => ({ value: p, label: p }))}
+          options={domains.map((p) => ({ value: p, label: domainLabel(p) }))}
           error={errors.referentDomain?.message}
           {...form.register("referentDomain")}
         />
@@ -101,9 +113,11 @@ function NewTypeForm({ domains }: { domains: string[] }) {
           error={errors.labelFr?.message}
           {...form.register("labelFr")}
         />
-        {isApiError(create.error) && create.error.status !== 409 && (
-          <ErrorState error={create.error} headingLevel={3} />
-        )}
+        {isApiError(create.error) &&
+          create.error.status !== 409 &&
+          !placedUnderFields(create.error.fieldErrors) && (
+            <ErrorState error={create.error} headingLevel={3} />
+          )}
         {form.formState.submitCount > 0 && (
           <ProblemSummary count={Object.keys(form.formState.errors).length} />
         )}
@@ -115,4 +129,8 @@ function NewTypeForm({ domains }: { domains: string[] }) {
       </form>
     </Panel>
   );
+}
+
+function placedUnderFields(errors: readonly { field: string }[]): boolean {
+  return errors.length > 0 && errors.every(({ field }) => field in FIELD_OF_SERVER);
 }

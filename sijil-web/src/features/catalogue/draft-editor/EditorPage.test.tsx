@@ -176,7 +176,6 @@ describe("Éditeur de brouillon", () => {
       await within(panel).findByLabelText("Métadonnée du dictionnaire"),
       "expirationDate",
     );
-    await user.click(within(panel).getByRole("button", { name: "Ajouter" }));
     const field = within(panel).getByRole("listitem", { name: /Métadonnée 1 : Date d'expiration/ });
     await user.click(within(field).getByRole("switch", { name: "Obligatoire au dépôt" }));
     const preview = within(panel).getByRole("group", { name: "Aperçu du formulaire généré" });

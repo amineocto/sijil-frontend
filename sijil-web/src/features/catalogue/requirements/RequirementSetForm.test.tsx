@@ -232,9 +232,9 @@ describe("Formulaire d'un jeu d'exigences", () => {
             status: 422,
             detail: "Définition invalide",
             errors: [
-              { field: "/requirements/0/anyOf", code: "UNKNOWN_TYPE" },
-              { field: "/label", code: "TOO_SHORT" },
-              { field: "", code: "INVALID" },
+              { field: "definition/requirements/0/anyOf", code: "UNKNOWN_TYPE" },
+              { field: "definition/label", code: "MINLENGTH" },
+              { field: "definition", code: "INVALID_JSON" },
             ],
           },
           { status: 422, headers: { "Content-Type": "application/problem+json" } },
@@ -249,8 +249,8 @@ describe("Formulaire d'un jeu d'exigences", () => {
 
     const refused = await screen.findByText("Enregistrement refusé");
     const notice = refused.closest("[role]") ?? refused.parentElement;
-    expect(notice).toHaveTextContent("Exigence 1, types acceptés : UNKNOWN_TYPE");
-    expect(notice).toHaveTextContent("libellé : TOO_SHORT");
-    expect(notice).toHaveTextContent("Définition : INVALID");
+    expect(notice).toHaveTextContent("Exigence 1, types acceptés : type inconnu du catalogue");
+    expect(notice).toHaveTextContent("libellé : trop court");
+    expect(notice).toHaveTextContent("Définition : JSON invalide");
   });
 });

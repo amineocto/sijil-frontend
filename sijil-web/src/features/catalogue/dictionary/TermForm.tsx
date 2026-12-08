@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, call, isApiError } from "@/shared/api";
+import { errorLabel } from "@/features/catalogue/shared/labels";
 import { Button, ConfirmDialog, Notice, SelectField, TextAreaField, TextField } from "@/shared/ui";
 import { ChipsField } from "@/features/catalogue/draft-editor/rubrics/controls";
 import {
@@ -46,7 +47,6 @@ export function TermForm({
   const [confirmingWithdrawal, setConfirmingWithdrawal] = useState(false);
   const withdrawsTheTerm =
     current !== undefined && current.status !== "WITHDRAWN" && v.status === "WITHDRAWN";
-  const shown = (key: string) => (checked ? problems[key] : undefined);
 
   const save = useMutation({
     mutationFn: () =>
@@ -68,6 +68,9 @@ export function TermForm({
       onSaved(term);
     },
   });
+  const refused = isApiError(save.error) ? save.error.errorsByField() : {};
+  const shown = (key: string) =>
+    (checked ? problems[key] : undefined) ?? refused[key]?.map(errorLabel).join(", ");
 
   return (
     <form

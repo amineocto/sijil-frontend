@@ -1,5 +1,7 @@
 import { isApiError } from "@/shared/api";
 import { Notice } from "@/shared/ui";
+import { definitionPointer } from "@/features/catalogue/shared/rubrics";
+import { errorLabel } from "@/features/catalogue/shared/labels";
 
 const FIELD_NAMES: Record<string, string> = {
   label: "libellé",
@@ -45,7 +47,7 @@ export function Problem({ error, title }: { error: unknown; title: string }) {
         <ul className="mt-2 list-disc ps-5">
           {error.fieldErrors.map((f) => (
             <li key={`${f.field}-${f.code}`}>
-              {fieldLabel(f.field)} : {f.code}
+              {fieldLabel(f.field)} : {errorLabel(f.code)}
             </li>
           ))}
         </ul>
@@ -55,7 +57,7 @@ export function Problem({ error, title }: { error: unknown; title: string }) {
 }
 
 function fieldLabel(pointer: string): string {
-  const [, root, index, key] = pointer.split("/");
+  const [, root, index, key] = definitionPointer(pointer).split("/");
   if (root === "requirements" && index !== undefined) {
     const n = Number(index) + 1;
     return `Exigence ${String(n)}${key ? `, ${FIELD_NAMES[key] ?? key}` : ""}`;

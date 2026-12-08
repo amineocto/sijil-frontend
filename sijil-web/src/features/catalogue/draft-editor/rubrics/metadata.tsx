@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import type { EditorValues } from "@/features/catalogue/draft-editor/form";
 import {
@@ -9,7 +9,7 @@ import {
   type Term,
   useTerms,
 } from "@/features/catalogue/dictionary/terms";
-import { Button, Notice, SelectField, Tag, TextLink } from "@/shared/ui";
+import { Notice, SelectField, Tag, TextLink } from "@/shared/ui";
 import { ChevronIcon, CloseIcon } from "@/shared/ui/icons";
 import { Switch } from "./controls";
 import { objectOf, stringsOf, usePart, type Json } from "./part";
@@ -64,7 +64,6 @@ export function required(schema: Json, name: string, value: boolean): Json {
 export function MetadataEditor({ form }: { form: UseFormReturn<EditorValues> }) {
   const part = usePart<Json>(form, "metadataSchema");
   const terms = useTerms();
-  const [chosen, setChosen] = useState("");
   const schema = objectOf(part.value);
   const names = namesOf(schema);
   const mandatory = stringsOf(schema["required"]);
@@ -164,35 +163,24 @@ export function MetadataEditor({ form }: { form: UseFormReturn<EditorValues> }) 
           })}
         </ol>
       )}
-      <div className="flex flex-wrap items-end gap-3 in-[fieldset:disabled]:hidden">
-        <div className="min-w-64 flex-1 sm:max-w-md">
-          <SelectField
-            label="Métadonnée du dictionnaire"
-            options={[
-              {
-                value: "",
-                label: available.length ? "Choisir un terme actif" : "Aucun terme disponible",
-              },
-              ...available.map((t) => ({ value: t.code, label: `${t.labelFr} (${t.code})` })),
-            ]}
-            value={chosen}
-            onChange={(e) => {
-              setChosen(e.currentTarget.value);
-            }}
-          />
-        </div>
-        <Button
-          variant="secondary"
-          disabled={!byCode.has(chosen)}
-          onClick={() => {
-            const term = byCode.get(chosen);
-            if (!term) return;
-            part.set(withTerm(schema, term));
-            setChosen("");
+      <div className="min-w-64 sm:max-w-md in-[fieldset:disabled]:hidden">
+        <SelectField
+          label="Métadonnée du dictionnaire"
+          options={[
+            {
+              value: "",
+              label: available.length
+                ? "Choisir un terme actif à ajouter"
+                : "Aucun terme disponible",
+            },
+            ...available.map((t) => ({ value: t.code, label: `${t.labelFr} (${t.code})` })),
+          ]}
+          value=""
+          onChange={(e) => {
+            const term = byCode.get(e.currentTarget.value);
+            if (term) part.set(withTerm(schema, term));
           }}
-        >
-          Ajouter
-        </Button>
+        />
       </div>
     </div>
   );

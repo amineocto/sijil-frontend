@@ -1,7 +1,8 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import userEvent from "@testing-library/user-event";
 import { renderAt, seriousViolations } from "@/test/render";
-import { stub } from "@/test/setup";
+import { server, stub } from "@/test/setup";
 
 describe("Nouveau type", () => {
   it("crée la version 1 en brouillon puis ouvre l'éditeur", async () => {
@@ -42,5 +43,42 @@ describe("Nouveau type", () => {
     stub.session = { ...stub.session, domains: ["eer"] };
     await user.click(screen.getByRole("button", { name: "Créer le brouillon" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Accès refusé");
+  });
+
+  it("nomme les parcours par leur libellé", async () => {
+    renderAt("/catalogue/types/nouveau");
+    const referent = await screen.findByLabelText("Parcours référent");
+    expect(await within(referent).findByRole("option", { name: "Entrée en relation" })).toHaveValue(
+      "eer",
+    );
+  });
+
+  it("place sous chaque champ le refus du serveur", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post("/api/types", () =>
+        HttpResponse.json(
+          {
+            type: "about:blank",
+            title: "Requête invalide",
+            status: 422,
+            errors: [
+              { field: "referentDomain", code: "UNKNOWN_DOMAIN" },
+              { field: "definition/labels/fr", code: "MAXLENGTH" },
+            ],
+          },
+          { status: 422, headers: { "Content-Type": "application/problem+json" } },
+        ),
+      ),
+    );
+    renderAt("/catalogue/types/nouveau");
+    await user.type(await screen.findByLabelText(/Code/), "NOUVEAU");
+    await user.type(screen.getByLabelText(/Libellé français/), "Nouveau");
+    await user.click(screen.getByRole("button", { name: "Créer le brouillon" }));
+
+    expect(await screen.findByLabelText("Parcours référent")).toHaveAccessibleDescription(
+      /parcours inconnu/,
+    );
+    expect(screen.getByLabelText(/Libellé français/)).toHaveAccessibleDescription(/trop long/);
   });
 });

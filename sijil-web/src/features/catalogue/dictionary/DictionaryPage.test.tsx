@@ -1,9 +1,10 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
 import { DATA_OFFICE, SESSION } from "@/mocks/catalogue-data";
 import { termProblems } from "@/features/catalogue/dictionary/termValues";
 import { renderAt, seriousViolations } from "@/test/render";
-import { stub } from "@/test/setup";
+import { server, stub } from "@/test/setup";
 
 describe("Dictionnaire de métadonnées (ADR 0038)", () => {
   it("se lit par tous, se filtre, et ne s'écrit pas sans le rôle Data Office, sans violation axe", async () => {
@@ -91,6 +92,35 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     expect(await within(again).findByRole("alert")).toHaveTextContent("existe déjà");
     await user.click(within(again).getByRole("button", { name: "Annuler" }));
     expect(screen.queryByRole("form", { name: "Nouveau terme" })).not.toBeInTheDocument();
+  });
+
+  it("place sous le champ en cause le refus du serveur", async () => {
+    stub.session = DATA_OFFICE;
+    server.use(
+      http.post("/api/metadata-terms", () =>
+        HttpResponse.json(
+          {
+            type: "about:blank",
+            title: "Requête invalide",
+            status: 422,
+            errors: [{ field: "labelFr", code: "SIZE" }],
+          },
+          { status: 422, headers: { "Content-Type": "application/problem+json" } },
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    renderAt("/catalogue/dictionnaire");
+    await user.click(await screen.findByRole("button", { name: "Nouveau terme" }));
+    const form = screen.getByRole("form", { name: "Nouveau terme" });
+    await user.type(within(form).getByLabelText(/^Nom technique/), "nickname");
+    await user.type(within(form).getByLabelText(/^Libellé français/), "Surnom");
+    await user.selectOptions(within(form).getByLabelText(/^Donnée personnelle/), "NONE");
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+
+    expect(await within(form).findByLabelText(/^Libellé français/)).toHaveAccessibleDescription(
+      /longueur hors limites/,
+    );
   });
 
   it("le Data Office modifie un terme à sa révision et le déprécie ; son code et son format ne changent pas", async () => {
