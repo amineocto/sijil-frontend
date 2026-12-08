@@ -885,7 +885,11 @@ export interface components {
             /** @description Code stable de l'erreur métier (ADR 0027 §2), absent pour une erreur de protocole */
             code?: string;
             correlationId?: string;
-            errors?: Record<string, never>[];
+            errors?: {
+                /** @description Champ refusé ; pour une définition, `definition` suivi du pointeur JSON */
+                field: string;
+                code: string;
+            }[];
         };
     };
     responses: {

@@ -1,8 +1,11 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 2.4.1
+  version: 2.4.2
   description: |
+    2.4.2 : chaque élément de `Problem.errors` porte `field` et `code`, comme dans les contrats
+    des applications dont le BFF relaie les refus.
+
     2.4.1 : les erreurs d'une définition, du catalogue comme des jeux d'exigences, sont toutes
     nommées `definition` suivi du pointeur JSON (`definition/retention/policy`).
 
@@ -1392,4 +1395,9 @@ components:
         correlationId: { type: string }
         errors:
           type: array
-          items: { type: object }
+          items:
+            type: object
+            required: [field, code]
+            properties:
+              field: { type: string, description: "Champ refusé ; pour une définition, `definition` suivi du pointeur JSON" }
+              code: { type: string }
