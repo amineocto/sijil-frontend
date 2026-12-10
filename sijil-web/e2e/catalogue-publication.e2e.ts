@@ -18,7 +18,7 @@ test("un contributeur rédige et soumet, un réviseur approuve, le type est publ
   await expect(page.getByRole("link", { name: "File de revue" })).toHaveCount(0);
 
   await page.goto("/catalogue/revues?demo=reviewer");
-  await page.getByRole("link", { name: "CIN v2" }).click();
+  await page.getByRole("link", { name: "Carte d'identité nationale" }).click();
   await expect(
     page
       .getByRole("table", { name: "Champs modifiés" })
@@ -31,8 +31,8 @@ test("un contributeur rédige et soumet, un réviseur approuve, le type est publ
   await expect(page.getByRole("status")).toContainText("Publié");
 
   await page.getByRole("link", { name: "Retour à la file de revue" }).click();
-  await expect(page.getByRole("link", { name: "SALARY_CERTIFICATE v2" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "CIN v2" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Attestation de salaire" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Carte d'identité nationale" })).toHaveCount(0);
   await page.goto("/catalogue/types/CIN");
   const latest = page.getByRole("row").nth(1);
   await expect(latest).toContainText("v2");

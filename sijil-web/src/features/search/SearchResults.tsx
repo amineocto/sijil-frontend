@@ -3,7 +3,8 @@ import { EmptyState } from "@/shared/ui/states";
 import { folderPath } from "@/shared/paths";
 import { formatDate, PARTY_TYPE_LABELS, SENSITIVITY_LABELS } from "@/shared/labels";
 import type { FullTextItem, FullTextPage } from "@/shared/types";
-import { Table, Tag, Td, TextLink, Th, type TagVariant } from "@/shared/ui";
+import { Tag, TextLink, type TagVariant } from "@/shared/ui";
+import { DataTable } from "@/shared/ui/page";
 import { CodeIcon, SENSITIVITY_ICONS, TypeIcon } from "@/shared/ui/icons";
 import { PartyAvatar } from "@/shared/ui/PartyAvatar";
 import { FOCUS_RING } from "@/shared/ui/focus";
@@ -59,62 +60,63 @@ export function SearchResults({
           ))}
         </ul>
       )}
-      <Table aria-label="Documents trouvés en plein texte">
-        <thead>
-          <tr>
-            <Th scope="col">Document</Th>
-            <Th scope="col">Dossier</Th>
-            <Th scope="col">Statut</Th>
-            <Th scope="col" className="max-md:hidden">
-              Confidentialité
-            </Th>
-            <Th scope="col" className="max-md:hidden">
-              Déposé le
-            </Th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((d) => (
-            <tr key={d.id} className="hover:bg-gray-50">
-              <Td>
-                <span className="flex items-center gap-3">
-                  <span
-                    data-type-icon={d.type.code}
-                    className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700"
-                  >
-                    <TypeIcon code={d.type.code} />
-                  </span>
-                  <span className="flex min-w-0 flex-col">
-                    {d.source.sijilId ? (
-                      <TextLink to={`/documents/${d.source.sijilId}`}>{d.type.label}</TextLink>
-                    ) : (
-                      d.type.label
-                    )}
-                    {d.version !== undefined && (
-                      <span className="text-xs text-gray-600">Version {d.version}</span>
-                    )}
-                  </span>
-                </span>
-              </Td>
-              <Td>
-                <HolderFolder parties={d.parties} />
-              </Td>
-              <Td>
-                <StatusTag item={d} />
-              </Td>
-              <Td className="max-md:hidden">
-                <span className="inline-flex items-center gap-1.5 text-sm text-gray-700">
-                  <CodeIcon icons={SENSITIVITY_ICONS} code={d.sensitivity} />
-                  {SENSITIVITY_LABELS[d.sensitivity] ?? d.sensitivity}
-                </span>
-              </Td>
-              <Td className="max-md:hidden">{formatDate(d.createdAt)}</Td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+      <DataTable
+        label="Documents trouvés en plein texte"
+        rows={items}
+        rowKey={(d) => d.id}
+        columns={[
+          { header: "Document", cell: (d) => <DocumentCell item={d} /> },
+          { header: "Dossier", cell: (d) => <HolderFolder parties={d.parties} /> },
+          { header: "Statut", cell: (d) => <StatusTag item={d} /> },
+          { header: "Confidentialité", cell: (d) => <Sensitivity item={d} /> },
+          { header: "Déposé le", cell: (d) => formatDate(d.createdAt) },
+        ]}
+        mobile={(d) => (
+          <div className="flex flex-col gap-2">
+            <DocumentCell item={d} />
+            <HolderFolder parties={d.parties} />
+            <div className="flex flex-wrap items-center gap-3 text-sm text-gray-700">
+              <StatusTag item={d} />
+              <Sensitivity item={d} />
+              <span>Déposé le {formatDate(d.createdAt)}</span>
+            </div>
+          </div>
+        )}
+      />
       <LoadMore more={hasMore} loading={loadingMore} failed={moreFailed} onMore={onMore} />
     </div>
+  );
+}
+
+function DocumentCell({ item: d }: { item: FullTextItem }) {
+  return (
+    <span className="flex items-center gap-3">
+      <span
+        data-type-icon={d.type.code}
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700"
+      >
+        <TypeIcon code={d.type.code} />
+      </span>
+      <span className="flex min-w-0 flex-col">
+        {d.source.sijilId ? (
+          <TextLink to={`/documents/${d.source.sijilId}`}>{d.type.label}</TextLink>
+        ) : (
+          d.type.label
+        )}
+        {d.version !== undefined && (
+          <span className="text-xs text-gray-600">Version {d.version}</span>
+        )}
+      </span>
+    </span>
+  );
+}
+
+function Sensitivity({ item: d }: { item: FullTextItem }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-sm text-gray-700">
+      <CodeIcon icons={SENSITIVITY_ICONS} code={d.sensitivity} />
+      {SENSITIVITY_LABELS[d.sensitivity] ?? d.sensitivity}
+    </span>
   );
 }
 

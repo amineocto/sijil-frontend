@@ -5,21 +5,7 @@ import { renderAt, seriousViolations } from "@/test/render";
 import { http, HttpResponse } from "msw";
 import { server, stub } from "@/test/setup";
 import { tourSettings } from "@/features/tour/seen";
-
-function narrowScreen(below: number) {
-  const spy = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => {
-    const max = /max-width: (\d+)px/.exec(query)?.[1];
-    return {
-      matches: max !== undefined && Number(max) >= below,
-      media: query,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-    } as unknown as MediaQueryList;
-  });
-  return () => {
-    spy.mockRestore();
-  };
-}
+import { narrowScreen } from "@/test/screen";
 
 describe("Coquille du poste CRC", () => {
   afterEach(() => {

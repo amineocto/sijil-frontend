@@ -3,6 +3,7 @@ import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server } from "@/test/setup";
+import { narrowScreen } from "@/test/screen";
 
 async function searchFromHeader(user: UserEvent, text: string) {
   const header = await screen.findByRole("search", { name: "Rechercher dans Sijil" });
@@ -12,6 +13,21 @@ async function searchFromHeader(user: UserEvent, text: string) {
 }
 
 describe("Recherche globale", () => {
+  it("présente les résultats en fiches sur un écran étroit, avec les mêmes informations", async () => {
+    const restore = narrowScreen(375);
+    onTestFinished(restore);
+    renderAt("/");
+    await searchFromHeader(userEvent.setup(), "carte");
+    const list = await screen.findByRole("list", { name: "Documents trouvés en plein texte" });
+    const cards = within(list).getAllByRole("listitem");
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toHaveTextContent("Sensible");
+    expect(
+      within(cards[0] as HTMLElement).getByRole("link", { name: "Client CLI-42" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
   it("cherche un texte dans tous les documents lisibles, sans partie, et mène au document et à son dossier", async () => {
     const query = new URLSearchParams();
     server.use(
