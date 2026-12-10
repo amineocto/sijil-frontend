@@ -1,4 +1,4 @@
-import { folderPath } from "@/features/folder/paths";
+import { folderPath } from "@/shared/paths";
 import { typeLabel } from "@/features/folder/folder";
 import { useTypeIndex } from "@/features/folder/typeIndex";
 import { useDomainLabel } from "@/shared/domains";

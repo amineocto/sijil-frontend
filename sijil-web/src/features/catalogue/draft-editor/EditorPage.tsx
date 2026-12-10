@@ -36,7 +36,7 @@ export function EditorPage() {
   });
   return (
     <Page
-      title={<>Brouillon du type {code}</>}
+      title={`Brouillon du type ${code}`}
       subtitle="La version publiée reste en vigueur pour les dépôts jusqu'à la publication de ce brouillon."
       width="wide"
     >

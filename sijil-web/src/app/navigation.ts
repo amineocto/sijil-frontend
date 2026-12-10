@@ -22,7 +22,6 @@ export interface NavItem {
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   tour: string;
-  end?: boolean;
   visible: (session: Session | undefined) => boolean;
 }
 
@@ -32,7 +31,6 @@ export const NAV: NavItem[] = [
     label: "Accueil",
     icon: HomeIcon,
     tour: "nav-home",
-    end: true,
     visible: (s) => canReadDocuments(s),
   },
   {
@@ -47,7 +45,6 @@ export const NAV: NavItem[] = [
     label: "Catalogue",
     icon: CatalogueIcon,
     tour: "nav-catalogue",
-    end: true,
     visible: (s) => canSeeCatalogue(s),
   },
   {
@@ -79,3 +76,13 @@ export const NAV: NavItem[] = [
     visible: (s) => canAdministerSharing(s),
   },
 ];
+
+function leadsTo(pathname: string, to: string): boolean {
+  return to === "/" || pathname === to || pathname.startsWith(`${to}/`);
+}
+
+export function currentItem(pathname: string, items: NavItem[]): NavItem | undefined {
+  return items
+    .filter((item) => leadsTo(pathname, item.to))
+    .sort((a, b) => b.to.length - a.to.length)[0];
+}

@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { EmptyState } from "@/shared/ui/states";
-import { folderPath } from "@/features/folder/paths";
+import { folderPath } from "@/shared/paths";
 import { formatDate, PARTY_TYPE_LABELS, SENSITIVITY_LABELS } from "@/shared/labels";
 import type { FullTextItem, FullTextPage } from "@/shared/types";
 import { Button, Notice, Table, Tag, Td, TextLink, Th, type TagVariant } from "@/shared/ui";

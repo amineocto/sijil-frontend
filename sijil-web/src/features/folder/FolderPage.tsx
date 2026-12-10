@@ -5,7 +5,7 @@ import { EmptyState } from "@/shared/ui/states";
 import { DocumentDrawer } from "@/features/folder/DocumentDrawer";
 import { FolderCompleteness } from "@/features/folder/FolderCompleteness";
 import { typeLabel, validity } from "@/features/folder/folder";
-import { folderPath, partyTypeOf } from "@/features/folder/paths";
+import { folderPath, partyTypeOf } from "@/shared/paths";
 import { rememberFolder } from "@/shared/recentFolders";
 import { useTypeIndex } from "@/features/folder/typeIndex";
 import { accessHeaders, type Access } from "@/shared/access";

@@ -19,6 +19,7 @@ import {
   SelectField,
   Table,
   Td,
+  TextLink,
   Th,
 } from "@/shared/ui";
 import { CodeIcon, FAMILY_ICONS } from "@/shared/ui/icons";
@@ -53,6 +54,14 @@ function Sheet({ sheet }: { sheet: Schemas["TypeSheet"] }) {
   const label = definition?.labels?.fr;
   return (
     <Page
+      documentTitle={label ?? `Type ${sheet.code}`}
+      breadcrumb={
+        <>
+          <TextLink to="/catalogue">Catalogue</TextLink>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page">{label ?? sheet.code}</span>
+        </>
+      }
       title={
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {label ?? `Type ${sheet.code}`}

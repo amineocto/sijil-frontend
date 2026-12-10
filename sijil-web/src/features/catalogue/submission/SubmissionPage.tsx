@@ -18,7 +18,7 @@ export function SubmissionPage() {
   });
   return (
     <Page
-      title={<>Soumission du type {code}</>}
+      title={`Soumission du type ${code}`}
       subtitle="Contrôles automatiques de la version, puis envoi en revue : personne ne publie seul son propre travail."
       width="wide"
     >

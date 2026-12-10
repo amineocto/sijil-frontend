@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { NavLink } from "react-router";
+import { useEffect, useRef, type ReactNode } from "react";
+import { NavLink, useLocation } from "react-router";
 import { NARROW, useMedia } from "@/shared/ui/media";
 
 export interface PageTab {
@@ -8,8 +8,28 @@ export interface PageTab {
   end?: boolean;
 }
 
+const APPLICATION = "Sijil";
+const FIRST_SCREEN = "default";
+
+function useScreenTitle(name: string | undefined) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shownPath = useRef<string | null>(null);
+  const { key, pathname } = useLocation();
+  useEffect(() => {
+    document.title = name ? `${name} — ${APPLICATION}` : APPLICATION;
+  }, [name]);
+  useEffect(() => {
+    const arrivedByNavigation = shownPath.current === null && key !== FIRST_SCREEN;
+    const changedScreen = shownPath.current !== null && shownPath.current !== pathname;
+    if (arrivedByNavigation || changedScreen) heading.current?.focus();
+    shownPath.current = pathname;
+  }, [key, pathname]);
+  return heading;
+}
+
 export function Page({
   title,
+  documentTitle,
   breadcrumb,
   subtitle,
   leading,
@@ -20,6 +40,7 @@ export function Page({
   children,
 }: {
   title: ReactNode;
+  documentTitle?: string;
   breadcrumb?: ReactNode;
   subtitle?: ReactNode;
   leading?: ReactNode;
@@ -29,6 +50,7 @@ export function Page({
   width?: "full" | "wide" | "narrow";
   children: ReactNode;
 }) {
+  const heading = useScreenTitle(documentTitle ?? (typeof title === "string" ? title : undefined));
   const bound = { full: "", wide: "mx-auto max-w-6xl", narrow: "mx-auto max-w-3xl" }[width];
   return (
     <div className="flex min-h-full flex-col">
@@ -47,7 +69,13 @@ export function Page({
           <div className="flex min-w-0 items-center gap-4">
             {leading}
             <div className="flex min-w-0 flex-col gap-1.5">
-              <h1 className="text-xl font-bold break-words text-gray-900 sm:text-2xl">{title}</h1>
+              <h1
+                ref={heading}
+                tabIndex={-1}
+                className="text-xl font-bold break-words text-gray-900 focus:outline-none sm:text-2xl"
+              >
+                {title}
+              </h1>
               {subtitle && (
                 <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
                   {subtitle}

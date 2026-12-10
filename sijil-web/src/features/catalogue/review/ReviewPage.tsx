@@ -43,11 +43,7 @@ export function ReviewPage() {
   });
   return (
     <Page
-      title={
-        <>
-          Revue du type {code}, version {version}
-        </>
-      }
+      title={`Revue du type ${code}, version ${String(version)}`}
       subtitle="Différences avec la version publiée, puis votre décision."
       width="wide"
     >

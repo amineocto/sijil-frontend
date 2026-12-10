@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from "react";
 import { Avatar } from "@awb/ui";
 import awbLogo from "@awb-logo";
-import { NavLink, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useCollapsedMenu } from "@/app/menu";
 import { GlobalSearch } from "@/features/search/GlobalSearch";
 import { hasSeenTour, markTourSeen, tourSettings } from "@/features/tour/seen";
@@ -12,7 +12,7 @@ import { canReadDocuments, useSession, type Session } from "@/shared/session";
 import { Drawer } from "@/shared/ui/Drawer";
 import { CompassIcon, ChevronIcon, LogoutIcon } from "@/shared/ui/icons";
 import { COMPACT, useMedia } from "@/shared/ui/media";
-import { NAV } from "@/app/navigation";
+import { currentItem, NAV } from "@/app/navigation";
 
 const GuidedTour = lazy(() => import("@/features/tour/GuidedTour"));
 
@@ -169,6 +169,9 @@ function Menu({
   session: Session | undefined;
   expanded: boolean;
 }) {
+  const { pathname } = useLocation();
+  const items = NAV.filter((item) => item.visible(session));
+  const current = currentItem(pathname, items);
   return (
     <nav
       id={id}
@@ -176,18 +179,18 @@ function Menu({
       className="flex-1 overflow-x-hidden overflow-y-auto p-3"
     >
       <ul className="flex flex-col gap-1">
-        {NAV.filter((item) => item.visible(session)).map((item) => (
+        {items.map((item) => (
           <li key={item.to}>
-            <NavLink
+            <Link
               to={item.to}
-              end={item.end ?? false}
+              aria-current={item === current ? "page" : undefined}
               data-tour={id ? item.tour : undefined}
               title={expanded ? undefined : item.label}
               className={`flex h-12 w-full items-center gap-3 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:outline-none aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-700 ${expanded ? "px-4" : "justify-center"}`}
             >
               <item.icon className="size-5 shrink-0" />
               <span className={expanded ? "truncate" : "sr-only"}>{item.label}</span>
-            </NavLink>
+            </Link>
           </li>
         ))}
       </ul>

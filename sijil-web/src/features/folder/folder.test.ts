@@ -1,6 +1,6 @@
 import { document } from "@/mocks/data";
 import { groupByFamily, typeLabel, validity } from "./folder";
-import { folderPath, partyTypeOf } from "./paths";
+import { folderPath, partyTypeOf } from "@/shared/paths";
 
 const TODAY = new Date("2026-11-24T10:00:00Z");
 const expiring = (date: string) => document("d", "eer", "STANDARD", { expirationDate: date });

@@ -1,6 +1,6 @@
 import type { ComponentType, SVGProps } from "react";
 import { Link, Navigate } from "react-router";
-import { folderPath } from "@/features/folder/paths";
+import { folderPath } from "@/shared/paths";
 import { formatDate, PARTY_TYPE_LABELS } from "@/shared/labels";
 import { recentFolders } from "@/shared/recentFolders";
 import {

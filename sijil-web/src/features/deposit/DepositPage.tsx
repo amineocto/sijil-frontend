@@ -5,6 +5,7 @@ import { EmptyState, LoadingState } from "@/shared/ui/states";
 import { api, call, isApiError } from "@/shared/api";
 import { sendFile } from "@/shared/deposit";
 import { PARTY_OPTIONS } from "@/shared/labels";
+import { useFolderTrail } from "@/features/deposit/folderTrail";
 import { fieldsOf, toMetadata } from "@/shared/metadata";
 import { MetadataFields } from "@/shared/MetadataFields";
 import { Page, Section } from "@/shared/ui/page";
@@ -31,6 +32,7 @@ import { MutationError } from "@/shared/MutationError";
 
 export function DepositPage() {
   const session = useSession();
+  const trail = useFolderTrail();
   const [code, setCode] = useState<string | null>(null);
   const types = useQuery({
     queryKey: queryKeys.publishedTypes,
@@ -52,6 +54,7 @@ export function DepositPage() {
   return (
     <Page
       title="Déposer un document"
+      breadcrumb={trail}
       subtitle="Le document passe en quarantaine (antivirus, format, empreinte), puis devient consultable."
       width="wide"
     >
