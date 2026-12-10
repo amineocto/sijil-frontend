@@ -1,6 +1,4 @@
 import {
-  useId,
-  useState,
   type HTMLAttributes,
   type ReactNode,
   type TableHTMLAttributes,
@@ -199,79 +197,5 @@ export function CodeBlock({ children, ...props }: HTMLAttributes<HTMLPreElement>
     >
       {children}
     </pre>
-  );
-}
-
-export interface Tab {
-  id: string;
-  label: ReactNode;
-  content: ReactNode;
-  description?: string;
-}
-
-export function Tabs({
-  tabs,
-  label,
-  keepMounted = false,
-  selected: chosen,
-  onSelect,
-}: {
-  tabs: Tab[];
-  label: string;
-  keepMounted?: boolean;
-  selected?: string;
-  onSelect?: (id: string) => void;
-}) {
-  const [own, setOwn] = useState(tabs[0]?.id);
-  const selected = chosen ?? own;
-  const setSelected = onSelect ?? setOwn;
-  const prefix = useId();
-  return (
-    <div>
-      <div
-        role="tablist"
-        aria-label={label}
-        className="flex w-full overflow-x-auto border-b border-gray-200 [scrollbar-width:none]"
-      >
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            id={`${prefix}-${tab.id}`}
-            aria-selected={selected === tab.id}
-            aria-controls={`${prefix}-${tab.id}-panneau`}
-            aria-describedby={tab.description ? `${prefix}-${tab.id}-aide` : undefined}
-            onClick={() => {
-              setSelected(tab.id);
-            }}
-            className="-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 border-transparent px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-gray-600 transition-colors hover:border-orange-500 hover:bg-orange-50 hover:text-orange-700 aria-selected:border-orange-700 aria-selected:text-orange-700"
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      {tabs
-        .filter((tab) => tab.description)
-        .map((tab) => (
-          <span key={tab.id} id={`${prefix}-${tab.id}-aide`} hidden>
-            {tab.description}
-          </span>
-        ))}
-      {tabs
-        .filter((tab) => keepMounted || tab.id === selected)
-        .map((tab) => (
-          <div
-            key={tab.id}
-            role="tabpanel"
-            id={`${prefix}-${tab.id}-panneau`}
-            aria-labelledby={`${prefix}-${tab.id}`}
-            hidden={selected !== tab.id}
-            className="mt-4 flex flex-col gap-4"
-          >
-            {tab.content}
-          </div>
-        ))}
-    </div>
   );
 }

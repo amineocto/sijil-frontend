@@ -10,7 +10,7 @@ import {
 import { MetadataEditor } from "@/features/catalogue/draft-editor/rubrics/metadata";
 import { FAMILY_LABELS } from "@/features/folder/folder";
 import { PARTY_TYPE_LABELS, SENSITIVITY_LABELS } from "@/shared/labels";
-import { Notice, SelectField, Tabs, TextAreaField, TextField } from "@/shared/ui";
+import { Notice, SelectField, TabErrorCount, Tabs, TextAreaField, TextField } from "@/shared/ui";
 import { CodeIcon, RUBRIC_ICONS } from "@/shared/ui/icons";
 import { ProcessingEditor } from "@/features/catalogue/draft-editor/rubrics/ProcessingEditor";
 import { StorageEditor } from "@/features/catalogue/draft-editor/rubrics/StorageEditor";
@@ -54,14 +54,7 @@ export function Rubrics({
               {pending?.has(rubric.id) && count === 0 && (
                 <span className="size-2 rounded-full bg-yellow-500" aria-hidden="true" />
               )}
-              {count > 0 && (
-                <span
-                  className="rounded-full bg-red-100 px-2 text-xs text-red-700"
-                  aria-label={`${String(count)} erreur(s)`}
-                >
-                  {count}
-                </span>
-              )}
+              {count > 0 && <TabErrorCount count={count} />}
             </>
           ),
           content: (

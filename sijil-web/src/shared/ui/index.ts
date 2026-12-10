@@ -1,6 +1,7 @@
 export { Button, type ButtonProps, type ButtonVariant } from "@/shared/ui/Button";
 export { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 export { DateField } from "@/shared/ui/DateField";
+export { TabErrorCount, Tabs, type Tab } from "@/shared/ui/Tabs";
 export { FormButtons } from "@/shared/ui/FormButtons";
 export { EmptyState, ErrorState, LoadingState } from "@/shared/ui/states";
 export { ToggleButton } from "@/shared/ui/ToggleButton";
@@ -24,10 +25,8 @@ export {
   Table,
   Tag,
   Td,
-  Tabs,
   TextLink,
   Th,
-  type Tab,
   type TagVariant,
   type Tone,
 } from "@/shared/ui/layout";
