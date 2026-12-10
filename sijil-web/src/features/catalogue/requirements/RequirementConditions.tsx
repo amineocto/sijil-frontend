@@ -1,10 +1,9 @@
 import { useId, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { ChipsField } from "@/shared/ui/ChipsField";
-import { api, call } from "@/shared/api";
 import { Button, TextField } from "@/shared/ui";
 import { AddIcon } from "@/shared/ui/icons";
 import type { Definition, Scalar } from "@/features/catalogue/requirements/requirementSet";
+import { useRequirementSets } from "@/shared/requirementSets";
 
 export function Conditions({
   when,
@@ -97,10 +96,7 @@ export function Conditions({
 }
 
 function useContextFields(): string[] {
-  const sets = useQuery({
-    queryKey: ["requirement-sets"],
-    queryFn: () => call(api.GET("/api/requirement-sets", {})),
-  });
+  const sets = useRequirementSets();
   const fields = new Set<string>();
   for (const set of (sets.data ?? []) as { definition?: Definition }[]) {
     for (const r of set.definition?.requirements ?? []) {

@@ -1,6 +1,9 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
 import { renderAt, seriousViolations } from "@/test/render";
+import { server } from "@/test/setup";
+import { isEvaluable } from "@/shared/requirementSets";
 
 async function openPanel() {
   const user = userEvent.setup();
@@ -50,5 +53,53 @@ describe("Panneau complétude (L7-05)", () => {
     const toAsk = screen.getByRole("list", { name: "Pièces à demander" });
     expect(toAsk).toHaveTextContent("CIN ou PASSPORT");
     expect(screen.getByText(/Dossier incomplet/)).toBeVisible();
+  });
+
+  it("dit que la liste des jeux n'a pas pu être lue, avec sa référence", async () => {
+    server.use(
+      http.get("/api/requirement-sets", () =>
+        HttpResponse.json(
+          { title: "Bad Gateway", status: 502 },
+          { status: 502, headers: { "X-Correlation-Id": "corr-jeux" } },
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    renderAt("/");
+    await user.click(await screen.findByRole("link", { name: /Complétude d.un dossier/ }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Jeux d'exigences indisponibles");
+    expect(alert).toHaveTextContent("corr-jeux");
+    expect(screen.queryByText(/Aucun jeu/)).not.toBeInTheDocument();
+  });
+
+  it("demande de choisir un jeu quand aucun n'est publié", async () => {
+    server.use(http.get("/api/requirement-sets", () => HttpResponse.json([])));
+    const user = userEvent.setup();
+    renderAt("/");
+    await user.click(await screen.findByRole("link", { name: /Complétude d.un dossier/ }));
+    await user.type(await screen.findByLabelText("Identifiant de la partie 1"), "P0012345");
+    await user.click(screen.getByRole("button", { name: "Évaluer la complétude" }));
+    expect(
+      await screen.findByRole("combobox", { name: "Jeu d'exigences" }),
+    ).toHaveAccessibleDescription(expect.stringContaining("Choisissez un jeu d'exigences"));
+  });
+
+  it("prend un client par défaut et décrit le contexte par critère et valeur", async () => {
+    const { user } = await openPanel();
+    expect(screen.getByRole("combobox", { name: "Partie 1" })).toHaveValue("CUSTOMER");
+    expect(document.body).not.toHaveTextContent(/=/);
+    await user.click(screen.getByRole("button", { name: "Ajouter un critère" }));
+    await user.type(screen.getByRole("textbox", { name: "Critère 1" }), "segment");
+    await user.type(screen.getByRole("textbox", { name: "Valeur du critère 1" }), "EMPLOYEE");
+    await user.click(screen.getByRole("button", { name: "Évaluer la complétude" }));
+    expect(await screen.findByRole("table", { name: "État des exigences" })).toBeVisible();
+  });
+
+  it("tient pour évaluable un jeu publié, ou un brouillon qui suit une version publiée", () => {
+    expect(isEvaluable({ status: "PUBLISHED", version: 1 })).toBe(true);
+    expect(isEvaluable({ status: "REPLACED", version: 1 })).toBe(true);
+    expect(isEvaluable({ status: "DRAFT", version: 2 })).toBe(true);
+    expect(isEvaluable({ status: "DRAFT", version: 1 })).toBe(false);
   });
 });

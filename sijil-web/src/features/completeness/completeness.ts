@@ -29,29 +29,26 @@ export function evaluate(request: CompletenessRequest): Promise<CompletenessResu
   return call(api.POST("/api/completeness-evaluations", { body: request }));
 }
 
-export function contextProblem(text: string): string | undefined {
-  const bad = text
-    .split("\n")
-    .map((line, i) => ({ line: line.trim(), n: i + 1 }))
-    .filter(({ line }) => line !== "")
-    .filter(({ line }) => {
-      const [key, ...rest] = line.split("=");
-      return !/^[a-zA-Z][a-zA-Z0-9]{0,31}$/.test(key?.trim() ?? "") || !rest.join("=").trim();
-    })
-    .map(({ n }) => n);
-  return bad.length
-    ? `Ligne${bad.length > 1 ? "s" : ""} ${bad.join(", ")} : écrivez clé=valeur, par exemple segment=EMPLOYEE`
-    : undefined;
+export interface Criterion {
+  name: string;
+  value: string;
 }
 
-export function parseContext(text: string): Record<string, string> {
-  const context: Record<string, string> = {};
-  for (const line of text.split("\n")) {
-    const [key, ...rest] = line.split("=");
-    const value = rest.join("=").trim();
-    if (key?.trim() && value) context[key.trim()] = value;
-  }
-  return context;
+const CRITERION_NAME = /^[a-zA-Z][a-zA-Z0-9]{0,31}$/;
+
+export function criterionProblem({ name, value }: Criterion): string | undefined {
+  if (!name.trim() && !value.trim()) return undefined;
+  if (!CRITERION_NAME.test(name.trim()))
+    return "Nom de critère : une lettre puis des lettres ou chiffres, 32 au plus";
+  return value.trim() ? undefined : "Indiquez la valeur du critère";
+}
+
+export function toContext(criteria: Criterion[]): Record<string, string> {
+  return Object.fromEntries(
+    criteria
+      .filter((c) => c.name.trim() && c.value.trim())
+      .map((c) => [c.name.trim(), c.value.trim()]),
+  );
 }
 
 export function partyLabel(party: CompletenessParty | null | undefined): string {

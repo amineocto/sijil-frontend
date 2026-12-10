@@ -8,7 +8,8 @@ import {
 } from "@/features/completeness/completeness";
 import { useRequirementSetChoice } from "@/features/completeness/requirementSetChoice";
 import type { PartyType } from "@/shared/types";
-import { Button, Heading, Notice, Panel, ProgressBar, SelectField } from "@/shared/ui";
+import { Button, Heading, Notice, Panel, ProgressBar } from "@/shared/ui";
+import { RequirementSetSelect } from "@/features/completeness/RequirementSetSelect";
 import { MutationError } from "@/shared/MutationError";
 
 export function score(result: CompletenessResult): { satisfied: number; total: number } {
@@ -27,7 +28,8 @@ export function FolderCompleteness({
   partyType: PartyType;
   partyId: string;
 }) {
-  const { pending, published, code, choose } = useRequirementSetChoice();
+  const choice = useRequirementSetChoice();
+  const { code } = choice;
   const [detail, setDetail] = useState(false);
   const run = useMutation({ mutationFn: evaluate });
   const { mutate } = run;
@@ -52,17 +54,12 @@ export function FolderCompleteness({
       <Panel className="flex flex-col gap-4">
         <Heading level={3}>Complétude du dossier</Heading>
         <div className="max-w-md">
-          <SelectField
-            label="Jeu d'exigences"
+          <RequirementSetSelect
+            choice={choice}
             description="Le dossier est vérifié dès qu'un jeu est choisi ; le dernier choix est retenu."
-            {...(pending ? { placeholder: "Chargement…" } : {})}
-            {...(!pending && published.length === 0 ? { placeholder: "Aucun jeu publié" } : {})}
-            options={published.map((s) => ({ value: s.code, label: s.definition.label }))}
-            value={code ?? ""}
-            onChange={(e) => {
-              if (!e.currentTarget.value) return;
+            onChoose={(next) => {
               setDetail(false);
-              choose(e.currentTarget.value);
+              choice.choose(next);
             }}
           />
         </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { api, call } from "@/shared/api";
+import { isEvaluable, useRequirementSets } from "@/shared/requirementSets";
+import { unlessStorageIsUnavailable } from "@/shared/storage";
 
 const LAST_CHOICE = "sijil.completeness.requirementSet";
 
@@ -12,31 +12,24 @@ function remembered(): string | null {
   }
 }
 
-function remember(code: string) {
-  try {
-    localStorage.setItem(LAST_CHOICE, code);
-  } catch {
-    return;
-  }
-}
-
 export function useRequirementSetChoice() {
   const [chosen, setChosen] = useState<string | null>(remembered);
-  const sets = useQuery({
-    queryKey: ["requirement-sets"],
-    queryFn: () => call(api.GET("/api/requirement-sets", {})),
-  });
+  const sets = useRequirementSets();
   const published = (sets.data ?? [])
-    .filter((s) => s.status !== "DRAFT" || s.version > 1)
+    .filter(isEvaluable)
     .sort((a, b) => a.definition.label.localeCompare(b.definition.label, "fr"));
   const code = published.some((s) => s.code === chosen) ? chosen : (published[0]?.code ?? null);
   return {
     pending: sets.isPending,
+    error: sets.error,
+    retry: () => void sets.refetch(),
     published,
     code,
     choose: (next: string) => {
       setChosen(next);
-      remember(next);
+      unlessStorageIsUnavailable(() => {
+        localStorage.setItem(LAST_CHOICE, next);
+      });
     },
   };
 }

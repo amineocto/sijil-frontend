@@ -1,18 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
 import { EmptyState } from "@/shared/ui/states";
-import { api, call } from "@/shared/api";
 import { DataTable, Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { canContributeToCatalogue, useSession } from "@/shared/session";
 import { ButtonLink, TextLink } from "@/shared/ui";
 import { RequirementSetStateTag } from "@/shared/ui/stateTags";
+import { useRequirementSets } from "@/shared/requirementSets";
 
 export function RequirementSetsPage() {
   const session = useSession();
-  const sets = useQuery({
-    queryKey: ["requirement-sets"],
-    queryFn: () => call(api.GET("/api/requirement-sets", {})),
-  });
+  const sets = useRequirementSets();
   return (
     <Page
       title="Exigences documentaires"

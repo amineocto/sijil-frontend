@@ -21,6 +21,7 @@ import {
 import { CODE_HINT, idProblem, UPPER_CODE } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 import { MutationError } from "@/shared/MutationError";
+import { REQUIREMENT_SETS_KEY } from "@/shared/requirementSets";
 
 type RequirementSet = Schemas["RequirementSet"];
 
@@ -117,7 +118,7 @@ function Editor({
           ),
     onSuccess: (saved) => {
       setHasUnsavedChanges(false);
-      void queries.invalidateQueries({ queryKey: ["requirement-sets"] });
+      void queries.invalidateQueries({ queryKey: REQUIREMENT_SETS_KEY });
       opened(saved, "Brouillon enregistré.");
       void queries.invalidateQueries({ queryKey: ["requirement-set"] });
     },
@@ -135,7 +136,7 @@ function Editor({
     onSuccess: (published) => {
       opened(published, "Version publiée.");
       void queries.invalidateQueries({ queryKey: ["requirement-set"] });
-      void queries.invalidateQueries({ queryKey: ["requirement-sets"] });
+      void queries.invalidateQueries({ queryKey: REQUIREMENT_SETS_KEY });
     },
   });
   const simulate = useMutation({ mutationFn: evaluate });

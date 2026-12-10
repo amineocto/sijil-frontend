@@ -1,20 +1,18 @@
 import { useState } from "react";
 import {
-  contextProblem,
-  parseContext,
+  criterionProblem,
+  toContext,
   ROLE_LABELS,
+  type Criterion,
   type CompletenessParty,
   type CompletenessRequest,
 } from "@/features/completeness/completeness";
-import { Button, DateField, SelectField, TextAreaField, TextField } from "@/shared/ui";
+import { Button, DateField, SelectField, TextField } from "@/shared/ui";
+import { CriteriaFields } from "@/features/completeness/CriteriaFields";
+import { PARTY_OPTIONS } from "@/shared/labels";
 import { at, EXTERNAL_ID, EXTERNAL_ID_HINT, idProblem, isIsoDate } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 
-const KINDS = [
-  { value: "CUSTOMER", label: "Client" },
-  { value: "PERSON", label: "Personne" },
-  { value: "ACCOUNT", label: "Compte" },
-];
 const ROLES = Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }));
 
 type Evaluation = Pick<CompletenessRequest, "parties" | "context" | "evaluationDate">;
@@ -27,9 +25,10 @@ interface EvaluationFormProps {
 
 export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFormProps) {
   const [parties, setParties] = useState<CompletenessParty[]>([
-    { kind: "PERSON", externalId: "", role: "HOLDER" },
+    { kind: "CUSTOMER", externalId: "", role: "HOLDER" },
   ]);
-  const [context, setContext] = useState("");
+  const [criteria, setCriteria] = useState<Criterion[]>([]);
+  const criteriaProblems = criteria.map(criterionProblem);
   const [date, setDate] = useState("");
   const update = (index: number, change: Partial<CompletenessParty>) => {
     setParties(parties.map((p, i) => (i === index ? { ...p, ...change } : p)));
@@ -47,7 +46,11 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
       }),
     ),
     ...at("parties", complete.length === 0 ? "Indiquez au moins une partie" : undefined),
-    ...at("context", contextProblem(context)),
+    ...Object.fromEntries(
+      criteriaProblems.flatMap((problem, i) =>
+        problem ? [[`criterion${String(i)}`, problem]] : [],
+      ),
+    ),
     ...at("date", date && !isIsoDate(date) ? "Date invalide" : undefined),
   };
   const {
@@ -70,7 +73,7 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
         }
         onSubmit({
           parties: complete.map((p) => ({ ...p, externalId: p.externalId.trim() })),
-          context: parseContext(context),
+          context: toContext(criteria),
           ...(date ? { evaluationDate: date } : {}),
         });
       }}
@@ -80,7 +83,7 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
           <div key={index} className="grid gap-4 md:grid-cols-3">
             <SelectField
               label={`Partie ${String(index + 1)}`}
-              options={KINDS}
+              options={PARTY_OPTIONS}
               value={party.kind}
               onChange={(event) => {
                 update(index, { kind: event.currentTarget.value as CompletenessParty["kind"] });
@@ -115,21 +118,16 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
             variant="ghost"
             disabled={parties.length >= 10}
             onClick={() => {
-              setParties([...parties, { kind: "PERSON", externalId: "", role: "CO_HOLDER" }]);
+              setParties([...parties, { kind: "CUSTOMER", externalId: "", role: "CO_HOLDER" }]);
             }}
           >
             Ajouter une partie
           </Button>
         </div>
-        <TextAreaField
-          label="Contexte du dossier"
-          description="Une condition par ligne, par exemple segment=EMPLOYEE"
-          rows={2}
-          error={checked ? problems["context"] : undefined}
-          value={context}
-          onChange={(event) => {
-            setContext(event.currentTarget.value);
-          }}
+        <CriteriaFields
+          criteria={criteria}
+          problems={checked ? criteriaProblems : []}
+          onChange={setCriteria}
         />
         <DateField
           label="Date d'évaluation"
