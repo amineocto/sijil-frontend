@@ -1,4 +1,4 @@
-import { CSRF_HEADER, readCsrfToken } from "@sijil/ui-kit";
+import { CSRF_HEADER, readCsrfToken } from "@/shared/http/csrf";
 import { navigation } from "@/shared/api";
 import { forgetRecentFolders } from "@/shared/recentFolders";
 

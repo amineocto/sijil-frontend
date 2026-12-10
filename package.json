@@ -1,9 +1,8 @@
 {
   "name": "sijil-frontend",
   "private": true,
-  "description": "Sijil : front unique sijil-web et kit d'interface, séparés du dépôt backend sijil-kit",
+  "description": "Sijil : front unique sijil-web, séparé du dépôt backend sijil-kit",
   "workspaces": [
-    "ui-kit",
     "sijil-web"
   ],
   "engines": {

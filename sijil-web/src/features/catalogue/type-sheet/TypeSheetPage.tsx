@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router";
-import { ErrorState } from "@sijil/ui-kit";
+import { ErrorState } from "@/shared/ui/states";
 import { api, call, isApiError, type Schemas } from "@/shared/api";
 import { Page, Section } from "@/shared/ui/page";
 import { familyLabel } from "@/features/folder/folder";

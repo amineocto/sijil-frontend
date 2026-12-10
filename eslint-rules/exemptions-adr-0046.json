@@ -1,17 +1,4 @@
 {
   "length": [],
-  "comments": [
-    "ui-kit/src/components/EmptyState.tsx",
-    "ui-kit/src/components/ErrorState.tsx",
-    "ui-kit/src/components/Heading.tsx",
-    "ui-kit/src/components/LoadingState.tsx",
-    "ui-kit/src/components/states.test.tsx",
-    "ui-kit/src/http/ApiError.ts",
-    "ui-kit/src/http/apiFetch.ts",
-    "ui-kit/src/http/csrf.ts",
-    "ui-kit/src/i18n/messages.ts",
-    "ui-kit/src/test-setup.ts",
-    "ui-kit/src/theme/direction.ts",
-    "ui-kit/src/theme/theme.test.ts"
-  ]
+  "comments": []
 }

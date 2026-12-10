@@ -1,5 +1,6 @@
 import createClient from "openapi-fetch";
-import { ApiError, csrfMiddleware, networkError } from "@sijil/ui-kit";
+import { ApiError, networkError } from "@/shared/http/ApiError";
+import { csrfMiddleware } from "@/shared/http/csrf";
 import type { components, paths } from "@/api/schema";
 import { unlessStorageIsUnavailable } from "@/shared/storage";
 

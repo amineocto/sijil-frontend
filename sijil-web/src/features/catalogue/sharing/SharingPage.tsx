@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { EmptyState, LoadingState } from "@sijil/ui-kit";
+import { EmptyState, LoadingState } from "@/shared/ui/states";
 import { api, call, isApiError, type Schemas } from "@/shared/api";
 import { formatDate } from "@/shared/labels";
 import { DataTable, Page } from "@/shared/ui/page";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ErrorState } from "@sijil/ui-kit";
+import { ErrorState } from "@/shared/ui/states";
 import { api, call, isApiError, type Schemas } from "@/shared/api";
 import { canContributeToCatalogue, useSession } from "@/shared/session";
 import { Button, Heading, Notice, Panel, TextAreaField } from "@/shared/ui";

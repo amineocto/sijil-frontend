@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { LoadingState } from "@sijil/ui-kit";
+import { LoadingState } from "@/shared/ui/states";
 import { api, call, isApiError } from "@/shared/api";
 import { Notice } from "@/shared/ui";
 import { Drawer } from "@/shared/ui/Drawer";

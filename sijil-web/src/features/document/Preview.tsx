@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ErrorState, LoadingState, networkError } from "@sijil/ui-kit";
+import { ErrorState, LoadingState } from "@/shared/ui/states";
+import { networkError } from "@/shared/http/ApiError";
 import { accessHeaders, type Access } from "@/shared/access";
 import type { DocumentView } from "@/shared/types";
 import { Button, Muted } from "@/shared/ui";

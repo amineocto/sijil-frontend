@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { http, HttpResponse } from "msw";
-import { ApiError } from "@sijil/ui-kit";
+import { ApiError } from "@/shared/http/ApiError";
 import { accessHeaders } from "@/shared/access";
 import { api, call, callWithETag, isApiError } from "@/shared/api";
 import { formatSize, statusLabel } from "@/shared/labels";

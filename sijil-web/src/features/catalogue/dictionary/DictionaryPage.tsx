@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { EmptyState } from "@sijil/ui-kit";
+import { EmptyState } from "@/shared/ui/states";
 import { DataTable, Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { canGovernDictionary, useSession } from "@/shared/session";

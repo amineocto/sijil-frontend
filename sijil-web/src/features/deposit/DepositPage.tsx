@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
-import { EmptyState, LoadingState } from "@sijil/ui-kit";
+import { EmptyState, LoadingState } from "@/shared/ui/states";
 import { api, call, isApiError } from "@/shared/api";
 import { sendFile } from "@/shared/deposit";
 import { PARTY_OPTIONS } from "@/shared/labels";

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ErrorState, LoadingState } from "@sijil/ui-kit";
+import { ErrorState, LoadingState } from "@/shared/ui/states";
 import { isApiError } from "@/shared/api";
 
 interface QueryStateProps<T> {

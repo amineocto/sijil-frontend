@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router";
-import { ErrorState } from "@sijil/ui-kit";
+import { ErrorState } from "@/shared/ui/states";
 import { api, call, isApiError, type Schemas } from "@/shared/api";
 import { STATUS_LABELS } from "@/features/catalogue/shared/labels";
 import { Page } from "@/shared/ui/page";

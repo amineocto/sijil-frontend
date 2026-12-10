@@ -1,12 +1,8 @@
-import { messages } from "../i18n/messages";
-
-/** Erreur de champ publiée dans `errors[]` d'un Problem Details. */
 export interface FieldError {
   field: string;
   code: string;
 }
 
-/** Corps Problem Details (RFC 9457) tel que produit par `api-commons`. */
 export interface ProblemDetails {
   type?: string;
   title?: string;
@@ -17,7 +13,9 @@ export interface ProblemDetails {
   errors?: FieldError[];
 }
 
-/** Erreur d'appel au BFF, prête à être affichée (message, référence, erreurs par champ). */
+export const UNEXPECTED_ERROR = "Une erreur inattendue est survenue.";
+const UNREACHABLE_SERVICE = "Le service est injoignable. Vérifiez votre connexion puis réessayez.";
+
 export class ApiError extends Error {
   readonly status: number;
   readonly type: string | undefined;
@@ -25,7 +23,7 @@ export class ApiError extends Error {
   readonly fieldErrors: readonly FieldError[];
 
   constructor(status: number, problem: ProblemDetails, correlationId?: string) {
-    super(problem.detail ?? problem.title ?? messages.unexpectedError);
+    super(problem.detail ?? problem.title ?? UNEXPECTED_ERROR);
     this.name = "ApiError";
     this.status = status;
     this.type = problem.type;
@@ -33,7 +31,6 @@ export class ApiError extends Error {
     this.fieldErrors = problem.errors ?? [];
   }
 
-  /** Erreurs regroupées par champ, pour un formulaire (React Hook Form `setError`). */
   errorsByField(): Record<string, string[]> {
     const byField: Record<string, string[]> = {};
     for (const { field, code } of this.fieldErrors) {
@@ -43,7 +40,6 @@ export class ApiError extends Error {
   }
 }
 
-/** Erreur réseau : le BFF n'a pas répondu (statut 0). */
 export function networkError(): ApiError {
-  return new ApiError(0, { detail: messages.networkError });
+  return new ApiError(0, { detail: UNREACHABLE_SERVICE });
 }

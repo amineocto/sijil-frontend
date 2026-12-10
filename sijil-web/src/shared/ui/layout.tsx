@@ -12,17 +12,21 @@ import { twMerge } from "tailwind-merge";
 
 export function Heading({
   level = 2,
+  id,
   children,
   className,
 }: {
   level?: 2 | 3 | 4;
+  id?: string;
   children: ReactNode;
   className?: string;
 }) {
   const Tag = `h${String(level)}` as "h2" | "h3" | "h4";
   const size = { 2: "text-2xl", 3: "text-lg", 4: "text-base" }[level];
   return (
-    <Tag className={twMerge(`${size} font-semibold text-gray-900`, className)}>{children}</Tag>
+    <Tag id={id} className={twMerge(`${size} font-semibold text-gray-900`, className)}>
+      {children}
+    </Tag>
   );
 }
 

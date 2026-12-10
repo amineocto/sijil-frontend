@@ -1,4 +1,4 @@
-# Sijil frontend : front unique sijil-web et kit d'interface (ADR 0032, 0037).
+# Sijil frontend : front unique sijil-web (ADR 0032, 0037).
 # Le backend vit dans le dépôt voisin sijil-kit (BFF, API, contrats).
 .DEFAULT_GOAL := help
 .PHONY: help ci install secrets vulns awb-ui contract-sync dev dev-bff build e2e-stack

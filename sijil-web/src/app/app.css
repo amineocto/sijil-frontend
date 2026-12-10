@@ -87,6 +87,18 @@
   --color-blue-950: #0f1f47;
 }
 
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-gray-900);
+  background: #ffffff;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-orange-700);
+  outline-offset: 2px;
+}
+
 @layer base {
   button:not(:disabled),
   [role="tab"],
@@ -101,11 +113,11 @@
 }
 
 .sijil-skip-link:focus {
-  inset-inline-start: var(--sijil-space-3);
-  top: var(--sijil-space-2);
+  inset-inline-start: 1rem;
+  top: 0.5rem;
   z-index: 1000;
-  background: var(--sijil-color-background);
-  padding: var(--sijil-space-2);
+  background: #ffffff;
+  padding: 0.5rem;
 }
 
 /*

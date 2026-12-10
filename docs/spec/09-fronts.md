@@ -1,6 +1,6 @@
 # 09 — Socle commun des fronts
 
-Un seul front, **sijil-web**, servi par le BFF unique `admin-channel` (ADR 0032) : documents (lot 4 et suivants) et catalogue des types sous `/catalogue` (lot 3, ancien `sijil-catalogue-web`). Il s'appuie sur `ui-kit/`.
+Un seul front, **sijil-web**, servi par le BFF unique `admin-channel` (ADR 0032) : documents (lot 4 et suivants) et catalogue des types sous `/catalogue` (lot 3, ancien `sijil-catalogue-web`).
 
 ## Principes
 
@@ -18,7 +18,7 @@ Un seul front, **sijil-web**, servi par le BFF unique `admin-channel` (ADR 0032)
 | Routage | React Router (routes déclaratives, chargement paresseux par page) |
 | Formulaires | React Hook Form + Zod (schémas partagés avec la validation côté client) |
 | Client HTTP | Généré depuis l'OpenAPI du BFF (`openapi-typescript` + `openapi-fetch`) ; jeton CSRF ajouté automatiquement |
-| Composants | **`@awb/ui`**, charte et composants de la banque, avec Tailwind 4 (ADR 0037 ; remplace Mantine, DEC-18) ; jetons repris dans `@sijil/ui-kit` |
+| Composants | **`@awb/ui`**, charte et composants de la banque, avec Tailwind 4 (ADR 0037 ; remplace Mantine, DEC-18) |
 | Tests | Vitest + Testing Library (composants), MSW (bouchons réseau), Playwright (bout en bout contre le BFF en profil local), axe (accessibilité) |
 | Qualité | ESLint (règles react-hooks et jsx-a11y), Prettier, `tsc --noEmit` en CI |
 
@@ -34,7 +34,7 @@ Un seul front, **sijil-web**, servi par le BFF unique `admin-channel` (ADR 0032)
   e2e/            scénarios Playwright
 ```
 
-Règle : une fonctionnalité n'importe pas une autre fonctionnalité. Ce qui est commun remonte dans `shared/` ou dans `ui-kit`.
+Règle : une fonctionnalité n'importe pas une autre fonctionnalité. Ce qui est commun remonte dans `shared/`.
 
 ## Exigences UX communes
 

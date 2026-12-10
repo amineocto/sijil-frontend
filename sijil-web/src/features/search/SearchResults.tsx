@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { EmptyState } from "@sijil/ui-kit";
+import { EmptyState } from "@/shared/ui/states";
 import { folderPath } from "@/features/folder/paths";
 import { formatDate, PARTY_TYPE_LABELS, SENSITIVITY_LABELS } from "@/shared/labels";
 import type { FullTextItem, FullTextPage } from "@/shared/types";

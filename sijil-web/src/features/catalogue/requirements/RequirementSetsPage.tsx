@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { EmptyState } from "@sijil/ui-kit";
+import { EmptyState } from "@/shared/ui/states";
 import { api, call } from "@/shared/api";
 import { DataTable, Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";

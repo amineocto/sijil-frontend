@@ -1,10 +1,8 @@
 import "@/app/app.css";
 import "@awb/ui/styles.css";
-import "@sijil/ui-kit/theme.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
-import { applyLanguage } from "@sijil/ui-kit";
 import { createQueryClient, Providers } from "@/app/Providers";
 import { routes } from "@/app/routes";
 import { takeReturnPath } from "@/shared/api";
@@ -14,7 +12,6 @@ async function start() {
     const { worker } = await import("@/mocks/browser");
     await worker.start({ onUnhandledFrame: "bypass" });
   }
-  applyLanguage("fr");
   const back = takeReturnPath();
   if (back && globalThis.location.pathname === "/") globalThis.history.replaceState(null, "", back);
   const root = document.getElementById("root");

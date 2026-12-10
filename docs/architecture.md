@@ -22,10 +22,10 @@ sijil-web/src/
   app/          routes (routes.tsx), Layout (menu, en-tête, visite guidée), styles globaux
   api/          schema.d.ts, généré depuis contracts/admin-channel.yaml : ne jamais éditer
   features/     une fonctionnalité par dossier, qui n'importe pas une autre fonctionnalité
-  shared/       transverse : client API, session et profils, libellés, champs, ui/ (composants, icônes)
+  shared/       transverse : client API (http/ : ApiError, CSRF), session et profils, libellés, champs,
+                ui/ (composants, états chargement, vide et erreur, icônes)
   mocks/        bouchons MSW du BFF (développement et tests)
   test/         rendu de test, serveur MSW, contrôle axe
-ui-kit/src/     @sijil/ui-kit : thème, états, client HTTP et ApiError, i18n
 ```
 
 ## Écrans

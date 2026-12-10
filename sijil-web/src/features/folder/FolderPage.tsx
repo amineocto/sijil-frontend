@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useSearchParams } from "react-router";
-import { EmptyState } from "@sijil/ui-kit";
+import { EmptyState } from "@/shared/ui/states";
 import { DocumentDrawer } from "@/features/folder/DocumentDrawer";
 import { FolderCompleteness } from "@/features/folder/FolderCompleteness";
 import { typeLabel, validity } from "@/features/folder/folder";

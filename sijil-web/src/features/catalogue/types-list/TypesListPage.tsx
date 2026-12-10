@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
-import { EmptyState } from "@sijil/ui-kit";
+import { EmptyState } from "@/shared/ui/states";
 import { api, call, type TypeStatus } from "@/shared/api";
 import { STATUS_LABELS } from "@/features/catalogue/shared/labels";
 import { DataTable, Page } from "@/shared/ui/page";

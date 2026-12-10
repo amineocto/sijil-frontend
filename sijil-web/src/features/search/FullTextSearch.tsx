@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { EmptyState } from "@sijil/ui-kit";
+import { EmptyState } from "@/shared/ui/states";
 import { api, call } from "@/shared/api";
 import { QueryState } from "@/shared/QueryState";
 import type { FullTextPage } from "@/shared/types";
