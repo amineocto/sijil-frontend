@@ -1,6 +1,6 @@
 import { folderPath } from "@/shared/paths";
-import { typeLabel } from "@/features/folder/folder";
-import { useTypeIndex } from "@/features/folder/typeIndex";
+import { typeLabel } from "@/shared/documentTypes";
+import { useTypeIndex } from "@/shared/typeIndex";
 import { useDomainLabel } from "@/shared/domains";
 import { formatDate, formatSize, PARTY_ROLE_LABELS, PARTY_TYPE_LABELS } from "@/shared/labels";
 import type { DocumentView, Party } from "@/shared/types";

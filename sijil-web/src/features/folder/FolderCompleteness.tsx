@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { CompletenessResultView } from "@/features/completeness/CompletenessResultView";
+import { CompletenessResultView } from "@/shared/completeness/CompletenessResultView";
 import {
   evaluate,
   STATE_LABELS,
   type CompletenessResult,
-} from "@/features/completeness/completeness";
-import { useRequirementSetChoice } from "@/features/completeness/requirementSetChoice";
+} from "@/shared/completeness/completeness";
+import { useRequirementSetChoice } from "@/shared/completeness/requirementSetChoice";
 import type { PartyType } from "@/shared/types";
 import { Button, Heading, Notice, Panel, ProgressBar } from "@/shared/ui";
-import { RequirementSetSelect } from "@/features/completeness/RequirementSetSelect";
+import { RequirementSetSelect } from "@/shared/completeness/RequirementSetSelect";
 import { MutationError } from "@/shared/MutationError";
 
 export function score(result: CompletenessResult): { satisfied: number; total: number } {

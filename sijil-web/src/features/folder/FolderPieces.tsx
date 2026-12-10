@@ -6,7 +6,7 @@ import {
   validity,
   type TypeInfo,
   type Validity,
-} from "@/features/folder/folder";
+} from "@/shared/documentTypes";
 import { formatDate, SENSITIVITY_LABELS } from "@/shared/labels";
 import { documentReference } from "@/shared/reference";
 import { useSession } from "@/shared/session";

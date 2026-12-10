@@ -1,4 +1,4 @@
-import type { useRequirementSetChoice } from "@/features/completeness/requirementSetChoice";
+import type { useRequirementSetChoice } from "@/shared/completeness/requirementSetChoice";
 import { shownError } from "@/shared/QueryState";
 import { SelectField } from "@/shared/ui";
 import { ErrorState } from "@/shared/ui/states";

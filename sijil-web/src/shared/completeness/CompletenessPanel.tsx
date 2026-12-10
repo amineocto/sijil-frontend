@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { EvaluationForm } from "@/features/completeness/EvaluationForm";
-import { CompletenessResultView } from "@/features/completeness/CompletenessResultView";
-import { evaluate } from "@/features/completeness/completeness";
-import { useRequirementSetChoice } from "@/features/completeness/requirementSetChoice";
+import { EvaluationForm } from "@/shared/completeness/EvaluationForm";
+import { CompletenessResultView } from "@/shared/completeness/CompletenessResultView";
+import { evaluate } from "@/shared/completeness/completeness";
+import { useRequirementSetChoice } from "@/shared/completeness/requirementSetChoice";
 import { Panel } from "@/shared/ui";
 import { MutationError } from "@/shared/MutationError";
-import { RequirementSetSelect } from "@/features/completeness/RequirementSetSelect";
+import { RequirementSetSelect } from "@/shared/completeness/RequirementSetSelect";
 
 export function CompletenessPanel() {
   const choice = useRequirementSetChoice();

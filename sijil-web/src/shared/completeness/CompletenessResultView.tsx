@@ -3,11 +3,11 @@ import {
   STATE_COLORS,
   STATE_LABELS,
   type CompletenessResult,
-} from "@/features/completeness/completeness";
+} from "@/shared/completeness/completeness";
 import { formatDate } from "@/shared/labels";
 import { Heading, Notice, Panel, Table, Tag, Td, Th } from "@/shared/ui";
-import { typeLabel } from "@/features/folder/folder";
-import { useTypeIndex } from "@/features/folder/typeIndex";
+import { typeLabel } from "@/shared/documentTypes";
+import { useTypeIndex } from "@/shared/typeIndex";
 import { useRequirementSets } from "@/shared/requirementSets";
 
 export function CompletenessResultView({ result }: { result: CompletenessResult }) {

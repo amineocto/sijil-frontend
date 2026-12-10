@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { TypeInfo } from "@/features/folder/folder";
+import type { TypeInfo } from "@/shared/documentTypes";
 import { api, call } from "@/shared/api";
 
 const MAX_PAGES = 10;

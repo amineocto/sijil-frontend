@@ -22,7 +22,10 @@ sijil-web/src/
   app/          routes (routes.tsx), Layout (menu, en-tête, visite guidée), styles globaux
   api/          schema.d.ts, généré depuis contracts/admin-channel.yaml : ne jamais éditer
   features/     une fonctionnalité par dossier, qui n'importe pas une autre fonctionnalité
+                (règle no-restricted-imports d'eslint.config.js ; seule exception : le volet du
+                dossier montre la fiche d'un document, folder → document/DocumentPage)
   shared/       transverse : client API (http/ : ApiError, CSRF), session et profils, libellés, champs,
+                types et familles (documentTypes, typeIndex), complétude (completeness/),
                 ui/ (composants, états chargement, vide et erreur, icônes)
   mocks/        bouchons MSW du BFF (développement et tests)
   test/         rendu de test, serveur MSW, contrôle axe
@@ -34,7 +37,7 @@ sijil-web/src/
 |---|---|---|
 | `/` | `app/HomePage` | Accueil : actions du profil (dépôt, complétude d'un dossier, catalogue) et dossiers récemment ouverts ; mène au catalogue un profil qui ne lit pas les documents |
 | `/recherche`, `/recherche/plein-texte` | `search` | Recherche globale : texte, métadonnées et identifiants de parties de tous les documents lisibles, sans choix de partie. Le champ de l'en-tête (`search/GlobalSearch`) est le seul champ de recherche : il y mène, le texte passé dans l'état de navigation, jamais dans l'adresse, et le garde affiché sur la page des résultats. Les résultats (`search/SearchResults`) donnent le total, le statut, la confidentialité et la version, et proposent d'ouvrir le dossier d'une partie dont l'identifiant est le texte cherché |
-| `/recherche/completude`, `/dossiers/:type/:id/completude` | `completeness` | Complétude d'un dossier face à un jeu d'exigences |
+| `/recherche/completude`, `/dossiers/:type/:id/completude` | `shared/completeness` | Complétude d'un dossier face à un jeu d'exigences |
 | `/dossiers/:type/:id` | `folder` | Documents d'une partie, par famille ; chaque pièce porte l'icône de son type (`TypeIcon`), sans vignette du contenu, et son numéro (`shared/reference`) ; statut et confidentialité en colonnes distinctes ; parcours par leur libellé (`shared/domains`) |
 | `/depot` | `deposit` | Dépôt : type (regroupés par famille, tous les types publiés), métadonnées générées depuis le schéma, fichier, quarantaine |
 | `/documents/:id` | `document` | Fiche, aperçu, versions, historique, actions ; finalité et bris de glace. Fil d'Ariane vers le dossier du titulaire, parties en liens, détails techniques repliés (`document/DocumentFacts`), suppression à l'écart des autres actions |

@@ -18,8 +18,8 @@ import {
   holderOf,
   PartyLink,
 } from "@/features/document/DocumentFacts";
-import { typeLabel } from "@/features/folder/folder";
-import { useTypeIndex } from "@/features/folder/typeIndex";
+import { typeLabel } from "@/shared/documentTypes";
+import { useTypeIndex } from "@/shared/typeIndex";
 import { DocumentHistory } from "@/features/document/DocumentHistory";
 import { useMetadataLabel } from "@/features/document/metadataLabels";
 import { Preview } from "@/features/document/Preview";

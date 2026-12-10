@@ -1,5 +1,5 @@
 import { useLocation } from "react-router";
-import { CompletenessPanel } from "@/features/completeness/CompletenessPanel";
+import { CompletenessPanel } from "@/shared/completeness/CompletenessPanel";
 import { FullTextSearch } from "@/features/search/FullTextSearch";
 import { searchedText } from "@/features/search/GlobalSearch";
 import { Page } from "@/shared/ui/page";

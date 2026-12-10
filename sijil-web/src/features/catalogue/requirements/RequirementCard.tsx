@@ -1,6 +1,6 @@
 import { CheckboxGroup, Switch } from "@/shared/ui/choices";
 import { PeriodField } from "@/shared/ui/PeriodField";
-import { useTypeIndex } from "@/features/folder/typeIndex";
+import { useTypeIndex } from "@/shared/typeIndex";
 import { PARTY_ROLE_LABELS, PARTY_TYPE_LABELS } from "@/shared/labels";
 import { Button, Heading, SelectField, TextField } from "@/shared/ui";
 import { ChevronIcon, DeleteIcon } from "@/shared/ui/icons";

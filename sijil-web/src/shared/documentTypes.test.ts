@@ -1,5 +1,5 @@
 import { document } from "@/mocks/data";
-import { groupByFamily, typeLabel, validity } from "./folder";
+import { groupByFamily, typeLabel, validity } from "@/shared/documentTypes";
 import { folderPath, partyTypeOf } from "@/shared/paths";
 
 const TODAY = new Date("2026-11-24T10:00:00Z");

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate, useParams } from "react-router";
-import { CompletenessResultView } from "@/features/completeness/CompletenessResultView";
-import { EvaluationForm } from "@/features/completeness/EvaluationForm";
-import { evaluate } from "@/features/completeness/completeness";
+import { CompletenessResultView } from "@/shared/completeness/CompletenessResultView";
+import { EvaluationForm } from "@/shared/completeness/EvaluationForm";
+import { evaluate } from "@/shared/completeness/completeness";
 import { RequirementSetStateTag } from "@/shared/ui/stateTags";
 import { api, call, type Schemas } from "@/shared/api";
 import { Page } from "@/shared/ui/page";

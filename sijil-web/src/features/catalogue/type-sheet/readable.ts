@@ -1,6 +1,6 @@
 import { RUBRICS, topLevelKey } from "@/features/catalogue/shared/rubrics";
 import { canonical } from "@/features/catalogue/type-sheet/diff";
-import { FAMILY_LABELS } from "@/features/folder/folder";
+import { FAMILY_LABELS } from "@/shared/documentTypes";
 import { PARTY_ROLE_LABELS, PARTY_TYPE_LABELS, SENSITIVITY_LABELS } from "@/shared/labels";
 
 export interface FieldChange {

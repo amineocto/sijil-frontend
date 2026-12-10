@@ -1,4 +1,4 @@
-import type { Criterion } from "@/features/completeness/completeness";
+import type { Criterion } from "@/shared/completeness/completeness";
 import { Button, TextField } from "@/shared/ui";
 
 export function CriteriaFields({

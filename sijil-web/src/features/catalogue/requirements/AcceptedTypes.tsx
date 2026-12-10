@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { TypeInfo } from "@/features/folder/folder";
+import type { TypeInfo } from "@/shared/documentTypes";
 import { SelectField } from "@/shared/ui";
 import { CloseIcon } from "@/shared/ui/icons";
 

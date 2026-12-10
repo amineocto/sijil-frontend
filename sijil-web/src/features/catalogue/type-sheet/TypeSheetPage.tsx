@@ -4,7 +4,7 @@ import { useParams } from "react-router";
 import { ErrorState } from "@/shared/ui/states";
 import { api, call, isApiError, type Schemas } from "@/shared/api";
 import { Page, Section } from "@/shared/ui/page";
-import { familyLabel } from "@/features/folder/folder";
+import { familyLabel } from "@/shared/documentTypes";
 import { QueryState } from "@/shared/QueryState";
 import { StatusBadge } from "@/features/catalogue/shared/StatusBadge";
 import { ChangesTable } from "@/features/catalogue/type-sheet/ChangesTable";

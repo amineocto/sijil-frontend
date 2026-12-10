@@ -6,9 +6,9 @@ import {
   type Criterion,
   type CompletenessParty,
   type CompletenessRequest,
-} from "@/features/completeness/completeness";
+} from "@/shared/completeness/completeness";
 import { Button, DateField, SelectField, TextField } from "@/shared/ui";
-import { CriteriaFields } from "@/features/completeness/CriteriaFields";
+import { CriteriaFields } from "@/shared/completeness/CriteriaFields";
 import { PARTY_OPTIONS } from "@/shared/labels";
 import { at, EXTERNAL_ID, EXTERNAL_ID_HINT, idProblem, isIsoDate } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";

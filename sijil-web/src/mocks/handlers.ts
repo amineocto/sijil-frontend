@@ -297,8 +297,8 @@ export class SijilStub extends CatalogueStub {
   }
 }
 
-type CompletenessRequest = import("@/features/completeness/completeness").CompletenessRequest;
-type CompletenessResult = import("@/features/completeness/completeness").CompletenessResult;
+type CompletenessRequest = import("@/shared/completeness/completeness").CompletenessRequest;
+type CompletenessResult = import("@/shared/completeness/completeness").CompletenessResult;
 
 function completeness(request: CompletenessRequest): CompletenessResult {
   const date = request.evaluationDate ?? "2026-11-22";

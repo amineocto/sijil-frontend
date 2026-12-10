@@ -1,4 +1,4 @@
-import { FAMILY_LABELS, familyLabel } from "@/features/folder/folder";
+import { FAMILY_LABELS, familyLabel } from "@/shared/documentTypes";
 import type { TypeSummary } from "@/shared/types";
 import type { Option } from "@/shared/ui";
 
