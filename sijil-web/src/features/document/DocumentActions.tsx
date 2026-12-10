@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { DocumentView } from "@/shared/types";
-import { Button, Heading } from "@/shared/ui";
+import { Button, Heading, Notice } from "@/shared/ui";
 import { EditMetadata, NewVersion } from "@/features/document/DocumentContentActions";
 import { Delete, Restore } from "@/features/document/DocumentLifecycleActions";
 
@@ -10,8 +10,25 @@ type Mode = "none" | "metadata" | "version" | "delete";
 export function DocumentActions({ document, etag }: { document: DocumentView; etag: string }) {
   const [mode, setMode] = useState<Mode>("none");
   const [deleted, setDeleted] = useState<{ revision: number } | null>(null);
+  const [success, setSuccess] = useState("");
   const client = useQueryClient();
-  const refresh = () => client.invalidateQueries({ queryKey: ["document", document.id] });
+  const refresh = () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: ["document", document.id] }),
+      client.invalidateQueries({ queryKey: ["folder"] }),
+    ]);
+  const open = (next: Mode) => {
+    setSuccess("");
+    setMode(next);
+  };
+  const close = () => {
+    setMode("none");
+  };
+  const finish = (message: string) => {
+    setMode("none");
+    setSuccess(message);
+    void refresh();
+  };
 
   if (deleted) {
     return (
@@ -20,7 +37,7 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
         revision={deleted.revision}
         onDone={() => {
           setDeleted(null);
-          void refresh();
+          finish("Document restauré.");
         }}
       />
     );
@@ -32,7 +49,7 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
         <Button
           variant="secondary"
           onClick={() => {
-            setMode("metadata");
+            open("metadata");
           }}
         >
           Modifier les métadonnées
@@ -40,19 +57,24 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
         <Button
           variant="secondary"
           onClick={() => {
-            setMode("version");
+            open("version");
           }}
         >
           Nouvelle version
         </Button>
       </div>
+      {success && (
+        <Notice tone="success" role="status">
+          {success}
+        </Notice>
+      )}
       {mode === "metadata" && (
         <EditMetadata
           document={document}
           etag={etag}
+          onCancel={close}
           onDone={() => {
-            setMode("none");
-            void refresh();
+            finish("Métadonnées enregistrées.");
           }}
         />
       )}
@@ -60,9 +82,9 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
         <NewVersion
           document={document}
           etag={etag}
+          onCancel={close}
           onDone={() => {
-            setMode("none");
-            void refresh();
+            finish("Nouvelle version enregistrée.");
           }}
         />
       )}
@@ -75,7 +97,7 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
             variant="ghost"
             classes={{ button: "text-red-700 border-red-300 hover:bg-red-50" }}
             onClick={() => {
-              setMode("delete");
+              open("delete");
             }}
           >
             Supprimer
@@ -86,6 +108,7 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
         <Delete
           document={document}
           etag={etag}
+          onCancel={close}
           onDone={(revision) => {
             setMode("none");
             setDeleted({ revision });

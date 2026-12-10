@@ -54,6 +54,14 @@ export function toMetadata(
   return metadata;
 }
 
+export function toMetadataPatch(
+  fields: MetadataField[],
+  values: Record<string, string>,
+): Record<string, unknown> {
+  const kept = toMetadata(fields, values);
+  return Object.fromEntries(fields.map((field) => [field.name, kept[field.name] ?? null]));
+}
+
 export function toValues(metadata: Record<string, unknown>): Record<string, string> {
   return Object.fromEntries(
     Object.entries(metadata).map(([name, value]) => [name, formatValue(value)]),

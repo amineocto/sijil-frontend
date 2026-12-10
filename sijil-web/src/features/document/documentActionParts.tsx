@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, call, isApiError } from "@/shared/api";
+import { api, call } from "@/shared/api";
 import type { TypeVersion } from "@/shared/types";
-import { Notice } from "@/shared/ui";
 import { queryKeys } from "@/shared/queryKeys";
 
 export function useType(code: string) {
@@ -14,16 +13,4 @@ export function useType(code: string) {
   });
 }
 
-export function Failure({ error }: { error: unknown }) {
-  if (!error) return null;
-  const message = isApiError(error)
-    ? error.status === 412
-      ? "Le document a changé depuis son affichage : rechargez la page."
-      : error.message
-    : "L'opération a échoué.";
-  return (
-    <Notice tone="danger" role="alert" title="Échec">
-      {message}
-    </Notice>
-  );
-}
+export const DOCUMENT_CHANGED = "Le document a changé depuis son affichage : rechargez la page.";

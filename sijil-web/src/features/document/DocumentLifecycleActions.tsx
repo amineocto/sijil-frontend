@@ -2,19 +2,22 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api, call } from "@/shared/api";
 import type { DocumentView } from "@/shared/types";
-import { Button, Notice, TextAreaField } from "@/shared/ui";
+import { Button, FormButtons, Notice, TextAreaField } from "@/shared/ui";
 import { REASON, textProblem } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
-import { Failure } from "@/features/document/documentActionParts";
+import { DOCUMENT_CHANGED } from "@/features/document/documentActionParts";
+import { MutationError } from "@/shared/MutationError";
 
 export function Delete({
   document,
   etag,
   onDone,
+  onCancel,
 }: {
   document: DocumentView;
   etag: string;
   onDone: (revision: number) => void;
+  onCancel: () => void;
 }) {
   const [reason, setReason] = useState("");
   const [checked, setChecked] = useState(false);
@@ -61,12 +64,12 @@ export function Delete({
           }}
         />
         {problemSummary}
-        <Failure error={remove.error} />
-        <div>
+        <MutationError error={remove.error} stale={DOCUMENT_CHANGED} />
+        <FormButtons onCancel={onCancel}>
           <Button type="submit" variant="danger" loading={remove.isPending}>
             Confirmer la suppression
           </Button>
-        </div>
+        </FormButtons>
       </div>
     </form>
   );
@@ -126,7 +129,7 @@ export function Restore({
           }}
         />
         {problemSummary}
-        <Failure error={restore.error} />
+        <MutationError error={restore.error} stale={DOCUMENT_CHANGED} />
         <div>
           <Button type="submit" loading={restore.isPending}>
             Restaurer

@@ -2,10 +2,10 @@ import { useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api, call, isApiError } from "@/shared/api";
 import { sendFile } from "@/shared/deposit";
-import { fieldsOf, toMetadata, toValues } from "@/shared/metadata";
+import { fieldsOf, toMetadataPatch, toValues } from "@/shared/metadata";
 import { MetadataFields } from "@/shared/MetadataFields";
 import type { DocumentView } from "@/shared/types";
-import { Button, FileField, ProgressBar, TextAreaField } from "@/shared/ui";
+import { Button, FileField, FormButtons, ProgressBar, TextAreaField } from "@/shared/ui";
 import {
   at,
   fileProblem,
@@ -16,16 +16,19 @@ import {
   textProblem,
 } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
-import { Failure, useType } from "@/features/document/documentActionParts";
+import { DOCUMENT_CHANGED, useType } from "@/features/document/documentActionParts";
+import { MutationError } from "@/shared/MutationError";
 
 export function EditMetadata({
   document,
   etag,
   onDone,
+  onCancel,
 }: {
   document: DocumentView;
   etag: string;
   onDone: () => void;
+  onCancel: () => void;
 }) {
   const type = useType(document.documentType);
   const [values, setValues] = useState(() => toValues(document.metadata));
@@ -46,7 +49,7 @@ export function EditMetadata({
       call(
         api.PATCH("/api/documents/{id}", {
           params: { path: { id: document.id }, header: { "If-Match": etag } },
-          body: { metadata: toMetadata(fields, values), reason },
+          body: { metadata: toMetadataPatch(fields, values), reason },
         }),
       ),
     onSuccess: onDone,
@@ -61,6 +64,7 @@ export function EditMetadata({
       onSubmit={(e) => {
         e.preventDefault();
         setChecked(true);
+        if (!type.data) return;
         if (Object.keys(local).length === 0) save.mutate();
         else refuse();
       }}
@@ -78,12 +82,13 @@ export function EditMetadata({
           }}
         />
         {problemSummary}
-        <Failure error={save.error} />
-        <div>
-          <Button type="submit" loading={save.isPending}>
+        <MutationError error={type.error} title="Formulaire indisponible" />
+        <MutationError error={save.error} stale={DOCUMENT_CHANGED} />
+        <FormButtons onCancel={onCancel}>
+          <Button type="submit" loading={save.isPending} disabled={!type.data}>
             Enregistrer
           </Button>
-        </div>
+        </FormButtons>
       </div>
     </form>
   );
@@ -93,10 +98,12 @@ export function NewVersion({
   document,
   etag,
   onDone,
+  onCancel,
 }: {
   document: DocumentView;
   etag: string;
   onDone: () => void;
+  onCancel: () => void;
 }) {
   const type = useType(document.documentType);
   const [file, setFile] = useState<File | null>(null);
@@ -144,12 +151,13 @@ export function NewVersion({
         />
         {send.isPending && <ProgressBar value={progress} label="Envoi du fichier" />}
         {problemSummary}
-        <Failure error={send.error} />
-        <div>
+        <MutationError error={type.error} title="Formulaire indisponible" />
+        <MutationError error={send.error} stale={DOCUMENT_CHANGED} />
+        <FormButtons onCancel={onCancel}>
           <Button type="submit" loading={send.isPending} disabled={!type.data}>
             Envoyer
           </Button>
-        </div>
+        </FormButtons>
       </div>
     </form>
   );
