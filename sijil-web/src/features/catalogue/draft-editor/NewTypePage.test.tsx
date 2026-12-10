@@ -25,7 +25,7 @@ describe("Nouveau type", () => {
     await user.type(code, "cin");
     await user.type(screen.getByLabelText(/Libellé français/), "Carte");
     await user.click(screen.getByRole("button", { name: "Créer le brouillon" }));
-    expect(await screen.findByText(/commence par une lettre/)).toBeVisible();
+    expect(await screen.findByLabelText(/Code/)).toHaveAccessibleDescription(/Majuscule d.abord/);
 
     await user.clear(code);
     await user.type(code, "CIN");

@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import type { UseFormReturn } from "react-hook-form";
-import type { EditorValues } from "@/features/catalogue/draft-editor/form";
 import {
   constraintsOf,
   FORMAT_LABELS,
@@ -12,7 +10,8 @@ import {
 import { Notice, SelectField, Tag, TextLink } from "@/shared/ui";
 import { ChevronIcon, CloseIcon } from "@/shared/ui/icons";
 import { Switch } from "@/shared/ui/choices";
-import { objectOf, stringsOf, usePart, type Json } from "./part";
+import { objectOf, stringsOf, type Json } from "./part";
+import { usePart } from "./parts";
 
 export function namesOf(schema: Json): string[] {
   return Object.keys(objectOf(schema["properties"]));
@@ -52,8 +51,8 @@ export function required(schema: Json, name: string, value: boolean): Json {
   return next.length ? { ...rest, required: next } : rest;
 }
 
-export function MetadataEditor({ form }: { form: UseFormReturn<EditorValues> }) {
-  const part = usePart<Json>(form, "metadataSchema");
+export function MetadataEditor() {
+  const part = usePart<Json>("metadataSchema");
   const terms = useTerms();
   const schema = objectOf(part.value);
   const names = namesOf(schema);

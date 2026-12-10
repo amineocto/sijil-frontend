@@ -1,7 +1,7 @@
 export interface Rubric {
   id: string;
   label: string;
-  jsonKeys: readonly string[];
+  partKeys: readonly string[];
   fieldKeys: readonly string[];
 }
 
@@ -10,43 +10,43 @@ export const RUBRICS: readonly Rubric[] = [
     id: "identity",
     label: "Identité",
     fieldKeys: ["labels", "family", "level"],
-    jsonKeys: ["parties"],
+    partKeys: ["parties"],
   },
   {
     id: "metadata",
     label: "Métadonnées",
     fieldKeys: [],
-    jsonKeys: ["metadataSchema"],
+    partKeys: ["metadataSchema"],
   },
-  { id: "validity", label: "Validité", fieldKeys: [], jsonKeys: ["validity"] },
+  { id: "validity", label: "Validité", fieldKeys: [], partKeys: ["validity"] },
   {
     id: "retention",
     label: "Rétention",
     fieldKeys: [],
-    jsonKeys: ["retention"],
+    partKeys: ["retention"],
   },
   {
     id: "storage",
     label: "Stockage",
     fieldKeys: [],
-    jsonKeys: ["storage", "versioning", "formats", "maxSizeMb"],
+    partKeys: ["storage", "versioning", "formats", "maxSizeMb"],
   },
   {
     id: "processing",
     label: "Traitements",
     fieldKeys: [],
-    jsonKeys: ["origins", "processing"],
+    partKeys: ["origins", "processing"],
   },
   {
     id: "sensitivity",
     label: "Sensibilité et visibilité",
     fieldKeys: ["sensitivity"],
-    jsonKeys: ["visibility", "reuse"],
+    partKeys: ["visibility", "reuse"],
   },
-  { id: "filenet", label: "FileNet", fieldKeys: [], jsonKeys: ["filenet"] },
+  { id: "filenet", label: "FileNet", fieldKeys: [], partKeys: ["filenet"] },
 ];
 
-export const JSON_KEYS: readonly string[] = RUBRICS.flatMap((r) => r.jsonKeys);
+export const PART_KEYS: readonly string[] = RUBRICS.flatMap((r) => r.partKeys);
 
 export function definitionPointer(field: string): string {
   return `/${field.replace(/^\/?(definition(\/|$))?/, "").replace(/^\//, "")}`;
@@ -59,7 +59,7 @@ export function topLevelKey(pointer: string): string {
 export function rubricOf(pointer: string): Rubric {
   const key = topLevelKey(pointer);
   return (
-    RUBRICS.find((r) => r.jsonKeys.includes(key) || r.fieldKeys.includes(key)) ??
+    RUBRICS.find((r) => r.partKeys.includes(key) || r.fieldKeys.includes(key)) ??
     (RUBRICS[0] as Rubric)
   );
 }

@@ -1,11 +1,8 @@
-import type { UseFormReturn } from "react-hook-form";
-import type { EditorValues } from "@/features/catalogue/draft-editor/form";
 import { TextField } from "@/shared/ui";
 import { CheckboxGroup, Switch } from "@/shared/ui/choices";
 import { ChipsField } from "@/shared/ui/ChipsField";
-import { compact, objectOf, stringsOf, text, usePart, type Json } from "./part";
-
-type Form = UseFormReturn<EditorValues>;
+import { compact, objectOf, stringsOf, text, type Json } from "./part";
+import { usePart } from "./parts";
 
 const KNOWN_FORMATS = [
   { value: "application/pdf", label: "PDF" },
@@ -14,11 +11,11 @@ const KNOWN_FORMATS = [
   { value: "image/tiff", label: "Image TIFF" },
 ];
 
-export function StorageEditor({ form }: { form: Form }) {
-  const storage = usePart<Json>(form, "storage");
-  const versioning = usePart<Json>(form, "versioning");
-  const formats = usePart<string[]>(form, "formats");
-  const maxSize = usePart<number>(form, "maxSizeMb");
+export function StorageEditor() {
+  const storage = usePart<Json>("storage");
+  const versioning = usePart<Json>("versioning");
+  const formats = usePart<string[]>("formats");
+  const maxSize = usePart<number>("maxSizeMb");
   const s = objectOf(storage.value);
   const v = objectOf(versioning.value);
   const all = stringsOf(formats.value);

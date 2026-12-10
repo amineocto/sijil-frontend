@@ -1,9 +1,6 @@
 import { useState } from "react";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
-import { z } from "zod";
 import { ErrorState } from "@/shared/ui/states";
 import { api, call, isApiError } from "@/shared/api";
 import { Page } from "@/shared/ui/page";
@@ -13,20 +10,27 @@ import { useDomainLabel } from "@/shared/domains";
 import { errorLabel } from "@/features/catalogue/shared/labels";
 import { Button, Panel, SelectField, TextField } from "@/shared/ui";
 import { ProblemSummary } from "@/shared/refusedSubmit";
+import { CODE_HINT, idProblem, textProblem, UPPER_CODE } from "@/shared/validation";
 
-const newTypeSchema = z.object({
-  code: z
-    .string()
-    .regex(/^[A-Z][A-Z0-9_]{1,63}$/, "Majuscules, chiffres et _ ; commence par une lettre"),
-  referentDomain: z.string().min(1, "Choisissez un parcours"),
-  labelFr: z
-    .string()
-    .trim()
-    .min(1, "Le libellé français est obligatoire")
-    .max(120, "120 caractères au plus"),
-});
+interface NewTypeValues {
+  code: string;
+  referentDomain: string;
+  labelFr: string;
+}
 
-type NewTypeValues = z.infer<typeof newTypeSchema>;
+type Problems = Partial<Record<keyof NewTypeValues, string>>;
+
+function newTypeProblems(values: NewTypeValues): Problems {
+  const problems: Record<keyof NewTypeValues, string | undefined> = {
+    code: idProblem(values.code, UPPER_CODE, { hint: CODE_HINT }),
+    referentDomain: values.referentDomain ? undefined : "Choisissez un parcours",
+    labelFr:
+      values.labelFr.trim() === ""
+        ? "Le libellé français est obligatoire"
+        : textProblem(values.labelFr, { max: 120 }),
+  };
+  return Object.fromEntries(Object.entries(problems).filter(([, problem]) => problem));
+}
 
 export function NewTypePage() {
   const session = useSession();
@@ -50,23 +54,21 @@ const FIELD_OF_SERVER: Record<string, keyof NewTypeValues> = {
 function NewTypeForm({ domains }: { domains: string[] }) {
   const navigate = useNavigate();
   const domainLabel = useDomainLabel();
-  const form = useForm<NewTypeValues>({
-    resolver: zodResolver(newTypeSchema),
-    defaultValues: {
-      code: "",
-      referentDomain: domains[0] ?? "",
-      labelFr: "",
-    },
-    mode: "onBlur",
+  const [values, setValues] = useState<NewTypeValues>({
+    code: "",
+    referentDomain: domains[0] ?? "",
+    labelFr: "",
   });
+  const [checked, setChecked] = useState(false);
+  const [refused, setRefused] = useState<Problems>({});
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const create = useMutation({
-    mutationFn: (values: NewTypeValues) =>
+    mutationFn: () =>
       call(
         api.POST("/api/types", {
           params: { header: { "Idempotency-Key": idempotencyKey } },
           body: {
-            code: values.code,
+            code: values.code.trim(),
             referentDomain: values.referentDomain,
             definition: { labels: { fr: values.labelFr.trim() } },
           },
@@ -76,49 +78,71 @@ function NewTypeForm({ domains }: { domains: string[] }) {
     onError: (error) => {
       if (!isApiError(error)) return;
       if (error.status === 409) {
-        form.setError("code", { type: "server", message: "Ce code existe déjà" });
+        setRefused({ code: "Ce code existe déjà" });
         return;
       }
-      for (const { field, code } of error.fieldErrors) {
-        const name = FIELD_OF_SERVER[field];
-        if (name) form.setError(name, { type: "server", message: errorLabel(code) });
-      }
+      setRefused(
+        Object.fromEntries(
+          error.fieldErrors.flatMap(({ field, code }) => {
+            const name = FIELD_OF_SERVER[field];
+            return name ? [[name, errorLabel(code)]] : [];
+          }),
+        ),
+      );
     },
   });
-  const errors = form.formState.errors;
+  const local = newTypeProblems(values);
+  const errors = { ...(checked ? local : {}), ...refused };
+  const change = (patch: Partial<NewTypeValues>) => {
+    setValues({ ...values, ...patch });
+    setRefused({});
+  };
   return (
     <Panel className="max-w-lg">
       <form
         noValidate
         aria-label="Nouveau type"
         className="flex flex-col gap-4"
-        onSubmit={(event) =>
-          void form.handleSubmit((values) => {
-            create.mutate(values);
-          })(event)
-        }
+        onSubmit={(event) => {
+          event.preventDefault();
+          setChecked(true);
+          if (Object.keys(local).length === 0) create.mutate();
+        }}
       >
-        <TextField label="Code" required error={errors.code?.message} {...form.register("code")} />
+        <TextField
+          label="Code"
+          required
+          description={CODE_HINT}
+          error={errors.code}
+          value={values.code}
+          onChange={(e) => {
+            change({ code: e.currentTarget.value });
+          }}
+        />
         <SelectField
           label="Parcours référent"
           options={domains.map((p) => ({ value: p, label: domainLabel(p) }))}
-          error={errors.referentDomain?.message}
-          {...form.register("referentDomain")}
+          error={errors.referentDomain}
+          value={values.referentDomain}
+          onChange={(e) => {
+            change({ referentDomain: e.currentTarget.value });
+          }}
         />
         <TextField
           label="Libellé français"
           required
-          error={errors.labelFr?.message}
-          {...form.register("labelFr")}
+          error={errors.labelFr}
+          value={values.labelFr}
+          onChange={(e) => {
+            change({ labelFr: e.currentTarget.value });
+          }}
         />
         {isApiError(create.error) &&
           create.error.status !== 409 &&
           !placedUnderFields(create.error.fieldErrors) && (
             <ErrorState error={create.error} headingLevel={3} />
           )}
-        {form.formState.submitCount > 0 && (
-          <ProblemSummary count={Object.keys(form.formState.errors).length} />
-        )}
+        {checked && <ProblemSummary count={Object.keys(local).length} />}
         <div>
           <Button type="submit" loading={create.isPending}>
             Créer le brouillon

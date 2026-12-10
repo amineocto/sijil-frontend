@@ -1,4 +1,6 @@
-import { act, screen } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { server, stub } from "@/test/setup";
 import userEvent from "@testing-library/user-event";
 import { navigation, redirectToLogin } from "@/shared/api";
 import { renderAt } from "@/test/render";
@@ -26,5 +28,67 @@ describe("Éditeur de brouillon, saisie protégée", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Votre saisie non enregistrée a été reprise",
     );
+  });
+
+  it("demande confirmation avant de quitter un brouillon modifié", async () => {
+    const user = userEvent.setup();
+    const { router } = renderAt("/catalogue/types/RIB/brouillon");
+    await user.type(await screen.findByLabelText("Libellé anglais"), "Bank details");
+    await user.click(screen.getByRole("link", { name: "Voir la fiche" }));
+
+    const dialog = await screen.findByRole("alertdialog", { name: "Quitter sans enregistrer ?" });
+    await user.click(within(dialog).getByRole("button", { name: "Rester sur le brouillon" }));
+    expect(router.state.location.pathname).toBe("/catalogue/types/RIB/brouillon");
+    expect(screen.getByLabelText("Libellé anglais")).toHaveValue("Bank details");
+
+    await user.click(screen.getByRole("link", { name: "Voir la fiche" }));
+    await user.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Quitter" }),
+    );
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/catalogue/types/RIB");
+    });
+  });
+
+  it("ouvre la rubrique de la première erreur renvoyée", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.put("/api/types/:code/editor", () =>
+        HttpResponse.json(
+          {
+            title: "Définition invalide",
+            status: 422,
+            errors: [{ field: "/retention", code: "REQUIRED" }],
+          },
+          { status: 422, headers: { "Content-Type": "application/problem+json" } },
+        ),
+      ),
+    );
+    renderAt("/catalogue/types/RIB/brouillon");
+    await screen.findByLabelText(/Libellé français/);
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    await waitFor(() => {
+      expect(screen.getByRole("tab", { name: /Rétention/ })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
+  });
+
+  it("après une modification concurrente, reprend la dernière version en gardant la saisie", async () => {
+    const user = userEvent.setup();
+    renderAt("/catalogue/types/RIB/brouillon");
+    await user.type(await screen.findByLabelText("Libellé anglais"), "Bank details");
+    const draft = stub.types.find((t) => t.code === "RIB")?.versions[0];
+    if (draft) draft.revision = 7;
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    await user.click(await screen.findByRole("button", { name: "Reprendre la dernière version" }));
+    await waitFor(() => {
+      expect(screen.queryByText(/modifié entre-temps/)).not.toBeInTheDocument();
+    });
+    expect(screen.getByLabelText("Libellé anglais")).toHaveValue("Bank details");
+
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Brouillon enregistré");
   });
 });

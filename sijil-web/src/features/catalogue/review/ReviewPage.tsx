@@ -7,8 +7,8 @@ import { STATUS_LABELS } from "@/features/catalogue/shared/labels";
 import { Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { ChangesTable } from "@/features/catalogue/type-sheet/ChangesTable";
-import { DefinitionView } from "@/features/catalogue/draft-editor/EditorPage";
-import { reviewSchema, today, type ReviewForm } from "@/features/catalogue/review/form";
+import { DefinitionView } from "@/features/catalogue/draft-editor/DefinitionView";
+import { reviewProblems, today, toReview, type ReviewForm } from "@/features/catalogue/review/form";
 import {
   Button,
   ConfirmDialog,
@@ -167,13 +167,10 @@ function Decision({
       setErrors({ decision: "Choisissez une décision" });
       return undefined;
     }
-    const parsed = reviewSchema.safeParse(form);
-    if (!parsed.success) {
-      setErrors(Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
-      return undefined;
-    }
-    setErrors({});
-    return parsed.data;
+    const decided = { ...form, decision: form.decision };
+    const problems = reviewProblems(decided);
+    setErrors(problems);
+    return Object.keys(problems).length > 0 ? undefined : toReview(decided);
   };
   const submit = () => {
     const checked = checkedReview();

@@ -8,7 +8,7 @@ import { familyLabel } from "@/features/folder/folder";
 import { QueryState } from "@/shared/QueryState";
 import { StatusBadge } from "@/features/catalogue/shared/StatusBadge";
 import { ChangesTable } from "@/features/catalogue/type-sheet/ChangesTable";
-import { DefinitionView } from "@/features/catalogue/draft-editor/EditorPage";
+import { DefinitionView } from "@/features/catalogue/draft-editor/DefinitionView";
 import { ReuseSection } from "@/features/catalogue/type-sheet/ReuseSection";
 import {
   Button,

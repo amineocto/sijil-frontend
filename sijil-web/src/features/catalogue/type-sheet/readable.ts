@@ -166,7 +166,7 @@ export function fieldChanges(
   const keys = [...new Set([...left.keys(), ...right.keys()])];
   const order = (key: string) => {
     const index = RUBRICS.findIndex(
-      (r) => r.jsonKeys.includes(topLevelKey(key)) || r.fieldKeys.includes(topLevelKey(key)),
+      (r) => r.partKeys.includes(topLevelKey(key)) || r.fieldKeys.includes(topLevelKey(key)),
     );
     return index < 0 ? RUBRICS.length : index;
   };
@@ -177,7 +177,7 @@ export function fieldChanges(
       const path = (left.get(key) ?? right.get(key))?.path ?? [];
       const rubric =
         RUBRICS.find(
-          (r) => r.jsonKeys.includes(topLevelKey(key)) || r.fieldKeys.includes(topLevelKey(key)),
+          (r) => r.partKeys.includes(topLevelKey(key)) || r.fieldKeys.includes(topLevelKey(key)),
         )?.label ?? keyLabel(path[0] ?? key);
       const field = path.map(keyLabel).filter(Boolean).join(" › ") || rubric;
       return {

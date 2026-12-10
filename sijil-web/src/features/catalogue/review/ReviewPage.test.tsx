@@ -4,7 +4,7 @@ import { http, HttpResponse } from "msw";
 import { REVIEWER } from "@/mocks/catalogue-data";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
-import { reviewSchema, today } from "@/features/catalogue/review/form";
+import { reviewProblems, today, toReview } from "@/features/catalogue/review/form";
 
 const REVIEW = "/catalogue/types/SALARY_CERTIFICATE/versions/2/revue";
 
@@ -197,14 +197,14 @@ describe("Revue d'une version", () => {
 
   it("valide la décision avant l'envoi", () => {
     const base = { reason: "", comment: "" };
+    expect(reviewProblems({ ...base, decision: "APPROVE", effectiveFrom: "2000-01-01" })).toEqual({
+      effectiveFrom: "La date d'effet ne peut pas être passée",
+    });
+    expect(reviewProblems({ ...base, decision: "APPROVE", effectiveFrom: "" })).toEqual({
+      effectiveFrom: "Date d'effet obligatoire",
+    });
     expect(
-      reviewSchema.safeParse({ ...base, decision: "APPROVE", effectiveFrom: "2000-01-01" }).success,
-    ).toBe(false);
-    expect(
-      reviewSchema.safeParse({ ...base, decision: "APPROVE", effectiveFrom: "" }).success,
-    ).toBe(false);
-    expect(
-      reviewSchema.parse({
+      toReview({
         decision: "REQUEST_CHANGES",
         effectiveFrom: "",
         reason: " Motif ",

@@ -256,7 +256,7 @@ describe("Éditeur de brouillon", () => {
     await user.click(await screen.findByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByText("format incorrect")).toBeVisible();
-    expect(screen.getByText("/inconnu : UNKNOWN")).toBeVisible();
+    expect(screen.getByText("Autre information : UNKNOWN")).toBeVisible();
   });
 
   it("signale une modification concurrente (412)", async () => {
@@ -266,7 +266,7 @@ describe("Éditeur de brouillon", () => {
     const draft = draftOf("RIB");
     if (draft) draft.revision = 7;
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
-    expect(await screen.findByText("Le brouillon a été modifié entre-temps")).toBeVisible();
+    expect(await screen.findByText(/modifié entre-temps/)).toBeVisible();
   });
 
   it("affiche l'aperçu du formulaire de métadonnées", async () => {
@@ -298,16 +298,24 @@ describe("Éditeur de brouillon", () => {
       formats: ["application/pdf"],
     });
     expect(values.level).toBe("");
-    expect(values.json["formats"]).toContain("application/pdf");
+    expect(values.parts["formats"]).toEqual(["application/pdf"]);
     expect(toDefinition(values)).toEqual({
       labels: { fr: "A", ar: "ب" },
       sensitivity: "SENSITIVE",
       formats: ["application/pdf"],
     });
     expect(fieldOfPointer("/labels/fr")).toBe("labelFr");
-    expect(fieldOfPointer("/retention/duration")).toBe("json.retention");
+    expect(fieldOfPointer("/retention/duration")).toBe("parts.retention");
     expect(fieldOfPointer("/autre")).toBeUndefined();
     expect(fieldOfPointer("definition/family")).toBe("family");
-    expect(fieldOfPointer("definition/origins/channels")).toBe("json.origins");
+    expect(fieldOfPointer("definition/origins/channels")).toBe("parts.origins");
+  });
+
+  it("rend telle quelle la définition de chaque type du bouchon", () => {
+    for (const type of stub.types) {
+      for (const version of type.versions) {
+        expect(toDefinition(toValues(version.definition))).toEqual(version.definition);
+      }
+    }
   });
 });

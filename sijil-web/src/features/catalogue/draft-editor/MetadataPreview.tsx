@@ -7,8 +7,13 @@ interface Property {
   title?: string;
 }
 
-export function MetadataPreview({ schemaText }: { schemaText: string }) {
-  const schema = parse(schemaText);
+interface Schema {
+  properties?: Record<string, Property>;
+  required?: string[];
+}
+
+export function MetadataPreview({ schema: value }: { schema: unknown }) {
+  const schema = value && typeof value === "object" ? (value as Schema) : null;
   const properties = Object.entries(schema?.properties ?? {});
   return (
     <fieldset
@@ -44,15 +49,4 @@ export function MetadataPreview({ schemaText }: { schemaText: string }) {
 function inputType(property: Property): string {
   if (property.type === "integer" || property.type === "number") return "number";
   return "text";
-}
-
-function parse(
-  text: string,
-): { properties?: Record<string, Property>; required?: string[] } | null {
-  try {
-    const value: unknown = JSON.parse(text);
-    return value && typeof value === "object" ? value : null;
-  } catch {
-    return null;
-  }
 }

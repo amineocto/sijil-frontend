@@ -1,5 +1,10 @@
 import { useWatch, type FieldErrors, type UseFormReturn } from "react-hook-form";
 import { RUBRICS, type Rubric } from "@/features/catalogue/shared/rubrics";
+import {
+  PartsProvider,
+  usePart,
+  type PartsStore,
+} from "@/features/catalogue/draft-editor/rubrics/parts";
 import { LEVELS, SENSITIVITIES, type EditorValues } from "@/features/catalogue/draft-editor/form";
 import { MetadataPreview } from "@/features/catalogue/draft-editor/MetadataPreview";
 import {
@@ -21,12 +26,14 @@ import {
 
 export function Rubrics({
   form,
+  parts,
   readOnly,
   selected,
   onSelect,
   pending,
 }: {
   form: UseFormReturn<EditorValues>;
+  parts: PartsStore;
   readOnly: boolean;
   selected?: string;
   onSelect?: (id: string) => void;
@@ -34,81 +41,86 @@ export function Rubrics({
 }) {
   const errors = form.formState.errors;
   return (
-    <Tabs
-      label="Rubriques de la définition"
-      keepMounted
-      {...(selected ? { selected } : {})}
-      {...(onSelect ? { onSelect } : {})}
-      tabs={RUBRICS.map((rubric) => {
-        const count = errorCount(rubric, errors);
-        const jsonErrors = rubric.jsonKeys
-          .map((key) => errors.json?.[key]?.message)
-          .filter((m): m is string => Boolean(m));
-        return {
-          id: rubric.id,
-          ...(pending?.has(rubric.id) ? { description: "À compléter avant la soumission" } : {}),
-          label: (
-            <>
-              <CodeIcon icons={RUBRIC_ICONS} code={rubric.id} className="size-4 shrink-0" />
-              {rubric.label}
-              {pending?.has(rubric.id) && count === 0 && (
-                <span className="size-2 rounded-full bg-yellow-500" aria-hidden="true" />
-              )}
-              {count > 0 && <TabErrorCount count={count} />}
-            </>
-          ),
-          content: (
-            <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-5">
-              {rubric.id === "identity" && <IdentityFields form={form} />}
-              {rubric.id === "sensitivity" && (
-                <SelectField
-                  label="Sensibilité"
-                  description="Un document sensible ou restreint n'est visible que des profils habilités."
-                  options={[
-                    { value: "", label: "Non renseignée" },
-                    ...SENSITIVITIES.map((v) => ({ value: v, label: SENSITIVITY_LABELS[v] ?? v })),
-                  ]}
-                  error={errors.sensitivity?.message}
-                  {...form.register("sensitivity")}
-                />
-              )}
-              {jsonErrors.length > 0 && (
-                <Notice tone="danger" title="À corriger dans cette rubrique">
-                  <ul className="list-disc ps-5">
-                    {jsonErrors.map((m) => (
-                      <li key={m}>{m}</li>
-                    ))}
-                  </ul>
-                </Notice>
-              )}
-              <StructuredRubric id={rubric.id} form={form} />
-              {rubric.id === "metadata" && <MetadataPreviewOf form={form} />}
-            </fieldset>
-          ),
-        };
-      })}
-    />
+    <PartsProvider store={parts}>
+      <Tabs
+        label="Rubriques de la définition"
+        keepMounted
+        {...(selected ? { selected } : {})}
+        {...(onSelect ? { onSelect } : {})}
+        tabs={RUBRICS.map((rubric) => {
+          const count = errorCount(rubric, errors);
+          const partErrors = rubric.partKeys
+            .map((key) => errors.parts?.[key]?.message)
+            .filter((m): m is string => Boolean(m));
+          return {
+            id: rubric.id,
+            ...(pending?.has(rubric.id) ? { description: "À compléter avant la soumission" } : {}),
+            label: (
+              <>
+                <CodeIcon icons={RUBRIC_ICONS} code={rubric.id} className="size-4 shrink-0" />
+                {rubric.label}
+                {pending?.has(rubric.id) && count === 0 && (
+                  <span className="size-2 rounded-full bg-yellow-500" aria-hidden="true" />
+                )}
+                {count > 0 && <TabErrorCount count={count} />}
+              </>
+            ),
+            content: (
+              <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-5">
+                {rubric.id === "identity" && <IdentityFields form={form} />}
+                {rubric.id === "sensitivity" && (
+                  <SelectField
+                    label="Sensibilité"
+                    description="Un document sensible ou restreint n'est visible que des profils habilités."
+                    options={[
+                      { value: "", label: "Non renseignée" },
+                      ...SENSITIVITIES.map((v) => ({
+                        value: v,
+                        label: SENSITIVITY_LABELS[v] ?? v,
+                      })),
+                    ]}
+                    error={errors.sensitivity?.message}
+                    {...form.register("sensitivity")}
+                  />
+                )}
+                {partErrors.length > 0 && (
+                  <Notice tone="danger" title="À corriger dans cette rubrique">
+                    <ul className="list-disc ps-5">
+                      {partErrors.map((m) => (
+                        <li key={m}>{m}</li>
+                      ))}
+                    </ul>
+                  </Notice>
+                )}
+                <StructuredRubric id={rubric.id} />
+                {rubric.id === "metadata" && <MetadataPreviewOf />}
+              </fieldset>
+            ),
+          };
+        })}
+      />
+    </PartsProvider>
   );
 }
 
-function StructuredRubric({ id, form }: { id: string; form: UseFormReturn<EditorValues> }) {
+function StructuredRubric({ id }: { id: string }) {
   switch (id) {
     case "identity":
-      return <PartiesEditor form={form} />;
+      return <PartiesEditor />;
     case "metadata":
-      return <MetadataEditor form={form} />;
+      return <MetadataEditor />;
     case "validity":
-      return <ValidityEditor form={form} />;
+      return <ValidityEditor />;
     case "retention":
-      return <RetentionEditor form={form} />;
+      return <RetentionEditor />;
     case "storage":
-      return <StorageEditor form={form} />;
+      return <StorageEditor />;
     case "processing":
-      return <ProcessingEditor form={form} />;
+      return <ProcessingEditor />;
     case "sensitivity":
-      return <VisibilityEditor form={form} />;
+      return <VisibilityEditor />;
     case "filenet":
-      return <FilenetEditor form={form} />;
+      return <FilenetEditor />;
     default:
       return null;
   }
@@ -164,9 +176,9 @@ function IdentityFields({ form }: { form: UseFormReturn<EditorValues> }) {
   );
 }
 
-function MetadataPreviewOf({ form }: { form: UseFormReturn<EditorValues> }) {
-  const text = useWatch({ control: form.control, name: "json.metadataSchema" });
-  return <MetadataPreview schemaText={text} />;
+function MetadataPreviewOf() {
+  const schema = usePart<unknown>("metadataSchema");
+  return <MetadataPreview schema={schema.value} />;
 }
 
 function errorCount(rubric: Rubric, errors: FieldErrors<EditorValues>): number {
@@ -175,6 +187,5 @@ function errorCount(rubric: Rubric, errors: FieldErrors<EditorValues>): number {
     sensitivity: ["sensitivity"],
   };
   const fields = (identity[rubric.id] ?? []).filter((f) => errors[f]).length;
-  const json = rubric.jsonKeys.filter((key) => errors.json?.[key]).length;
-  return fields + json;
+  return fields + rubric.partKeys.filter((key) => errors.parts?.[key]).length;
 }

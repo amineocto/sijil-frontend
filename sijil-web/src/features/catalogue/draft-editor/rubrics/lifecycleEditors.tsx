@@ -1,10 +1,7 @@
-import type { UseFormReturn } from "react-hook-form";
-import type { EditorValues } from "@/features/catalogue/draft-editor/form";
 import { SelectField, TextField } from "@/shared/ui";
 import { PeriodField } from "@/shared/ui/PeriodField";
-import { compact, objectOf, text, usePart, type Json } from "./part";
-
-type Form = UseFormReturn<EditorValues>;
+import { compact, objectOf, text, type Json } from "./part";
+import { usePart } from "./parts";
 
 const EXPIRES = [
   { value: "NONE", label: "Pas d'expiration" },
@@ -12,9 +9,9 @@ const EXPIRES = [
   { value: "COMPUTED", label: "Calculée : date du document plus une durée" },
 ];
 
-export function ValidityEditor({ form }: { form: Form }) {
-  const part = usePart<Json>(form, "validity");
-  const metadata = usePart<Json>(form, "metadataSchema");
+export function ValidityEditor() {
+  const part = usePart<Json>("validity");
+  const metadata = usePart<Json>("metadataSchema");
   const v = objectOf(part.value);
   const dateFields = Object.entries(objectOf(objectOf(metadata.value)["properties"]))
     .filter(([, p]) => objectOf(p)["format"] === "date")
@@ -80,8 +77,8 @@ const ON_EXPIRY = [
   { value: "PURGE", label: "Purger (si la purge est activée pour le parcours)" },
 ];
 
-export function RetentionEditor({ form }: { form: Form }) {
-  const part = usePart<Json>(form, "retention");
+export function RetentionEditor() {
+  const part = usePart<Json>("retention");
   const r = objectOf(part.value);
   const update = (patch: Json) => {
     const next = compact({ ...r, ...patch });

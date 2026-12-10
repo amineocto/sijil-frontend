@@ -7,6 +7,7 @@ export const ACCESS_REASON_MAX = 255;
 export const PARTY_ID = /^[A-Za-z0-9_:-]{1,64}$/;
 export const EXTERNAL_ID = /^[A-Za-z0-9_-]{1,32}$/;
 export const UPPER_CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
+export const SHORT_CODE = /^[A-Z][A-Z0-9_]{1,31}$/;
 
 export function textProblem(
   value: string,
@@ -31,6 +32,8 @@ export function idProblem(
 
 export const CODE_HINT =
   "Majuscule d'abord, puis majuscules, chiffres ou _ (2 à 64), par exemple RESIDENCE_PERMIT";
+export const SHORT_CODE_HINT =
+  "Majuscule d'abord, puis majuscules, chiffres ou _ (2 à 32), par exemple KYC_10Y";
 export const PARTY_ID_HINT = "Lettres, chiffres, _ - ou : (64 au plus), sans espace";
 export const EXTERNAL_ID_HINT = "Lettres, chiffres, _ ou - (32 au plus), sans espace";
 

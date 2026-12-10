@@ -1,41 +1,45 @@
-import { z } from "zod";
+import type { FieldErrors, Resolver } from "react-hook-form";
 import type { Definition } from "@/shared/api";
-import { definitionPointer, JSON_KEYS, topLevelKey } from "@/features/catalogue/shared/rubrics";
+import { definitionPointer, PART_KEYS, topLevelKey } from "@/features/catalogue/shared/rubrics";
+import { idProblem, SHORT_CODE, SHORT_CODE_HINT, textProblem } from "@/shared/validation";
 
 export const LEVELS = ["CUSTOMER", "PERSON", "ACCOUNT"] as const;
 export const SENSITIVITIES = ["STANDARD", "SENSITIVE", "RESTRICTED"] as const;
 
-const jsonText = z.string().refine(
-  (text) => {
-    if (text.trim() === "") return true;
-    try {
-      JSON.parse(text);
-      return true;
-    } catch {
-      return false;
-    }
-  },
-  { message: "Valeur illisible" },
-);
+export interface EditorValues {
+  labelFr: string;
+  labelAr: string;
+  labelEn: string;
+  description: string;
+  family: string;
+  level: (typeof LEVELS)[number] | "";
+  sensitivity: (typeof SENSITIVITIES)[number] | "";
+  parts: Record<string, unknown>;
+}
 
-export const editorSchema = z.object({
-  labelFr: z
-    .string()
-    .trim()
-    .min(1, "Le libellé français est obligatoire")
-    .max(120, "120 caractères au plus"),
-  labelAr: z.string().max(120, "120 caractères au plus"),
-  labelEn: z.string().max(120, "120 caractères au plus"),
-  description: z.string().max(2000, "2000 caractères au plus"),
-  family: z
-    .string()
-    .regex(/^([A-Z][A-Z0-9_]{1,31})?$/, "Majuscules, chiffres et _ (2 à 32 caractères)"),
-  level: z.enum(["", ...LEVELS]),
-  sensitivity: z.enum(["", ...SENSITIVITIES]),
-  json: z.record(z.string(), jsonText),
-});
+const LABEL = { max: 120 };
 
-export type EditorValues = z.infer<typeof editorSchema>;
+export function editorProblems(values: EditorValues): Partial<Record<keyof EditorValues, string>> {
+  const problems = {
+    labelFr:
+      values.labelFr.trim() === ""
+        ? "Le libellé français est obligatoire"
+        : textProblem(values.labelFr, LABEL),
+    labelAr: textProblem(values.labelAr, LABEL),
+    labelEn: textProblem(values.labelEn, LABEL),
+    description: textProblem(values.description, { max: 2000 }),
+    family: idProblem(values.family, SHORT_CODE, { required: false, hint: SHORT_CODE_HINT }),
+  };
+  return Object.fromEntries(Object.entries(problems).filter(([, problem]) => problem));
+}
+
+export const editorResolver: Resolver<EditorValues> = (values) => {
+  const problems = editorProblems(values);
+  const errors = Object.fromEntries(
+    Object.entries(problems).map(([name, message]) => [name, { type: "validate", message }]),
+  ) as FieldErrors<EditorValues>;
+  return Object.keys(problems).length > 0 ? { values: {}, errors } : { values, errors: {} };
+};
 
 export function toValues(definition: Definition): EditorValues {
   const labels = (definition["labels"] ?? {}) as Record<string, unknown>;
@@ -48,11 +52,8 @@ export function toValues(definition: Definition): EditorValues {
     family: text(definition["family"]),
     level: oneOf(LEVELS, definition["level"]),
     sensitivity: oneOf(SENSITIVITIES, definition["sensitivity"]),
-    json: Object.fromEntries(
-      JSON_KEYS.map((key) => [
-        key,
-        definition[key] === undefined ? "" : JSON.stringify(definition[key], null, 2),
-      ]),
+    parts: Object.fromEntries(
+      PART_KEYS.filter((key) => definition[key] !== undefined).map((key) => [key, definition[key]]),
     ),
   };
 }
@@ -66,8 +67,8 @@ export function toDefinition(values: EditorValues): Definition {
   if (values.family) definition["family"] = values.family;
   if (values.level) definition["level"] = values.level;
   if (values.sensitivity) definition["sensitivity"] = values.sensitivity;
-  for (const [key, text] of Object.entries(values.json)) {
-    if (text.trim() !== "") definition[key] = JSON.parse(text) as unknown;
+  for (const [key, part] of Object.entries(values.parts)) {
+    if (part !== undefined) definition[key] = part;
   }
   return definition;
 }
@@ -87,7 +88,7 @@ export function fieldOfPointer(pointer: string): string | undefined {
   const field = FIELD_OF_POINTER[definitionPointer(pointer)];
   if (field) return field;
   const key = topLevelKey(pointer);
-  return JSON_KEYS.includes(key) ? `json.${key}` : undefined;
+  return PART_KEYS.includes(key) ? `parts.${key}` : undefined;
 }
 
 function oneOf<T extends string>(allowed: readonly T[], value: unknown): T | "" {

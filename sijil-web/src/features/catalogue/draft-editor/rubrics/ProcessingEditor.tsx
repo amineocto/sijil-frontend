@@ -1,13 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import type { UseFormReturn } from "react-hook-form";
-import type { EditorValues } from "@/features/catalogue/draft-editor/form";
 import { api, call } from "@/shared/api";
 import { SelectField, TextField } from "@/shared/ui";
 import { CheckboxGroup, Switch } from "@/shared/ui/choices";
 import { ChipsField } from "@/shared/ui/ChipsField";
-import { compact, objectOf, stringsOf, text, usePart, type Json } from "./part";
-
-type Form = UseFormReturn<EditorValues>;
+import { compact, objectOf, stringsOf, text, type Json } from "./part";
+import { usePart } from "./parts";
 
 const EXTRACTIONS = [
   { value: "NONE", label: "Aucune" },
@@ -16,9 +13,9 @@ const EXTRACTIONS = [
   { value: "SERVICE", label: "Service d'extraction" },
 ];
 
-export function ProcessingEditor({ form }: { form: Form }) {
-  const origins = usePart<Json>(form, "origins");
-  const processing = usePart<Json>(form, "processing");
+export function ProcessingEditor() {
+  const origins = usePart<Json>("origins");
+  const processing = usePart<Json>("processing");
   const o = objectOf(origins.value);
   const p = objectOf(processing.value);
   const detection = objectOf(p["detection"]);

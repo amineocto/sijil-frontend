@@ -164,7 +164,7 @@ function Editor({
             {choosesCode && (
               <TextField
                 label="Code du jeu"
-                description="Majuscules, chiffres et _ ; par exemple HOME_LOAN_INDIVIDUAL"
+                description={CODE_HINT}
                 required
                 maxLength={64}
                 error={checked ? codeProblem : undefined}

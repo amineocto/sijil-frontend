@@ -6,7 +6,7 @@ import { splitPeriod } from "@/shared/ui/PeriodField";
 import { constraintsOf, schemaOf, type Term } from "@/features/catalogue/dictionary/terms";
 import { initialTerms } from "@/mocks/catalogue-data";
 import { moved, namesOf, required, withTerm, without } from "./metadata";
-import { compact, objectOf, omit, parse, stringsOf, text } from "./part";
+import { compact, objectOf, omit, stringsOf, text } from "./part";
 
 function definition(): Record<string, unknown> {
   return stub.types.find((t) => t.code === "RIB")?.versions[0]?.definition ?? {};
@@ -91,8 +91,6 @@ describe("Rubriques de l'éditeur : conversions", () => {
   });
 
   it("lit les valeurs de la définition avec prudence", () => {
-    expect(parse("")).toEqual({ value: undefined, valid: true });
-    expect(parse("{")).toEqual({ value: undefined, valid: false });
     expect(compact({ a: 1, b: undefined, c: "" })).toEqual({ a: 1 });
     expect(objectOf([1])).toEqual({});
     expect(stringsOf(["a", 2])).toEqual(["a"]);

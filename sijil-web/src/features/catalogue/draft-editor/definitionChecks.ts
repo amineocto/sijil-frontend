@@ -1,10 +1,11 @@
+import { SHORT_CODE, SHORT_CODE_HINT } from "@/shared/validation";
+
 export interface DefinitionProblem {
   pointer: string;
   message: string;
 }
 
 const PERIOD = /^P(?=\d)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?$/;
-const UPPER_CODE = /^[A-Z][A-Z0-9_]{1,31}$/;
 const DOMAIN = /^[a-z][a-z0-9-]{1,31}$/;
 const MEDIA_TYPE = /^(application|image|text)\/[a-z0-9][a-z0-9.+-]{0,63}$/;
 
@@ -36,12 +37,12 @@ const RULES: {
   {
     pointer: "/retention/policy",
     label: "Politique de rétention",
-    check: (v) => pattern(v, UPPER_CODE, "Majuscules, chiffres et _ , par exemple KYC_10Y"),
+    check: (v) => pattern(v, SHORT_CODE, SHORT_CODE_HINT),
   },
   {
     pointer: "/retention/eventCode",
     label: "Événement métier",
-    check: (v) => pattern(v, UPPER_CODE, "Majuscules, chiffres et _"),
+    check: (v) => pattern(v, SHORT_CODE, SHORT_CODE_HINT),
   },
   { pointer: "/retention/duration", label: "Durée de conservation", check: (v) => period(v) },
   { pointer: "/retention/coldAfter", label: "Archive froide après", check: (v) => period(v) },
@@ -141,7 +142,7 @@ export function definitionProblems(definition: Json): DefinitionProblem[] {
     }
   };
   list("/formats", "Formats admis", MEDIA_TYPE, "type de fichier inconnu");
-  list("/origins/channels", "Canaux de collecte", UPPER_CODE, "majuscules, chiffres et _");
+  list("/origins/channels", "Canaux de collecte", SHORT_CODE, SHORT_CODE_HINT);
   list("/origins/domains", "Parcours", DOMAIN, "minuscules, chiffres et -");
   const keywords = at(definition, "/processing/detection/keywords");
   if (Array.isArray(keywords)) {

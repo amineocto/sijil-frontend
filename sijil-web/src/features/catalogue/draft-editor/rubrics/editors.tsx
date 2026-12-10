@@ -1,16 +1,13 @@
-import type { UseFormReturn } from "react-hook-form";
-import type { EditorValues } from "@/features/catalogue/draft-editor/form";
 import { PARTY_ROLE_LABELS } from "@/shared/labels";
 import { TextField } from "@/shared/ui";
 import { CheckboxGroup, Switch } from "@/shared/ui/choices";
-import { compact, objectOf, omit, stringsOf, text, usePart, type Json } from "./part";
-
-type Form = UseFormReturn<EditorValues>;
+import { compact, objectOf, omit, stringsOf, text, type Json } from "./part";
+import { usePart } from "./parts";
 
 const ROLES = Object.entries(PARTY_ROLE_LABELS).map(([value, label]) => ({ value, label }));
 
-export function PartiesEditor({ form }: { form: Form }) {
-  const part = usePart<Json>(form, "parties");
+export function PartiesEditor() {
+  const part = usePart<Json>("parties");
   const roles = stringsOf(objectOf(part.value)["roles"]);
   return (
     <CheckboxGroup
@@ -25,9 +22,9 @@ export function PartiesEditor({ form }: { form: Form }) {
   );
 }
 
-export function VisibilityEditor({ form }: { form: Form }) {
-  const visibility = usePart<Json>(form, "visibility");
-  const reuse = usePart<Json>(form, "reuse");
+export function VisibilityEditor() {
+  const visibility = usePart<Json>("visibility");
+  const reuse = usePart<Json>("reuse");
   const v = objectOf(visibility.value);
   const portfolio = (v["portfolio"] ?? v["client"]) === true;
   const update = (patch: Json) => {
@@ -65,8 +62,8 @@ export function VisibilityEditor({ form }: { form: Form }) {
   );
 }
 
-export function FilenetEditor({ form }: { form: Form }) {
-  const part = usePart<Json>(form, "filenet");
+export function FilenetEditor() {
+  const part = usePart<Json>("filenet");
   const f = objectOf(part.value);
   const update = (patch: Json) => {
     const next = compact({ ...f, ...patch });
