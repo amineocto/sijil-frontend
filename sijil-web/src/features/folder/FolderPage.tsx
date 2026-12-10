@@ -1,32 +1,25 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useParams, useSearchParams } from "react-router";
 import { EmptyState } from "@/shared/ui/states";
 import { DocumentDrawer } from "@/features/folder/DocumentDrawer";
+import { countLabel, useFolderDocuments } from "@/features/folder/folderDocuments";
 import { FolderCompleteness } from "@/features/folder/FolderCompleteness";
 import { typeLabel, validity } from "@/shared/documentTypes";
 import { folderPath, partyTypeOf } from "@/shared/paths";
 import { rememberFolder } from "@/shared/recentFolders";
 import { useTypeIndex } from "@/shared/typeIndex";
-import { accessHeaders, type Access } from "@/shared/access";
-import { api, call } from "@/shared/api";
+import { type Access } from "@/shared/access";
+
 import { useDomainLabel } from "@/shared/domains";
 import { PARTY_TYPE_LABELS } from "@/shared/labels";
 import { QueryState } from "@/shared/QueryState";
 import { canBreakGlass, canContribute, useSession } from "@/shared/session";
-import type { DocumentPage, DocumentView, PartyType } from "@/shared/types";
+import type { DocumentView, PartyType } from "@/shared/types";
 import { ButtonLink, Notice, Tag } from "@/shared/ui";
 import { Page } from "@/shared/ui/page";
 import { PartyAvatar } from "@/shared/ui/PartyAvatar";
 import { BreakGlass } from "@/features/folder/BreakGlass";
 import { Pieces } from "@/features/folder/FolderPieces";
-
-const MAX_PAGES = 10;
-
-interface LoadedFolder {
-  documents: DocumentView[];
-  hasMoreThanLoaded: boolean;
-}
 
 export function FolderPage({ tab = "documents" }: { tab?: "documents" | "completude" }) {
   const params = useParams();
@@ -62,10 +55,7 @@ function Folder({
   const [selection, setSelection] = useSearchParams();
   const opened = selection.get("document");
   const types = useTypeIndex();
-  const documents = useQuery({
-    queryKey: ["folder", partyType, partyId, access],
-    queryFn: () => allDocuments(partyType, partyId, access),
-  });
+  const { query: documents, folder: loaded } = useFolderDocuments(partyType, partyId, access);
   const user = session.data?.user;
   useEffect(() => {
     rememberFolder(user, partyType, partyId);
@@ -73,14 +63,14 @@ function Folder({
   const party = `${PARTY_TYPE_LABELS[partyType] ?? partyType} ${partyId}`;
   const holder =
     partyType === "ACCOUNT" ? "compte" : partyType === "PERSON" ? "titulaire" : "client";
-  const openedDocument = documents.data?.documents.find((d) => d.id === opened);
+  const openedDocument = loaded?.documents.find((d) => d.id === opened);
   const base = folderPath(partyType, partyId);
 
   return (
     <Page
       leading={<PartyAvatar type={partyType} />}
       title={party}
-      subtitle={documents.data && <Summary documents={documents.data.documents} />}
+      subtitle={loaded && <Summary documents={loaded.documents} />}
       actions={
         <>
           {canContribute(session.data) && (
@@ -95,7 +85,7 @@ function Folder({
       }
       tabs={[
         {
-          label: documents.data ? `Documents · ${countLabel(documents.data)}` : "Documents",
+          label: loaded ? `Documents · ${countLabel(loaded)}` : "Documents",
           to: base,
           end: true,
         },
@@ -109,7 +99,14 @@ function Folder({
         <>
           {canBreakGlass(session.data) && <BreakGlass onApply={setAccess} />}
           <section aria-label="Pièces du dossier">
-            <QueryState query={documents}>
+            <QueryState
+              query={{
+                data: loaded,
+                error: documents.error,
+                isPending: documents.isPending,
+                refetch: documents.refetch,
+              }}
+            >
               {(folder) =>
                 folder.documents.length === 0 ? (
                   <EmptyState
@@ -176,34 +173,4 @@ function Summary({ documents }: { documents: DocumentView[] }) {
       )}
     </>
   );
-}
-
-async function allDocuments(
-  partyType: PartyType,
-  partyId: string,
-  access: Access,
-): Promise<LoadedFolder> {
-  const documents: DocumentView[] = [];
-  let cursor: string | undefined;
-  for (let i = 0; i < MAX_PAGES; i++) {
-    const page = (await call(
-      api.GET("/api/documents", {
-        params: {
-          query: { partyType, partyId, ...(cursor ? { cursor } : {}) },
-          header: accessHeaders(access),
-        },
-      }),
-    )) as unknown as DocumentPage;
-    documents.push(...page.items);
-    if (!page.page.hasMore || !page.page.nextCursor) {
-      return { documents, hasMoreThanLoaded: false };
-    }
-    cursor = page.page.nextCursor;
-  }
-  return { documents, hasMoreThanLoaded: true };
-}
-
-function countLabel(folder: LoadedFolder): string {
-  const count = String(folder.documents.length);
-  return folder.hasMoreThanLoaded ? `${count}+` : count;
 }

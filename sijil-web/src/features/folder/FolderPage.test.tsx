@@ -225,8 +225,36 @@ describe("Dossier client", () => {
 
     expect(await screen.findByText("Dossier affiché en partie")).toBeVisible();
     expect(screen.getByText(/plus de 10 documents/)).toBeVisible();
-    expect(screen.getByRole("link", { name: "Documents · 10+" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Documents · au moins 10" })).toBeInTheDocument();
     expect(page).toBe(10);
+  });
+
+  it("montre la première page aussitôt, et compte « au moins » tant que la suite arrive", async () => {
+    let releaseSecondPage: () => void = () => undefined;
+    const secondPage = new Promise<void>((resolve) => {
+      releaseSecondPage = resolve;
+    });
+    server.use(
+      http.get("/api/documents", async ({ request }) => {
+        const cursor = new URL(request.url).searchParams.get("cursor");
+        if (cursor) await secondPage;
+        const id = cursor
+          ? "00000000-0000-4000-8000-000000000002"
+          : "00000000-0000-4000-8000-000000000001";
+        return HttpResponse.json({
+          items: [document(id, "eer", "STANDARD", { documentNumber: cursor ? "AB2" : "AB1" })],
+          page: cursor ? { size: 1, hasMore: false } : { size: 1, hasMore: true, nextCursor: "c2" },
+        });
+      }),
+    );
+    renderAt("/dossiers/client/CLI-42");
+
+    const table = await screen.findByRole("table", { name: "Pièces" });
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "Documents · au moins 1" })).toBeInTheDocument();
+
+    releaseSecondPage();
+    expect(await screen.findByRole("link", { name: "Documents · 2" })).toBeInTheDocument();
   });
 
   it("dit qu'aucun document n'est consultable", async () => {
