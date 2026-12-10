@@ -1,5 +1,4 @@
-import { isApiError } from "@/shared/api";
-import { Notice } from "@/shared/ui";
+import type { FieldError } from "@/shared/http/ApiError";
 import { definitionPointer } from "@/features/catalogue/shared/rubrics";
 import { errorLabel } from "@/features/catalogue/shared/labels";
 
@@ -32,28 +31,8 @@ export function problemList(
   return list;
 }
 
-export function Problem({ error, title }: { error: unknown; title: string }) {
-  if (!isApiError(error)) {
-    return (
-      <Notice tone="danger" title={title}>
-        Une erreur inattendue est survenue.
-      </Notice>
-    );
-  }
-  return (
-    <Notice tone="danger" title={title}>
-      {error.message}
-      {error.fieldErrors.length > 0 && (
-        <ul className="mt-2 list-disc ps-5">
-          {error.fieldErrors.map((f) => (
-            <li key={`${f.field}-${f.code}`}>
-              {fieldLabel(f.field)} : {errorLabel(f.code)}
-            </li>
-          ))}
-        </ul>
-      )}
-    </Notice>
-  );
+export function describeField(error: FieldError): string {
+  return `${fieldLabel(error.field)} : ${errorLabel(error.code)}`;
 }
 
 function fieldLabel(pointer: string): string {

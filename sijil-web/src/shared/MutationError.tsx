@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import { isApiError } from "@/shared/api";
+import type { FieldError } from "@/shared/http/ApiError";
 import { Notice } from "@/shared/ui";
 
 export const STALE_DATA = "Les données ont changé depuis leur affichage : rechargez la page.";
@@ -7,10 +9,14 @@ export function MutationError({
   error,
   title = "Échec",
   stale = STALE_DATA,
+  describeField,
+  children,
 }: {
   error: unknown;
   title?: string;
   stale?: string;
+  describeField?: (error: FieldError) => string;
+  children?: ReactNode;
 }) {
   if (!error) return null;
   const apiError = isApiError(error) ? error : undefined;
@@ -18,11 +24,20 @@ export function MutationError({
     ? apiError.status === 412
       ? stale
       : apiError.message
-    : "L'opération a échoué.";
+    : "Une erreur inattendue est survenue.";
+  const fieldErrors = describeField ? (apiError?.fieldErrors ?? []) : [];
   return (
     <Notice tone="danger" role="alert" title={title}>
       <span className="flex flex-col gap-1">
         <span>{message}</span>
+        {fieldErrors.length > 0 && describeField && (
+          <ul className="list-disc ps-5">
+            {fieldErrors.map((f) => (
+              <li key={`${f.field}-${f.code}`}>{describeField(f)}</li>
+            ))}
+          </ul>
+        )}
+        {children}
         {apiError?.correlationId && (
           <span className="text-sm">Référence de l&apos;incident : {apiError.correlationId}</span>
         )}

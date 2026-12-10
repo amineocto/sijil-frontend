@@ -153,7 +153,9 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     const amount = stub.terms.find((t) => t.code === "amount");
     if (amount) amount.revision = 5;
     await user.click(within(stale).getByRole("button", { name: "Enregistrer" }));
-    expect(await within(stale).findByRole("alert")).toHaveTextContent("Rechargez le terme");
+    expect(await within(stale).findByRole("alert")).toHaveTextContent(
+      "a changé depuis son affichage : rechargez-le",
+    );
   });
 
   it("demande une confirmation avant de retirer un terme, et rien ne part si on annule", async () => {

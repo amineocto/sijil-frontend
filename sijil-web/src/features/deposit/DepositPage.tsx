@@ -11,15 +11,7 @@ import { Page, Section } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { canContribute, useSession } from "@/shared/session";
 import type { Items, PartyType, TypeSummary, TypeVersion } from "@/shared/types";
-import {
-  Button,
-  FileField,
-  Notice,
-  ProgressBar,
-  SelectField,
-  TextField,
-  type Option,
-} from "@/shared/ui";
+import { Button, FileField, ProgressBar, SelectField, TextField, type Option } from "@/shared/ui";
 import { FAMILY_LABELS, familyLabel } from "@/features/folder/folder";
 import {
   at,
@@ -35,6 +27,7 @@ import {
 import { queryKeys } from "@/shared/queryKeys";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 import { Follow } from "@/features/deposit/ReceptionFollow";
+import { MutationError } from "@/shared/MutationError";
 
 export function DepositPage() {
   const session = useSession();
@@ -234,12 +227,13 @@ function Form({ type }: { type: TypeVersion }) {
         )}
       </Section>
       {problemSummary}
-      {!blocked && deposit.error && (
-        <Notice tone="danger" role="alert" title="Dépôt refusé">
-          {deposit.error.message}
-          {Object.keys(server).length > elsewhere.length && " Les champs concernés sont signalés."}
+      {!blocked && (
+        <MutationError error={deposit.error} title="Dépôt refusé">
+          {Object.keys(server).length > elsewhere.length && (
+            <span>Les champs concernés sont signalés.</span>
+          )}
           {elsewhere.length > 0 && (
-            <ul className="mt-1 list-disc ps-5">
+            <ul className="list-disc ps-5">
               {elsewhere.map(([field, messages]) => (
                 <li key={field}>
                   {OTHER_FIELD_LABELS[field] ?? field} : {messages.join(", ")}
@@ -247,7 +241,7 @@ function Form({ type }: { type: TypeVersion }) {
               ))}
             </ul>
           )}
-        </Notice>
+        </MutationError>
       )}
       <div className="flex justify-end">
         <Button type="submit" loading={deposit.isPending}>

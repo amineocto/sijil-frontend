@@ -3,8 +3,8 @@ import { EvaluationForm } from "@/features/completeness/EvaluationForm";
 import { CompletenessResultView } from "@/features/completeness/CompletenessResultView";
 import { evaluate } from "@/features/completeness/completeness";
 import { useRequirementSetChoice } from "@/features/completeness/requirementSetChoice";
-import { isApiError } from "@/shared/api";
 import { Notice, Panel, SelectField } from "@/shared/ui";
+import { MutationError } from "@/shared/MutationError";
 
 export function CompletenessPanel() {
   const { pending, published, code, choose } = useRequirementSetChoice();
@@ -38,11 +38,7 @@ export function CompletenessPanel() {
       {!pending && !code && (
         <Notice role="status">Aucun jeu d&apos;exigences n&apos;est publié pour le moment.</Notice>
       )}
-      {run.error && (
-        <Notice tone="danger" title="Évaluation impossible">
-          {isApiError(run.error) ? run.error.message : "Une erreur inattendue est survenue."}
-        </Notice>
-      )}
+      <MutationError error={run.error} title="Évaluation impossible" />
       {run.data && <CompletenessResultView result={run.data} />}
     </div>
   );

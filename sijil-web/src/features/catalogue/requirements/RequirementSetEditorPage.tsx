@@ -10,7 +10,7 @@ import { Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { canContributeToCatalogue, canReview, useSession } from "@/shared/session";
 import { Button, ConfirmDialog, Heading, Notice, Panel, Tag, TextField } from "@/shared/ui";
-import { Problem, problemList } from "@/features/catalogue/requirements/requirementProblems";
+import { describeField, problemList } from "@/features/catalogue/requirements/requirementProblems";
 import { RequirementSetForm } from "@/features/catalogue/requirements/RequirementSetForm";
 import {
   cleaned,
@@ -20,6 +20,7 @@ import {
 } from "@/features/catalogue/requirements/requirementSet";
 import { CODE_HINT, idProblem, UPPER_CODE } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
+import { MutationError } from "@/shared/MutationError";
 
 type RequirementSet = Schemas["RequirementSet"];
 
@@ -188,8 +189,16 @@ function Editor({
               {notice}
             </Notice>
           )}
-          {save.error && <Problem error={save.error} title="Enregistrement refusé" />}
-          {publish.error && <Problem error={publish.error} title="Publication refusée" />}
+          <MutationError
+            error={save.error}
+            title="Enregistrement refusé"
+            describeField={describeField}
+          />
+          <MutationError
+            error={publish.error}
+            title="Publication refusée"
+            describeField={describeField}
+          />
           <div className="flex flex-wrap gap-3">
             {editable && (
               <Button
@@ -266,7 +275,11 @@ function Editor({
                   simulate.mutate({ definition: cleaned(definition), ...evaluation });
                 }}
               />
-              {simulate.error && <Problem error={simulate.error} title="Simulation impossible" />}
+              <MutationError
+                error={simulate.error}
+                title="Simulation impossible"
+                describeField={describeField}
+              />
               {simulate.data && <CompletenessResultView result={simulate.data} />}
             </Panel>
           </section>

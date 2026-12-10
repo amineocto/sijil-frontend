@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, call, isApiError } from "@/shared/api";
 import { errorLabel } from "@/features/catalogue/shared/labels";
-import { Button, ConfirmDialog, Notice, SelectField, TextAreaField, TextField } from "@/shared/ui";
+import { Button, ConfirmDialog, SelectField, TextAreaField, TextField } from "@/shared/ui";
 import { ChipsField } from "@/features/catalogue/draft-editor/rubrics/controls";
 import {
   FORMAT_LABELS,
@@ -19,6 +19,9 @@ import {
   valuesOf,
   type Values,
 } from "@/features/catalogue/dictionary/termValues";
+import { MutationError } from "@/shared/MutationError";
+
+const CODE_TAKEN = "Ce nom technique est déjà pris";
 
 export function TermForm({
   current,
@@ -69,6 +72,7 @@ export function TermForm({
     },
   });
   const refused = isApiError(save.error) ? save.error.errorsByField() : {};
+  if (isApiError(save.error) && save.error.status === 409) refused["code"] = [CODE_TAKEN];
   const shown = (key: string) =>
     (checked ? problems[key] : undefined) ?? refused[key]?.map(errorLabel).join(", ");
 
@@ -257,11 +261,11 @@ export function TermForm({
         )}
       </fieldset>
       {problemSummary}
-      {save.error && (
-        <Notice tone="danger" role="alert" title="Enregistrement refusé">
-          {isApiError(save.error) ? save.error.message : "Une erreur est survenue."}
-        </Notice>
-      )}
+      <MutationError
+        error={save.error}
+        title="Enregistrement refusé"
+        stale="Le terme a changé depuis son affichage : rechargez-le."
+      />
       <div className="flex gap-3">
         {!readOnly && (
           <Button type="submit" loading={save.isPending}>

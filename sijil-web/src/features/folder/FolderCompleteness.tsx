@@ -7,9 +7,9 @@ import {
   type CompletenessResult,
 } from "@/features/completeness/completeness";
 import { useRequirementSetChoice } from "@/features/completeness/requirementSetChoice";
-import { isApiError } from "@/shared/api";
 import type { PartyType } from "@/shared/types";
 import { Button, Heading, Notice, Panel, ProgressBar, SelectField } from "@/shared/ui";
+import { MutationError } from "@/shared/MutationError";
 
 export function score(result: CompletenessResult): { satisfied: number; total: number } {
   const states = result.requirements.flatMap((r) => r.parties.map((p) => p.state));
@@ -67,11 +67,7 @@ export function FolderCompleteness({
           />
         </div>
         {run.isPending && <p className="text-sm text-gray-600">Vérification…</p>}
-        {run.error && (
-          <Notice tone="danger" title="Vérification impossible">
-            {isApiError(run.error) ? run.error.message : "Une erreur inattendue est survenue."}
-          </Notice>
-        )}
+        <MutationError error={run.error} title="Vérification impossible" />
         {result && progress && (
           <div className="flex flex-col gap-3" aria-live="polite">
             <ProgressBar

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EmptyState, LoadingState } from "@/shared/ui/states";
-import { api, call, isApiError, type Schemas } from "@/shared/api";
+import { api, call, type Schemas } from "@/shared/api";
 import { formatDate } from "@/shared/labels";
 import { DataTable, Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
@@ -18,6 +18,7 @@ import {
   ToggleButton,
 } from "@/shared/ui";
 import { useDomainLabel } from "@/shared/domains";
+import { MutationError } from "@/shared/MutationError";
 
 type Sharing = Schemas["TypeSharing"];
 type Shown = "" | "SHARED" | "NOT_SHARED";
@@ -266,11 +267,7 @@ function Decision({
               setReason(e.currentTarget.value);
             }}
           />
-          {decide.error && (
-            <Notice tone="danger" role="alert" title="Décision refusée">
-              {isApiError(decide.error) ? decide.error.message : "Une erreur est survenue."}
-            </Notice>
-          )}
+          <MutationError error={decide.error} title="Décision refusée" />
           <div className="flex gap-3">
             <Button type="submit" loading={decide.isPending}>
               Confirmer
