@@ -1,14 +1,17 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { EmptyState } from "@/shared/ui/states";
 import { api, call } from "@/shared/api";
 import { DataTable, Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
-import { Muted, TextLink } from "@/shared/ui";
+import { Button, TextLink } from "@/shared/ui";
 
 export function ReviewQueuePage() {
-  const queue = useQuery({
+  const queue = useInfiniteQuery({
     queryKey: ["reviews"],
-    queryFn: () => call(api.GET("/api/reviews")),
+    queryFn: ({ pageParam }) =>
+      call(api.GET("/api/reviews", { params: { query: pageParam ? { cursor: pageParam } : {} } })),
+    initialPageParam: "",
+    getNextPageParam: (last) => (last.hasMore ? (last.nextCursor ?? undefined) : undefined),
   });
   return (
     <Page
@@ -16,8 +19,9 @@ export function ReviewQueuePage() {
       subtitle="Approuver avec une date d'effet, ou demander des modifications avec un motif."
     >
       <QueryState query={queue}>
-        {(page) =>
-          page.items.length === 0 ? (
+        {(data) => {
+          const items = data.pages.flatMap((page) => page.items);
+          return items.length === 0 ? (
             <EmptyState
               title="Aucune version en attente de revue"
               description="Une version soumise par un contributeur apparaît ici, avec ses différences. Rien n'attend votre décision pour le moment."
@@ -26,7 +30,7 @@ export function ReviewQueuePage() {
           ) : (
             <DataTable
               label="Versions en revue, par code de type"
-              rows={page.items}
+              rows={items}
               rowKey={(t) => t.code}
               columns={[
                 {
@@ -59,11 +63,17 @@ export function ReviewQueuePage() {
                 </div>
               )}
             />
-          )
-        }
+          );
+        }}
       </QueryState>
-      {queue.data?.hasMore && (
-        <Muted>D&apos;autres versions attendent : affinez la liste des types.</Muted>
+      {queue.hasNextPage && (
+        <Button
+          variant="secondary"
+          onClick={() => void queue.fetchNextPage()}
+          loading={queue.isFetchingNextPage}
+        >
+          Charger plus
+        </Button>
       )}
     </Page>
   );

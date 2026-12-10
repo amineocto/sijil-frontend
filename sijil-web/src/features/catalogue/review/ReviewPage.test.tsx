@@ -21,6 +21,45 @@ async function approveAndConfirm(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("File de revue", () => {
+  it("charge la page suivante de la file au clic sur « Charger plus »", async () => {
+    asReviewer();
+    const user = userEvent.setup();
+    const inReview = (code: string) => ({
+      code,
+      label: null,
+      family: null,
+      ownerDomain: "eer",
+      referentDomain: null,
+      latest: {
+        version: 1,
+        status: "IN_REVIEW",
+        effectiveFrom: null,
+        submittedBy: "u1",
+        reviewedBy: null,
+      },
+    });
+    server.use(
+      http.get("/api/reviews", ({ request }) =>
+        new URL(request.url).searchParams.get("cursor") === "p2"
+          ? HttpResponse.json({
+              items: [inReview("SECOND_PAGE")],
+              hasMore: false,
+              nextCursor: null,
+            })
+          : HttpResponse.json({ items: [inReview("FIRST_PAGE")], hasMore: true, nextCursor: "p2" }),
+      ),
+    );
+    renderAt("/catalogue/revues");
+    expect(await screen.findByRole("link", { name: /FIRST_PAGE/ })).toBeVisible();
+    expect(screen.queryByText(/affinez la liste/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Charger plus" }));
+
+    expect(await screen.findByRole("link", { name: /SECOND_PAGE/ })).toBeVisible();
+    expect(screen.getByRole("link", { name: /FIRST_PAGE/ })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Charger plus" })).not.toBeInTheDocument();
+  });
+
   it("liste les versions en revue, sans violation axe", async () => {
     asReviewer();
     const { container } = renderAt("/catalogue/revues");
