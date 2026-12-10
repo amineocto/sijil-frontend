@@ -4,6 +4,13 @@ import { REVIEWER, SESSION } from "@/mocks/catalogue-data";
 import { renderAt, seriousViolations } from "@/test/render";
 import { stub } from "@/test/setup";
 
+async function fillFirstRequirement(user: ReturnType<typeof userEvent.setup>) {
+  const card = screen.getByRole("region", { name: "Exigence 1" });
+  await user.type(within(card).getByLabelText("Libellé"), "Pièce d'identité");
+  const filled = screen.getByRole("region", { name: "Pièce d'identité" });
+  await user.selectOptions(within(filled).getByLabelText(/Types de document acceptés/), "CIN");
+}
+
 describe("Exigences documentaires (L7-04)", () => {
   it("liste les jeux avec leur statut, sans violation axe", async () => {
     const { container } = renderAt("/catalogue/exigences");
@@ -24,6 +31,7 @@ describe("Exigences documentaires (L7-04)", () => {
     const { router } = renderAt("/catalogue/exigences/nouveau");
     await user.type(await screen.findByLabelText(/Code du jeu/), "car_loan");
     await user.type(screen.getByLabelText(/Libellé du jeu/), "Prêt automobile");
+    await fillFirstRequirement(user);
     await user.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
 
     expect(await screen.findByText("Jeu CAR_LOAN, version 1")).toBeVisible();
@@ -70,18 +78,16 @@ describe("Exigences documentaires (L7-04)", () => {
     await user.selectOptions(within(filled).getByLabelText("Fraîcheur"), "PERIOD");
     await user.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
 
+    await fillFirstRequirement(user);
+    await user.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
+
     await screen.findByText("Jeu CAR_LOAN, version 1");
-    expect(stub.requirementSets.find((r) => r.code === "CAR_LOAN")?.definition).toEqual({
+    const saved = stub.requirementSets.find((r) => r.code === "CAR_LOAN")?.definition;
+    expect(saved?.requirements[0]).toMatchObject({ label: "Pièce d'identité", anyOf: ["CIN"] });
+    expect(saved).toMatchObject({
       label: "Prêt automobile",
       requirements: [
-        {
-          id: "identity-document",
-          label: "Pièce d'identité",
-          anyOf: ["CIN", "PASSPORT"],
-          for: { roles: ["HOLDER"] },
-          freshness: "VALID_ON_DATE",
-          minAssurance: "AUTO_CHECKED",
-        },
+        expect.anything(),
         {
           id: "releve-d-identite-bancaire",
           label: "Relevé d'identité bancaire",

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { CompletenessResultView } from "@/features/completeness/CompletenessResultView";
 import { EvaluationForm } from "@/features/completeness/EvaluationForm";
 import { evaluate } from "@/features/completeness/completeness";
@@ -9,11 +9,12 @@ import { api, call, type Schemas } from "@/shared/api";
 import { Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { canContributeToCatalogue, canReview, useSession } from "@/shared/session";
-import { Button, ConfirmDialog, Heading, Panel, Tag, TextField } from "@/shared/ui";
+import { Button, ConfirmDialog, Heading, Notice, Panel, Tag, TextField } from "@/shared/ui";
 import { Problem, problemList } from "@/features/catalogue/requirements/requirementProblems";
 import { RequirementSetForm } from "@/features/catalogue/requirements/RequirementSetForm";
 import {
   cleaned,
+  NEW_REQUIREMENT,
   problemsOf,
   type Definition,
 } from "@/features/catalogue/requirements/requirementSet";
@@ -22,22 +23,26 @@ import { useRefusedSubmit } from "@/shared/refusedSubmit";
 
 type RequirementSet = Schemas["RequirementSet"];
 
-const TEMPLATE: Definition = {
-  label: "",
-  requirements: [
-    {
-      id: "identity-document",
-      label: "Pièce d'identité",
-      anyOf: ["CIN", "PASSPORT"],
-      for: { roles: ["HOLDER"] },
-      freshness: "VALID_ON_DATE",
-      minAssurance: "AUTO_CHECKED",
-    },
-  ],
-};
+const TEMPLATE: Definition = { label: "", requirements: [NEW_REQUIREMENT] };
+
+interface NewVersionSource {
+  code: string;
+  definition: Definition;
+}
+
+interface EditorLocationState {
+  notice?: string;
+  newVersionOf?: NewVersionSource;
+}
+
+function useEditorLocationState(): EditorLocationState {
+  const state: unknown = useLocation().state;
+  return typeof state === "object" && state !== null ? state : {};
+}
 
 export function NewRequirementSetPage() {
-  return <Editor set={undefined} />;
+  const { newVersionOf } = useEditorLocationState();
+  return <Editor set={undefined} source={newVersionOf} />;
 }
 
 export function RequirementSetEditorPage() {
@@ -56,18 +61,33 @@ export function RequirementSetEditorPage() {
   );
 }
 
-function Editor({ set }: { set: RequirementSet | undefined }) {
+function Editor({
+  set,
+  source,
+}: {
+  set: RequirementSet | undefined;
+  source?: NewVersionSource | undefined;
+}) {
   const session = useSession();
   const navigate = useNavigate();
+  const { notice } = useEditorLocationState();
   const queries = useQueryClient();
-  const [code, setCode] = useState(set?.code ?? "");
-  const [definition, setDefinition] = useState<Definition>(set?.definition ?? TEMPLATE);
+  const [code, setCode] = useState(set?.code ?? source?.code ?? "");
+  const [definition, setDefinition] = useState<Definition>(
+    set?.definition ?? source?.definition ?? TEMPLATE,
+  );
+  const opened = (saved: RequirementSet, message: string) => {
+    void navigate(`/catalogue/exigences/${saved.code}/versions/${String(saved.version)}`, {
+      replace: true,
+      state: { notice: message },
+    });
+  };
   const [checked, setChecked] = useState(false);
   const [key] = useState(() => crypto.randomUUID());
   const draft = set === undefined || set.status === "DRAFT";
   const editable = draft && canContributeToCatalogue(session.data, set?.domain);
-  const codeProblem =
-    set === undefined ? idProblem(code, UPPER_CODE, { hint: CODE_HINT }) : undefined;
+  const choosesCode = set === undefined && source === undefined;
+  const codeProblem = choosesCode ? idProblem(code, UPPER_CODE, { hint: CODE_HINT }) : undefined;
   const problems = problemList(codeProblem, problemsOf(definition));
   const valid = problems.length === 0;
   const {
@@ -97,9 +117,7 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
     onSuccess: (saved) => {
       setHasUnsavedChanges(false);
       void queries.invalidateQueries({ queryKey: ["requirement-sets"] });
-      void navigate(`/catalogue/exigences/${saved.code}/versions/${String(saved.version)}`, {
-        replace: true,
-      });
+      opened(saved, "Brouillon enregistré.");
       void queries.invalidateQueries({ queryKey: ["requirement-set"] });
     },
   });
@@ -113,7 +131,8 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
           },
         }),
       ),
-    onSuccess: () => {
+    onSuccess: (published) => {
+      opened(published, "Version publiée.");
       void queries.invalidateQueries({ queryKey: ["requirement-set"] });
       void queries.invalidateQueries({ queryKey: ["requirement-sets"] });
     },
@@ -124,7 +143,13 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
 
   return (
     <Page
-      title={set ? `Jeu ${set.code}, version ${String(set.version)}` : "Nouveau jeu d'exigences"}
+      title={
+        set
+          ? `Jeu ${set.code}, version ${String(set.version)}`
+          : source
+            ? `Nouvelle version du jeu ${source.code}`
+            : "Nouveau jeu d'exigences"
+      }
       subtitle={set && <Tag>{SET_STATUS_LABELS[set.status] ?? set.status}</Tag>}
       width="wide"
     >
@@ -134,7 +159,7 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
       >
         <Panel className="flex min-w-0 flex-col gap-4">
           <div ref={editorRef} className="flex flex-col gap-4">
-            {set === undefined && (
+            {choosesCode && (
               <TextField
                 label="Code du jeu"
                 description="Majuscules, chiffres et _ ; par exemple HOME_LOAN_INDIVIDUAL"
@@ -158,6 +183,11 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
             />
           </div>
           {problemSummary}
+          {notice && (
+            <Notice tone="success" role="status">
+              {notice}
+            </Notice>
+          )}
           {save.error && <Problem error={save.error} title="Enregistrement refusé" />}
           {publish.error && <Problem error={publish.error} title="Publication refusée" />}
           <div className="flex flex-wrap gap-3">
@@ -183,6 +213,18 @@ function Editor({ set }: { set: RequirementSet | undefined }) {
                 }}
               >
                 Publier
+              </Button>
+            )}
+            {set?.status === "PUBLISHED" && canContributeToCatalogue(session.data, set.domain) && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  void navigate("/catalogue/exigences/nouveau", {
+                    state: { newVersionOf: { code: set.code, definition: set.definition } },
+                  });
+                }}
+              >
+                Nouvelle version
               </Button>
             )}
           </div>

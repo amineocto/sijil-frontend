@@ -316,11 +316,12 @@ export class CatalogueStub {
           code: string;
           definition: Schemas["RequirementSetDefinition"];
         };
-        if (this.requirementSets.some((s) => s.code === body.code))
+        const versions = this.requirementSets.filter((s) => s.code === body.code);
+        if (versions.some((s) => s.status === "DRAFT"))
           return problem(409, "Ce jeu a déjà un brouillon");
         const set: Schemas["RequirementSet"] = {
           code: body.code,
-          version: 1,
+          version: Math.max(0, ...versions.map((s) => s.version)) + 1,
           domain: this.session.domains[0] ?? "eer",
           status: "DRAFT",
           definition: body.definition,

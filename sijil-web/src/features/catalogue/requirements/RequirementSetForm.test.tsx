@@ -244,6 +244,14 @@ describe("Formulaire d'un jeu d'exigences", () => {
     renderAt("/catalogue/exigences/nouveau");
     await user.type(await screen.findByLabelText(/Code du jeu/), "car_loan");
     await user.type(screen.getByLabelText(/Libellé du jeu/), "Prêt automobile");
+    const card = screen.getByRole("region", { name: "Exigence 1" });
+    await user.type(within(card).getByLabelText("Libellé"), "Pièce d'identité");
+    await user.selectOptions(
+      within(screen.getByRole("region", { name: "Pièce d'identité" })).getByLabelText(
+        /Types de document acceptés/,
+      ),
+      "CIN",
+    );
     await user.click(screen.getByRole("button", { name: "Enregistrer le brouillon" }));
 
     const refused = await screen.findByText("Enregistrement refusé");
