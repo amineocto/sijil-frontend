@@ -132,6 +132,29 @@ describe("Fiche document", () => {
     expect(screen.queryByRole("button", { name: "Supprimer" })).not.toBeInTheDocument();
   });
 
+  it("dit qu'un document reste introuvable après un motif, au lieu de redemander le motif", async () => {
+    server.use(
+      http.get("/api/documents/:id", () =>
+        HttpResponse.json(
+          { type: "about:blank", title: "Introuvable", status: 404 },
+          { status: 404, headers: { "X-Correlation-Id": "corr-404" } },
+        ),
+      ),
+    );
+    renderAt(OTHER);
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByRole("textbox", { name: /Finalité/ }), "Contrôle interne");
+    await user.click(screen.getByRole("button", { name: "Consulter avec ce motif" }));
+
+    expect(await screen.findByText("Document introuvable, ou motif refusé")).toBeVisible();
+    expect(screen.getByText(/corr-404/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Retour à l'accueil" })).toHaveAttribute("href", "/");
+    expect(
+      screen.queryByRole("button", { name: "Consulter avec ce motif" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("signale un aperçu indisponible et permet de réessayer", async () => {
     server.use(
       http.get("/api/documents/:id/preview", () => new HttpResponse(null, { status: 502 })),

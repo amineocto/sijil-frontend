@@ -23,7 +23,7 @@ import { useTypeIndex } from "@/features/folder/typeIndex";
 import { DocumentHistory } from "@/features/document/DocumentHistory";
 import { useMetadataLabel } from "@/features/document/metadataLabels";
 import { Preview } from "@/features/document/Preview";
-import { Button, Heading, Notice, Panel, Table, Tabs, Tag, Td, Th } from "@/shared/ui";
+import { Button, Heading, Notice, Panel, Table, Tabs, Tag, Td, TextLink, Th } from "@/shared/ui";
 import { Page, Section } from "@/shared/ui/page";
 import { CodeIcon, LIFECYCLE_ICONS, SENSITIVITY_ICONS } from "@/shared/ui/icons";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
@@ -60,7 +60,28 @@ export function DocumentSheet({
       ) as unknown as Promise<{ data: DocumentView; etag: string }>,
   });
 
-  if (document.error && isApiError(document.error) && [403, 404].includes(document.error.status)) {
+  const refused = isApiError(document.error) ? document.error : undefined;
+  const reasonWasGiven = Object.keys(accessHeaders(access)).length > 0;
+  if (refused?.status === 404 && reasonWasGiven) {
+    const notFound = (
+      <Notice tone="danger" title="Document introuvable, ou motif refusé" role="alert">
+        <p>
+          Ce document n&apos;existe pas, a été supprimé, ou le motif saisi ne permet pas de le
+          consulter.
+        </p>
+        {refused.correlationId && <p>Référence de l&apos;incident : {refused.correlationId}</p>}
+        {frame === "page" && <TextLink to="/">Retour à l&apos;accueil</TextLink>}
+      </Notice>
+    );
+    return frame === "page" ? (
+      <Page title={title ?? "Document"} width="narrow">
+        {notFound}
+      </Page>
+    ) : (
+      notFound
+    );
+  }
+  if (refused && [403, 404].includes(refused.status)) {
     const form = (
       <div className="flex max-w-3xl flex-col gap-4">
         <Notice tone="warning" title="Accès à justifier">
