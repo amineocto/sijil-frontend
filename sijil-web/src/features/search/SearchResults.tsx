@@ -6,6 +6,7 @@ import type { FullTextItem, FullTextPage } from "@/shared/types";
 import { Button, Notice, Table, Tag, Td, TextLink, Th, type TagVariant } from "@/shared/ui";
 import { CodeIcon, SENSITIVITY_ICONS, TypeIcon } from "@/shared/ui/icons";
 import { PartyAvatar } from "@/shared/ui/PartyAvatar";
+import { FOCUS_RING } from "@/shared/ui/focus";
 
 type Party = NonNullable<FullTextItem["parties"]>[number];
 
@@ -150,7 +151,7 @@ function FolderShortcut({ party }: { party: Party }) {
   return (
     <Link
       to={folderPath(party.kind, party.externalId)}
-      className="flex items-center gap-3 rounded-xl border border-orange-200 bg-white p-4 shadow-xs transition-all hover:border-orange-400 hover:shadow-md focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:outline-none"
+      className={`flex items-center gap-3 rounded-xl border border-orange-200 bg-white p-4 shadow-xs transition-all hover:border-orange-400 hover:shadow-md ${FOCUS_RING}`}
     >
       <PartyAvatar type={party.kind} size="md" />
       <span className="flex min-w-0 flex-col">

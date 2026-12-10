@@ -181,7 +181,7 @@ function Sheet({
         </Notice>
       )}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <section className="min-w-0 self-start rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
+        <Panel className="min-w-0 self-start">
           <Tabs
             label="Contenu du document"
             keepMounted
@@ -198,7 +198,7 @@ function Sheet({
               },
             ]}
           />
-        </section>
+        </Panel>
         <div className="flex min-w-0 flex-col gap-5">
           <Section title="Informations" flush>
             <Table bare aria-label="Métadonnées" className="[&_tr:last-child>*]:border-b-0">
@@ -217,9 +217,9 @@ function Sheet({
           <DocumentParties document={document} />
           <DocumentRecord document={document} />
           {canContribute(session.data, document.domain) && (
-            <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
+            <Panel>
               <DocumentActions document={document} etag={etag} />
-            </section>
+            </Panel>
           )}
         </div>
       </div>

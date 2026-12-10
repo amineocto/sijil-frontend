@@ -13,6 +13,8 @@ import { Drawer } from "@/shared/ui/Drawer";
 import { CompassIcon, ChevronIcon, LogoutIcon } from "@/shared/ui/icons";
 import { COMPACT, useMedia } from "@/shared/ui/media";
 import { currentItem, NAV } from "@/app/navigation";
+import { FOCUS_RING } from "@/shared/ui/focus";
+import { IconButton } from "@/shared/ui/IconButton";
 
 const GuidedTour = lazy(() => import("@/features/tour/GuidedTour"));
 
@@ -63,7 +65,7 @@ export function Layout() {
             title={expanded ? "Réduire le menu" : "Déplier le menu"}
             onClick={menu.toggle}
             data-tour="menu"
-            className="absolute top-16 -right-4 z-30 flex size-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-md transition-colors hover:border-orange-300 hover:text-orange-700 focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:outline-none"
+            className={`absolute top-16 -right-4 z-30 flex size-8 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-md transition-colors hover:border-orange-300 hover:text-orange-700 ${FOCUS_RING}`}
           >
             <ChevronIcon
               className={`size-4 transition-transform ${expanded ? "" : "rotate-180"}`}
@@ -80,14 +82,13 @@ export function Layout() {
         <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-4 shadow-sm sm:px-6">
           {compact && (
             <>
-              <button
-                type="button"
-                aria-label="Ouvrir le menu"
+              <IconButton
+                label="Ouvrir le menu"
                 aria-expanded={drawer}
                 onClick={() => {
                   setDrawer(true);
                 }}
-                className="flex size-10 shrink-0 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:outline-none"
+                className="text-gray-700"
               >
                 <svg
                   width="22"
@@ -101,7 +102,7 @@ export function Layout() {
                 >
                   <path d="M4 7h16M4 12h16M4 17h16" />
                 </svg>
-              </button>
+              </IconButton>
               <img src={awbLogo} alt="" className="size-9 shrink-0 max-sm:hidden" />
             </>
           )}
@@ -186,7 +187,7 @@ function Menu({
               aria-current={item === current ? "page" : undefined}
               data-tour={id ? item.tour : undefined}
               title={expanded ? undefined : item.label}
-              className={`flex h-12 w-full items-center gap-3 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:outline-none aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-700 ${expanded ? "px-4" : "justify-center"}`}
+              className={`flex h-12 w-full items-center gap-3 rounded-lg text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-900 ${FOCUS_RING} aria-[current=page]:bg-orange-50 aria-[current=page]:text-orange-700 ${expanded ? "px-4" : "justify-center"}`}
             >
               <item.icon className="size-5 shrink-0" />
               <span className={expanded ? "truncate" : "sr-only"}>{item.label}</span>
@@ -237,22 +238,19 @@ function UserBlock({
           onClick={onTour}
           aria-label={expanded ? undefined : "Visite guidée"}
           title={expanded ? undefined : "Visite guidée"}
-          className={`flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:outline-none ${expanded ? "flex-1 px-3" : "w-10"}`}
+          className={`flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-100 ${FOCUS_RING} ${expanded ? "flex-1 px-3" : "w-10"}`}
         >
           <CompassIcon className="size-4" />
           {expanded && "Visite guidée"}
         </button>
-        <button
-          type="button"
-          aria-label="Se déconnecter"
-          title="Se déconnecter"
+        <IconButton
+          label="Se déconnecter"
           onClick={() => {
             void logout();
           }}
-          className="flex size-10 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:outline-none"
         >
           <LogoutIcon className="size-4" />
-        </button>
+        </IconButton>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { SearchIcon } from "@/shared/ui/icons";
+import { IconButton } from "@/shared/ui/IconButton";
 
 export const GLOBAL_SEARCH_PATH = "/recherche/plein-texte";
 const MIN_SEARCH_LENGTH = 2;
@@ -36,7 +37,7 @@ function SearchForm({
       role="search"
       aria-label="Rechercher dans Sijil"
       data-tour={tour}
-      className={`relative flex h-11 items-center rounded-xl border border-gray-300 bg-white shadow-xs focus-within:border-orange-700 focus-within:ring-2 focus-within:ring-orange-700/20 ${className ?? ""}`}
+      className={`relative flex h-11 items-center rounded-xl border border-gray-300 bg-white shadow-xs focus-within:border-orange-700 focus-within:ring-2 focus-within:ring-orange-700 ${className ?? ""}`}
       onSubmit={(event) => {
         event.preventDefault();
         const q = text.trim();
@@ -62,13 +63,9 @@ function SearchForm({
         }}
         className="h-full min-w-0 flex-1 rounded-s-xl bg-transparent px-4 text-sm text-ellipsis text-gray-900 placeholder:text-gray-500 focus:outline-none"
       />
-      <button
-        type="submit"
-        aria-label="Rechercher"
-        className="me-1 flex size-9 items-center justify-center rounded-lg text-gray-600 hover:bg-orange-50 hover:text-orange-700 focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:outline-none"
-      >
+      <IconButton type="submit" label="Rechercher" title={undefined} className="me-1 size-9">
         <SearchIcon />
-      </button>
+      </IconButton>
       {tooShort && (
         <p
           id={hint}

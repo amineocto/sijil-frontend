@@ -95,7 +95,7 @@ export function Page({
                 key={tab.to}
                 to={tab.to}
                 end={tab.end ?? false}
-                className="shrink-0 border-b-2 border-transparent px-3 py-2.5 text-sm font-semibold whitespace-nowrap text-gray-600 transition-colors hover:border-orange-500 hover:bg-orange-50 hover:text-orange-700 focus-visible:bg-orange-50 focus-visible:outline-none aria-[current=page]:border-orange-700 aria-[current=page]:text-orange-700 xl:px-4 xl:text-base"
+                className="shrink-0 border-b-2 border-transparent px-3 py-2.5 text-sm font-semibold whitespace-nowrap text-gray-600 transition-colors hover:border-orange-500 hover:bg-orange-50 hover:text-orange-700 focus-visible:bg-orange-50 focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:outline-none focus-visible:ring-inset aria-[current=page]:border-orange-700 aria-[current=page]:text-orange-700 xl:px-4 xl:text-base"
               >
                 {tab.label}
               </NavLink>

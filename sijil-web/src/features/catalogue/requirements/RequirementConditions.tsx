@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChipsField } from "@/features/catalogue/draft-editor/rubrics/controls";
+import { ChipsField } from "@/shared/ui/ChipsField";
 import { api, call } from "@/shared/api";
 import { Button, TextField } from "@/shared/ui";
 import { AddIcon } from "@/shared/ui/icons";

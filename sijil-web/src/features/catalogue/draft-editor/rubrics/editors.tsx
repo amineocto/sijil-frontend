@@ -2,7 +2,7 @@ import type { UseFormReturn } from "react-hook-form";
 import type { EditorValues } from "@/features/catalogue/draft-editor/form";
 import { PARTY_ROLE_LABELS } from "@/shared/labels";
 import { TextField } from "@/shared/ui";
-import { CheckboxGroup, Switch } from "./controls";
+import { CheckboxGroup, Switch } from "@/shared/ui/choices";
 import { compact, objectOf, omit, stringsOf, text, usePart, type Json } from "./part";
 
 type Form = UseFormReturn<EditorValues>;

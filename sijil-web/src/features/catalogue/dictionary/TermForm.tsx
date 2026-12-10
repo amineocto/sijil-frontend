@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api, call, isApiError } from "@/shared/api";
 import { errorLabel } from "@/features/catalogue/shared/labels";
 import { Button, ConfirmDialog, SelectField, TextAreaField, TextField } from "@/shared/ui";
-import { ChipsField } from "@/features/catalogue/draft-editor/rubrics/controls";
+import { ChipsField } from "@/shared/ui/ChipsField";
 import {
   FORMAT_LABELS,
   PERSONAL_DATA_LABELS,

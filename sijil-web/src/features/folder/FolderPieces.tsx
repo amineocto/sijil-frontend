@@ -15,6 +15,7 @@ import { SelectField, Tag, TextField, type TagVariant } from "@/shared/ui";
 import { CodeIcon, TypeIcon, FAMILY_ICONS, Labelled, SENSITIVITY_ICONS } from "@/shared/ui/icons";
 import { DataTable } from "@/shared/ui/page";
 import { DocumentStateTag } from "@/shared/ui/stateTags";
+import { FOCUS_RING } from "@/shared/ui/focus";
 
 const VALIDITY_FILTERS = [
   { value: "VALID", label: "Valides" },
@@ -60,7 +61,7 @@ export function Pieces({
       onClick={() => {
         onOpen(d.id);
       }}
-      className="text-start font-semibold text-gray-900 hover:text-orange-700 hover:underline focus-visible:underline focus-visible:outline-none"
+      className={`rounded-sm text-start font-semibold text-gray-900 hover:text-orange-700 hover:underline ${FOCUS_RING}`}
     >
       {typeLabel(d.documentType, types)}
     </button>

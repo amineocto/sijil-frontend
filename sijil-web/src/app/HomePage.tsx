@@ -13,9 +13,9 @@ import {
 import { CatalogueIcon, ChecklistIcon, UploadIcon } from "@/shared/ui/icons";
 import { Page } from "@/shared/ui/page";
 import { PartyAvatar } from "@/shared/ui/PartyAvatar";
+import { FOCUS_RING } from "@/shared/ui/focus";
 
-const CARD =
-  "flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-xs transition-all hover:border-orange-300 hover:shadow-md focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:outline-none";
+const CARD = `flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-xs transition-all hover:border-orange-300 hover:shadow-md ${FOCUS_RING}`;
 
 interface Shortcut {
   to: string;

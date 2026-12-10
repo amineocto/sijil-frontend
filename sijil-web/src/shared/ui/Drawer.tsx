@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import { CloseIcon } from "@/shared/ui/icons";
 import { useModalFocus } from "@/shared/ui/modal";
+import { IconButton } from "@/shared/ui/IconButton";
 
 export function Drawer({
   label,
@@ -36,15 +37,9 @@ export function Drawer({
       >
         <div className="flex min-h-16 items-center justify-between gap-3 border-b border-gray-200 px-5 py-3">
           <div className="min-w-0 flex-1">{title}</div>
-          <button
-            type="button"
-            data-autofocus
-            aria-label={closeLabel}
-            onClick={onClose}
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-orange-700 focus-visible:outline-none"
-          >
+          <IconButton data-autofocus label={closeLabel} onClick={onClose} title={undefined}>
             <CloseIcon />
-          </button>
+          </IconButton>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
       </div>

@@ -1,7 +1,7 @@
 import type { UseFormReturn } from "react-hook-form";
 import type { EditorValues } from "@/features/catalogue/draft-editor/form";
 import { SelectField, TextField } from "@/shared/ui";
-import { PeriodField } from "./controls";
+import { PeriodField } from "@/shared/ui/PeriodField";
 import { compact, objectOf, text, usePart, type Json } from "./part";
 
 type Form = UseFormReturn<EditorValues>;

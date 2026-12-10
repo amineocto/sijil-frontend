@@ -54,4 +54,4 @@ export function Field({
 }
 
 export const CONTROL =
-  "h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-base text-gray-900 outline-none transition-colors hover:border-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 aria-[invalid=true]:border-red-500 disabled:bg-gray-50 disabled:text-gray-500 sm:text-sm";
+  "h-10 w-full rounded-lg border border-gray-500 bg-white px-3 text-base text-gray-900 outline-none transition-colors hover:border-gray-700 focus:border-orange-700 focus:ring-2 focus:ring-orange-700 aria-[invalid=true]:border-red-500 disabled:bg-gray-50 disabled:text-gray-500 sm:text-sm";

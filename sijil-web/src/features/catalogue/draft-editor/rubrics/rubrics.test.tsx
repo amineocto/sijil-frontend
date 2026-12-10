@@ -2,7 +2,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderAt } from "@/test/render";
 import { stub } from "@/test/setup";
-import { splitPeriod } from "./controls";
+import { splitPeriod } from "@/shared/ui/PeriodField";
 import { constraintsOf, schemaOf, type Term } from "@/features/catalogue/dictionary/terms";
 import { initialTerms } from "@/mocks/catalogue-data";
 import { moved, namesOf, required, withTerm, without } from "./metadata";

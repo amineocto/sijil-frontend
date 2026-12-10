@@ -1,0 +1,75 @@
+import { useId, type ReactNode } from "react";
+import { CheckboxField } from "@/shared/ui/fields";
+
+export function CheckboxGroup({
+  legend,
+  description,
+  options,
+  values,
+  onChange,
+}: {
+  legend: string;
+  description?: string;
+  options: { value: string; label: string }[];
+  values: string[];
+  onChange: (values: string[]) => void;
+}) {
+  return (
+    <fieldset className="flex min-w-0 flex-col gap-2">
+      <legend className="mb-1.5 text-sm font-medium text-gray-700">{legend}</legend>
+      <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
+        {options.map((o) => (
+          <CheckboxField
+            key={o.value}
+            label={o.label}
+            checked={values.includes(o.value)}
+            onChange={(e) => {
+              const on = e.currentTarget.checked;
+              onChange(on ? [...values, o.value] : values.filter((v) => v !== o.value));
+            }}
+          />
+        ))}
+      </div>
+      {description && <p className="text-sm text-gray-600">{description}</p>}
+    </fieldset>
+  );
+}
+
+export function Switch({
+  label,
+  description,
+  checked,
+  onChange,
+}: {
+  label: string;
+  description?: ReactNode;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-start gap-3">
+      <input
+        id={id}
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        aria-describedby={description ? `${id}-aide` : undefined}
+        onChange={(e) => {
+          onChange(e.currentTarget.checked);
+        }}
+        className="mt-0.5 size-4 shrink-0 accent-orange-700"
+      />
+      <div className="flex flex-col gap-0.5">
+        <label htmlFor={id} className="text-sm font-medium text-gray-900">
+          {label}
+        </label>
+        {description && (
+          <p id={`${id}-aide`} className="text-sm text-gray-600">
+            {description}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

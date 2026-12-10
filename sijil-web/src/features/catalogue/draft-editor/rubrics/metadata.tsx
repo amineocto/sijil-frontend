@@ -11,7 +11,7 @@ import {
 } from "@/features/catalogue/dictionary/terms";
 import { Notice, SelectField, Tag, TextLink } from "@/shared/ui";
 import { ChevronIcon, CloseIcon } from "@/shared/ui/icons";
-import { Switch } from "./controls";
+import { Switch } from "@/shared/ui/choices";
 import { objectOf, stringsOf, usePart, type Json } from "./part";
 
 export function namesOf(schema: Json): string[] {
