@@ -8,12 +8,10 @@ export interface ReviewForm {
   comment: string;
 }
 
-/** Date du jour au format ISO (UTC, comme le catalogue). */
 export function today(now: Date = new Date()): string {
   return now.toISOString().slice(0, 10);
 }
 
-/** Validation en ligne de la revue ; le catalogue reste juge (date, quatre yeux). */
 export const reviewSchema = z
   .object({
     decision: z.enum(["APPROVE", "REQUEST_CHANGES"]),

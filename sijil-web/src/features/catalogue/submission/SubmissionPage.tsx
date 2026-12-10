@@ -10,7 +10,6 @@ import { Button, Notice, Panel, TextLink } from "@/shared/ui";
 import { NoDraft } from "@/features/catalogue/shared/NoDraft";
 import { queryKeys } from "@/shared/queryKeys";
 
-/** Écran « Soumission » : contrôles automatiques du serveur, erreurs par rubrique. */
 export function SubmissionPage() {
   const code = useParams()["code"] ?? "";
   const editor = useQuery({

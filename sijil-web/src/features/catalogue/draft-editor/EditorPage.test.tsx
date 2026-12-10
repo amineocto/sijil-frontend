@@ -118,7 +118,6 @@ describe("Éditeur de brouillon", () => {
       level: "ACCOUNT",
     });
 
-    // Second enregistrement : l'ETag renvoyé par le premier est utilisé (sinon 412).
     await user.type(screen.getByLabelText("Libellé anglais"), "Bank details");
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
     await waitFor(() => {

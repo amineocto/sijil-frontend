@@ -10,7 +10,6 @@ import { Alert, AlertDescription, AlertTitle, Badge, type BadgeProps } from "@aw
 import { Link, type LinkProps } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-/** Titre de page (h2) ou de section (h3, h4), à la typographie de la charte. */
 export function Heading({
   level = 2,
   children,
@@ -27,12 +26,10 @@ export function Heading({
   );
 }
 
-/** Texte secondaire, au contraste vérifié (gray-600 : 7,1:1). */
 export function Muted({ children, className }: { children: ReactNode; className?: string }) {
   return <p className={twMerge("text-sm text-gray-600", className)}>{children}</p>;
 }
 
-/** Lien interne de l'application. */
 export function TextLink({ className, ...props }: LinkProps) {
   return (
     <Link
@@ -45,7 +42,6 @@ export function TextLink({ className, ...props }: LinkProps) {
   );
 }
 
-/** Carte blanche de la charte, cadre des sections d'un écran. */
 export function Panel({ children, className, ...props }: HTMLAttributes<HTMLElement>) {
   return (
     <section
@@ -59,7 +55,6 @@ export function Panel({ children, className, ...props }: HTMLAttributes<HTMLElem
 
 export type Tone = "info" | "success" | "warning" | "danger" | "default";
 
-/** Message de la charte (`Alert` d'`@awb/ui`), annoncé par défaut comme une alerte. */
 export function Notice({
   tone = "default",
   title,
@@ -84,7 +79,6 @@ export type TagVariant = NonNullable<BadgeProps["variant"]>;
 const READABLE_OUTLINE =
   "inline-flex h-5 min-w-[20px] items-center justify-center gap-1 rounded-full border border-orange-700 bg-transparent px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-orange-700";
 
-/** Étiquette d'état (`Badge` d'`@awb/ui`). */
 export function Tag({
   variant = "default",
   children,
@@ -102,10 +96,6 @@ export function Tag({
   );
 }
 
-/**
- * Tableau de la charte : en-tête gris, lignes séparées, défilement horizontal si besoin. `bare` :
- * sans cadre propre, quand une carte l'entoure déjà (pas de double bordure).
- */
 export function Table({
   className,
   bare = false,
@@ -151,7 +141,6 @@ export function Td({ className, ...props }: HTMLAttributes<HTMLTableCellElement>
   );
 }
 
-/** Barre de progression nommée (celle d'`@awb/ui` n'expose ni rôle ni valeur). */
 export function ProgressBar({ value, label }: { value: number; label: string }) {
   return (
     <div
@@ -173,7 +162,6 @@ const BUTTON_LINK = {
     "border border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100 hover:text-orange-800",
 };
 
-/** Lien présenté comme un bouton de la charte ; désactivé, il n'est plus suivi. */
 export function ButtonLink({
   variant = "primary",
   disabled = false,
@@ -199,7 +187,6 @@ export function ButtonLink({
   );
 }
 
-/** Bloc de code de la charte (JSON d'une définition). */
 export function CodeBlock({ children, ...props }: HTMLAttributes<HTMLPreElement>) {
   return (
     <pre
@@ -218,11 +205,6 @@ export interface Tab {
   description?: string;
 }
 
-/**
- * Onglets au style de ceux d'`@awb/ui`, l'onglet actif en orange-700 : le leur (orange-600 sur
- * blanc, 4,0:1) n'atteint pas 4,5:1 et ne prend pas de classe. `keepMounted` garde les panneaux
- * cachés montés, pour qu'un formulaire garde sa saisie et ses erreurs d'une rubrique à l'autre.
- */
 export function Tabs({
   tabs,
   label,

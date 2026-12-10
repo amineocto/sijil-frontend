@@ -28,7 +28,6 @@ import { RUBRICS } from "@/features/catalogue/shared/rubrics";
 import { PendingChecks } from "@/features/catalogue/draft-editor/PendingChecks";
 import { rubricsWithChecks } from "@/features/catalogue/shared/pendingChecks";
 
-/** Écran « Éditeur de brouillon » : formulaire par rubriques, enregistrement avec `If-Match`. */
 export function EditorPage() {
   const code = useParams()["code"] ?? "";
   const editor = useQuery({
@@ -88,7 +87,6 @@ function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
       );
     },
   });
-  // Erreurs (du navigateur ou du catalogue) rattachées au champ ou à la rubrique de leur pointeur.
   const place = (problems: DefinitionProblem[]) => {
     const notPlaced: string[] = [];
     const byName = new Map<string, string[]>();
@@ -185,10 +183,6 @@ function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
   );
 }
 
-/**
- * Définition d'un type en lecture seule (fiche, revue) : les mêmes formulaires que l'éditeur,
- * désactivés, pour qu'un utilisateur métier la lise sans JSON.
- */
 export function DefinitionView({ definition }: { definition: Record<string, unknown> }) {
   const form = useForm<EditorValues>({ defaultValues: toValues(definition) });
   return (
@@ -197,11 +191,6 @@ export function DefinitionView({ definition }: { definition: Record<string, unkn
     </div>
   );
 }
-
-/**
- * Rubriques en onglets. En lecture seule, seul le contenu de chaque onglet est désactivé : les
- * onglets restent cliquables (un fieldset désactivé désactive aussi leurs boutons).
- */
 
 function problemCountOf(errors: FieldErrors<EditorValues>): number {
   const { json, ...fields } = errors;

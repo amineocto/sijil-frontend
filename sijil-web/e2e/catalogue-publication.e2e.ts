@@ -4,7 +4,6 @@ import { seriousViolations } from "./axe";
 test("un contributeur rédige et soumet, un réviseur approuve, le type est publié", async ({
   page,
 }) => {
-  // Contributeur du parcours eer : brouillon, enregistrement, soumission.
   await page.goto("/catalogue/types/CIN?demo=contributor");
   await page.getByRole("link", { name: "Modifier le brouillon" }).click();
   const label = page.getByLabel(/Libellé français/);
@@ -18,7 +17,6 @@ test("un contributeur rédige et soumet, un réviseur approuve, le type est publ
   await expect(page.getByRole("status")).toContainText("En revue");
   await expect(page.getByRole("link", { name: "File de revue" })).toHaveCount(0);
 
-  // Réviseur : file de revue, différences, approbation à la date du jour.
   await page.goto("/catalogue/revues?demo=reviewer");
   await page.getByRole("link", { name: "CIN v2" }).click();
   await expect(
@@ -32,7 +30,6 @@ test("un contributeur rédige et soumet, un réviseur approuve, le type est publ
   await page.getByRole("alertdialog").getByRole("button", { name: "Publier la version" }).click();
   await expect(page.getByRole("status")).toContainText("Publié");
 
-  // Le type est publié : il quitte la file de revue, la v2 est la version publiée.
   await page.getByRole("link", { name: "Retour à la file de revue" }).click();
   await expect(page.getByRole("link", { name: "SALARY_CERTIFICATE v2" })).toBeVisible();
   await expect(page.getByRole("link", { name: "CIN v2" })).toHaveCount(0);

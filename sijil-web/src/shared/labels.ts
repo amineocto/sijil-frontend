@@ -28,7 +28,6 @@ export const PARTY_ROLE_LABELS: Record<string, string> = {
   OTHER: "Autre",
 };
 
-/** Choix du type de partie, dans l'ordre des libellés. */
 export const PARTY_OPTIONS = Object.entries(PARTY_TYPE_LABELS).map(([value, label]) => ({
   value,
   label,

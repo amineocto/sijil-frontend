@@ -1,6 +1,5 @@
 import type { Definition, Schemas, TypeStatus } from "@/shared/api";
 
-/** Données de démonstration (L3-09) : aucun type réel de la banque. */
 export interface MockVersion {
   version: number;
   status: TypeStatus;
@@ -27,21 +26,18 @@ export const SESSION: Schemas["Session"] = {
   domains: ["eer"],
 };
 
-/** Réviseur du catalogue, sans parcours de contribution. */
 export const REVIEWER: Schemas["Session"] = {
   user: "reviseur.demo",
   roles: ["catalogue-reader", "catalogue-reviewer"],
   domains: [],
 };
 
-/** Administrateur du domaine `eer` : partage des types dans le portefeuille client (ADR 0025). */
 export const DOMAIN_ADMIN: Schemas["Session"] = {
   user: "admin-domaine.demo",
   roles: ["catalogue-reader", "catalogue-domain-admin"],
   domains: ["eer"],
 };
 
-/** Data Office : tient le dictionnaire de métadonnées (ADR 0038). */
 export const DATA_OFFICE: Schemas["Session"] = {
   user: "data-office.demo",
   roles: ["catalogue-reader", "catalogue-data-office"],
@@ -73,7 +69,6 @@ function term(code: string, labelFr: string, terms: Partial<Term> = {}): Term {
   };
 }
 
-/** Dictionnaire de démonstration : une partie de la reprise des types (ADR 0038). */
 export function initialTerms(): Term[] {
   return [
     term("expirationDate", "Date d'expiration", {
@@ -91,7 +86,6 @@ export function initialTerms(): Term[] {
   ];
 }
 
-/** Types éligibles au portefeuille client et leur partage par le parcours `eer`. */
 export function initialSharing(): Schemas["TypeSharing"][] {
   return [
     {
@@ -151,7 +145,6 @@ export const COMPLETE_DEFINITION: Definition = {
   filenet: { documentClass: "EER_PER_DOC", typeValue: "CIN" },
 };
 
-/** Rubriques obligatoires pour soumettre (contrôle simplifié du bouchon). */
 export const REQUIRED_FOR_SUBMISSION = [
   "labels",
   "family",
@@ -164,7 +157,6 @@ export const REQUIRED_FOR_SUBMISSION = [
   "sensitivity",
 ] as const;
 
-/** Contrôles de soumission du bouchon, au format du catalogue (pointeur préfixé). */
 export function pendingChecksOf(
   definition: Record<string, unknown>,
 ): { field: string; code: string }[] {
@@ -291,7 +283,6 @@ export function initialTypes(): MockType[] {
   ];
 }
 
-/** Jeu d'exigences du crédit immobilier (lot 7), publié, rédigé par un autre utilisateur. */
 export function initialRequirementSets(): Schemas["RequirementSet"][] {
   return [
     {

@@ -3,7 +3,6 @@ import { canonical } from "@/features/catalogue/type-sheet/diff";
 import { FAMILY_LABELS } from "@/features/folder/folder";
 import { PARTY_ROLE_LABELS, PARTY_TYPE_LABELS, SENSITIVITY_LABELS } from "@/shared/labels";
 
-/** Un champ modifié entre deux définitions, dit dans les mots de l'éditeur (pas de JSON). */
 export interface FieldChange {
   rubric: string;
   field: string;
@@ -11,7 +10,6 @@ export interface FieldChange {
   after: string;
 }
 
-/** Libellé de chaque clé de la définition, tel que l'éditeur le montre. */
 const KEY_LABELS: Record<string, string> = {
   labels: "Libellé",
   fr: "français",
@@ -78,7 +76,6 @@ const KEY_LABELS: Record<string, string> = {
   typeValue: "Valeur du type",
 };
 
-/** Libellé des valeurs codées, toutes rubriques confondues. */
 const VALUE_LABELS: Record<string, string> = {
   ...SENSITIVITY_LABELS,
   ...PARTY_TYPE_LABELS,
@@ -113,7 +110,6 @@ const UNITS: Record<string, [string, string]> = {
   D: ["jour", "jours"],
 };
 
-/** `P10Y6M` → « 10 ans 6 mois » ; une autre valeur est rendue telle quelle. */
 export function periodLabel(value: string): string {
   const match = /^P(?=\d)(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)D)?$/.exec(value);
   if (!match) return value;
@@ -128,7 +124,6 @@ export function periodLabel(value: string): string {
     .join(" ");
 }
 
-/** Valeur lisible : Oui/Non, libellés des codes, durées, listes séparées par des virgules. */
 export function valueLabel(value: unknown): string {
   if (value === undefined || value === null || value === "") return "—";
   if (typeof value === "boolean") return value ? "Oui" : "Non";
@@ -142,7 +137,6 @@ function keyLabel(key: string): string {
   return KEY_LABELS[key] ?? key;
 }
 
-/** Feuilles d'une valeur : chemin de clés → valeur ; une liste est une feuille. */
 function leaves(
   value: unknown,
   path: string[] = [],
@@ -159,12 +153,10 @@ function leaves(
   return out;
 }
 
-/** `visibility.client` est l'ancien nom de `visibility.portfolio` (ADR 0025) : un seul champ. */
 function canonicalPath(path: string[]): string[] {
   return path[0] === "visibility" && path[1] === "client" ? ["visibility", "portfolio"] : path;
 }
 
-/** Champs modifiés entre deux définitions, rangés par rubrique de l'éditeur. */
 export function fieldChanges(
   before: Record<string, unknown>,
   after: Record<string, unknown>,

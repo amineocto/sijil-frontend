@@ -5,7 +5,6 @@ export interface FieldProps {
   description?: string | undefined;
   error?: string | undefined;
   required?: boolean | undefined;
-  /** Libellé lu par les lecteurs d'écran mais non affiché (filtre d'une barre d'outils). */
   hideLabel?: boolean | undefined;
 }
 
@@ -15,10 +14,6 @@ interface FieldIds {
   "aria-invalid"?: true;
 }
 
-/**
- * Libellé, aide et erreur reliés au contrôle (`htmlFor`, `aria-describedby`) : les libellés des
- * champs d'`@awb/ui` ne le sont pas, un lecteur d'écran ne les annoncerait pas (ADR 0037).
- */
 export function Field({
   label,
   description,
@@ -58,9 +53,5 @@ export function Field({
   );
 }
 
-/**
- * Classes des champs d'`@awb/ui`, pour les contrôles natifs : 40 px de haut comme les boutons de la
- * charte (champs et boutons s'alignent), 16 px de texte sur mobile (pas de zoom à la saisie).
- */
 export const CONTROL =
   "h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-base text-gray-900 outline-none transition-colors hover:border-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 aria-[invalid=true]:border-red-500 disabled:bg-gray-50 disabled:text-gray-500 sm:text-sm";

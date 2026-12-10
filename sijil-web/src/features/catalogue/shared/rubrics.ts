@@ -1,10 +1,7 @@
-/** Rubriques de l'éditeur (09-fronts.md) et clés de la définition qu'elles portent. */
 export interface Rubric {
   id: string;
   label: string;
-  /** Clés éditées en JSON dans cette rubrique. */
   jsonKeys: readonly string[];
-  /** Clés éditées par des champs de formulaire dans cette rubrique. */
   fieldKeys: readonly string[];
 }
 
@@ -51,17 +48,14 @@ export const RUBRICS: readonly Rubric[] = [
 
 export const JSON_KEYS: readonly string[] = RUBRICS.flatMap((r) => r.jsonKeys);
 
-/** Pointeur dans la définition, sans le préfixe `definition/` des erreurs du catalogue. */
 export function definitionPointer(field: string): string {
   return `/${field.replace(/^\/?(definition(\/|$))?/, "").replace(/^\//, "")}`;
 }
 
-/** Clé de premier niveau d'un pointeur JSON (`/retention/duration` → `retention`). */
 export function topLevelKey(pointer: string): string {
   return definitionPointer(pointer).slice(1).split("/")[0] ?? "";
 }
 
-/** Rubrique qui porte une erreur, d'après son pointeur JSON ; « Identité » par défaut. */
 export function rubricOf(pointer: string): Rubric {
   const key = topLevelKey(pointer);
   return (

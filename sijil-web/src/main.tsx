@@ -10,13 +10,11 @@ import { routes } from "@/app/routes";
 import { takeReturnPath } from "@/shared/api";
 
 async function start() {
-  // En développement, sans BFF, les données de démonstration sont servies par MSW.
   if (import.meta.env.DEV && import.meta.env["VITE_MOCKS"] !== "false") {
     const { worker } = await import("@/mocks/browser");
     await worker.start({ onUnhandledFrame: "bypass" });
   }
   applyLanguage("fr");
-  // Retour de connexion : le BFF ramène à l'accueil ; la page demandée avant est rouverte.
   const back = takeReturnPath();
   if (back && globalThis.location.pathname === "/") globalThis.history.replaceState(null, "", back);
   const root = document.getElementById("root");

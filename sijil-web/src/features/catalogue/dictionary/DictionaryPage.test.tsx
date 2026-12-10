@@ -148,7 +148,6 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
       filenetProperty: "AWB_NumCin",
     });
 
-    // Révision périmée : le terme a changé entre-temps.
     await user.click(screen.getByRole("button", { name: /amount, modifier$/ }));
     const stale = await screen.findByRole("form", { name: "Modification du terme amount" });
     const amount = stub.terms.find((t) => t.code === "amount");

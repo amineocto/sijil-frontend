@@ -28,7 +28,6 @@ const newTypeSchema = z.object({
 
 type NewTypeValues = z.infer<typeof newTypeSchema>;
 
-/** Création d'un type : version 1 en brouillon, puis passage à l'éditeur. */
 export function NewTypePage() {
   const session = useSession();
   return (
@@ -60,7 +59,6 @@ function NewTypeForm({ domains }: { domains: string[] }) {
     },
     mode: "onBlur",
   });
-  // Une clé par intention : un double envoi du formulaire crée un seul type (AUD-20261120-240).
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const create = useMutation({
     mutationFn: (values: NewTypeValues) =>

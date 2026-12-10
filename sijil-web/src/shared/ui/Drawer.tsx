@@ -2,11 +2,6 @@ import { useRef, type ReactNode } from "react";
 import { CloseIcon } from "@/shared/ui/icons";
 import { useModalFocus } from "@/shared/ui/modal";
 
-/**
- * Volet latéral modal, à l'image du `SideDrawer` d'@awb/ui (bandeau blanc, titre, croix, ombre),
- * mais accessible : boîte de dialogue nommée, focus enfermé, Échap pour fermer, focus rendu à
- * l'élément qui l'a ouvert. Le `SideDrawer` d'@awb/ui ne fait ni l'un ni l'autre (ADR 0037).
- */
 export function Drawer({
   label,
   title,
@@ -16,9 +11,7 @@ export function Drawer({
   onClose,
   children,
 }: {
-  /** Nom accessible de la boîte de dialogue. */
   label: string;
-  /** Contenu du bandeau, à gauche de la croix. */
   title?: ReactNode;
   side?: "left" | "right";
   width?: string;

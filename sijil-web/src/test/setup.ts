@@ -4,16 +4,12 @@ import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll } from "vitest";
 import { SijilStub } from "@/mocks/handlers";
 
-// Les findBy* attendent 1 s par défaut : trop court quand la CI tourne sur une machine chargée
-// (échecs intermittents constatés le 2026-11-21, charge moyenne ~30). Le délai d'un test reste
-// borné par testTimeout.
-configure({ asyncUtilTimeout: 5000 });
+const FIND_TIMEOUT_ON_A_LOADED_CI_MACHINE_MS = 5000;
+configure({ asyncUtilTimeout: FIND_TIMEOUT_ON_A_LOADED_CI_MACHINE_MS });
 
-/** Bouchon du BFF partagé par les tests, remis à zéro après chacun. */
 export const stub = new SijilStub();
 export const server = setupServer(...stub.handlers());
 
-// API du navigateur absentes de jsdom, utilisées par les composants.
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: (query: string) => ({

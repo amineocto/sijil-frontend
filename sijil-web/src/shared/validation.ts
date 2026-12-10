@@ -1,24 +1,13 @@
 import type { MetadataField } from "@/shared/metadata";
 
-/**
- * Contrôles faits dans le navigateur avant tout envoi : les mêmes règles que le serveur (contrats
- * `admin-channel.yaml` et `sijil-api.yaml`, schéma de métadonnées du type), dites en mots de métier.
- * Le serveur reste juge : ses refus s'affichent aussi, rattachés au champ.
- */
 export type Problems = Record<string, string>;
 
-/** Motif d'une action sur un document (suppression, restauration, modification) : 3 à 500. */
 export const REASON = { min: 3, max: 500 } as const;
-/** Finalité ou motif de bris de glace, relayés en en-tête : 255 au plus. */
 export const ACCESS_REASON_MAX = 255;
-/** Identifiant d'une partie au dépôt (`parties[].id`). */
 export const PARTY_ID = /^[A-Za-z0-9_:-]{1,64}$/;
-/** Identifiant externe d'une partie (dossier, complétude). */
 export const EXTERNAL_ID = /^[A-Za-z0-9_-]{1,32}$/;
-/** Code d'un type ou d'un jeu d'exigences. */
 export const UPPER_CODE = /^[A-Z][A-Z0-9_]{1,63}$/;
 
-/** Texte obligatoire ou facultatif, borné ; rend le problème ou `undefined`. */
 export function textProblem(
   value: string,
   { required = false, min = 0, max }: { required?: boolean; min?: number; max?: number },
@@ -30,7 +19,6 @@ export function textProblem(
   return undefined;
 }
 
-/** Identifiant à motif fixe, avec un exemple pour l'utilisateur. */
 export function idProblem(
   value: string,
   pattern: RegExp,
@@ -46,7 +34,6 @@ export const CODE_HINT =
 export const PARTY_ID_HINT = "Lettres, chiffres, _ - ou : (64 au plus), sans espace";
 export const EXTERNAL_ID_HINT = "Lettres, chiffres, _ ou - (32 au plus), sans espace";
 
-/** Une date `AAAA-MM-JJ` qui existe au calendrier. */
 export function isIsoDate(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return false;
@@ -59,12 +46,10 @@ function matches(pattern: string, value: string): boolean {
   try {
     return new RegExp(pattern, "u").test(value);
   } catch {
-    // Motif que le navigateur ne sait pas lire : le serveur tranchera.
     return true;
   }
 }
 
-/** Message d'un motif non respecté ; les minuscules, cause fréquente, sont nommées. */
 function patternProblem(pattern: string, value: string): string {
   if (value !== value.toUpperCase() && matches(pattern, value.toUpperCase())) {
     return `Lettres en majuscules attendues : ${value.toUpperCase()}`;
@@ -75,7 +60,6 @@ function patternProblem(pattern: string, value: string): string {
   return "Format incorrect pour ce champ";
 }
 
-/** Problèmes de métadonnées, comme `MetadataValidator` côté serveur (schéma du type). */
 export function metadataProblems(
   fields: MetadataField[],
   values: Record<string, string>,
@@ -128,7 +112,6 @@ function fieldProblem(field: MetadataField, value: string): string | undefined {
   }
 }
 
-/** Fichier absent, d'un format non admis par le type ou trop lourd. */
 export function fileProblem(
   file: File | null,
   formats: readonly string[],
@@ -156,7 +139,6 @@ export function formatLabel(mediaType: string): string {
   return FORMAT_LABELS[mediaType] ?? mediaType;
 }
 
-/** Codes d'erreur du serveur, dits comme les contrôles du navigateur. */
 const SERVER_CODES: Record<string, string> = {
   REQUIRED: "Obligatoire",
   PATTERN: "Format incorrect pour ce champ",
@@ -198,10 +180,6 @@ const FIELD_OF_SERVER: Record<string, string> = {
   parties: "parties/0/id",
 };
 
-/**
- * Erreurs du serveur par champ du formulaire : `metadata/documentNumber` → `documentNumber`, `parties/0/id` →
- * `parties/0/id` ; les codes deviennent des phrases.
- */
 export function serverProblems(byField: Record<string, string[]>): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const [field, codes] of Object.entries(byField)) {
@@ -212,7 +190,6 @@ export function serverProblems(byField: Record<string, string[]>): Record<string
   return out;
 }
 
-/** Fusion des problèmes du navigateur et du serveur, pour l'affichage sous chaque champ. */
 export function merged(
   local: Problems,
   server: Record<string, string[]>,
@@ -223,7 +200,6 @@ export function merged(
   return out;
 }
 
-/** `{ [key]: message }` si un problème existe, `{}` sinon : pour composer les problèmes d'un écran. */
 export function at(key: string, message: string | undefined): Problems {
   return message ? { [key]: message } : {};
 }

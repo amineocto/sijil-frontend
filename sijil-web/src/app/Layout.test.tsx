@@ -4,7 +4,6 @@ import { REVIEWER } from "@/mocks/catalogue-data";
 import { renderAt, seriousViolations } from "@/test/render";
 import { stub } from "@/test/setup";
 
-/** Fait passer l'écran sous `below` px : les requêtes `max-width` d'au moins cette valeur s'appliquent. */
 function narrowScreen(below: number) {
   const spy = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => {
     const max = /max-width: (\d+)px/.exec(query)?.[1];

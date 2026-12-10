@@ -5,15 +5,9 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 export interface ButtonProps extends Omit<AwbButtonProps, "variant" | "isLoading"> {
   variant?: ButtonVariant;
-  /** Action en cours : bouton désactivé, libellé conservé (celui d'@awb/ui est en anglais). */
   loading?: boolean;
 }
 
-/**
- * Teintes d'`@awb/ui` foncées d'un cran dans la même palette : ses boutons n'atteignent pas 4,5:1
- * (blanc sur orange-500 : 3,6:1 ; orange-600 sur blanc : 4,0:1 ; orange-700 sur orange-200 au survol : 4,3:1),
- * exigé par 09-fronts.md (ADR 0037).
- */
 export const READABLE: Record<ButtonVariant, string> = {
   primary: "bg-orange-700 hover:bg-orange-800 active:bg-orange-900 focus:ring-orange-700",
   secondary: "text-orange-700 border-orange-300 hover:text-orange-800 active:text-orange-900",
@@ -28,7 +22,6 @@ const AWB_VARIANT = {
   danger: "primary",
 } as const;
 
-/** Bouton de la charte AWB. */
 export function Button({
   variant = "primary",
   loading = false,

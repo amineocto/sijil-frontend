@@ -5,7 +5,6 @@ import { DataTable, Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { Muted, TextLink } from "@/shared/ui";
 
-/** Écran « File de revue » : versions soumises qui attendent un réviseur. */
 export function ReviewQueuePage() {
   const queue = useQuery({
     queryKey: ["reviews"],

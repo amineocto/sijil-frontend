@@ -9,7 +9,6 @@ type Form = UseFormReturn<EditorValues>;
 
 const ROLES = Object.entries(PARTY_ROLE_LABELS).map(([value, label]) => ({ value, label }));
 
-/** Identité : rôles des parties attendues sur le document. */
 export function PartiesEditor({ form }: { form: Form }) {
   const part = usePart<Json>(form, "parties");
   const roles = stringsOf(objectOf(part.value)["roles"]);
@@ -26,12 +25,10 @@ export function PartiesEditor({ form }: { form: Form }) {
   );
 }
 
-/** Visibilité et réutilisation, à côté de la sensibilité. */
 export function VisibilityEditor({ form }: { form: Form }) {
   const visibility = usePart<Json>(form, "visibility");
   const reuse = usePart<Json>(form, "reuse");
   const v = objectOf(visibility.value);
-  // `client` est l'ancien nom de `portfolio` (ADR 0025) : lu, puis réécrit sous le nouveau nom.
   const portfolio = (v["portfolio"] ?? v["client"]) === true;
   const update = (patch: Json) => {
     const rest = omit(v, ["client"]);
@@ -68,7 +65,6 @@ export function VisibilityEditor({ form }: { form: Form }) {
   );
 }
 
-/** Correspondance FileNet, facultative (consultation et reprise future). */
 export function FilenetEditor({ form }: { form: Form }) {
   const part = usePart<Json>(form, "filenet");
   const f = objectOf(part.value);

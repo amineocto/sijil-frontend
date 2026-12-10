@@ -1,7 +1,6 @@
 import { fieldChanges } from "@/features/catalogue/type-sheet/readable";
 import { Table, Td, Th } from "@/shared/ui";
 
-/** Différences entre deux définitions, champ par champ, avec les libellés de l'éditeur. */
 export function ChangesTable({
   before,
   after,

@@ -1,7 +1,6 @@
 import type { MetadataField } from "@/shared/metadata";
 import { CheckboxField, DateField, SelectField, TextField } from "@/shared/ui";
 
-/** Formulaire généré depuis le schéma de métadonnées du type ; erreurs par champ de `sijil-api`. */
 export function MetadataFields({
   fields,
   values,

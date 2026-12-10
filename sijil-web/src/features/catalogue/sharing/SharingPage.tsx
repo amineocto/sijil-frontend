@@ -22,11 +22,6 @@ import { useDomainLabel } from "@/shared/domains";
 type Sharing = Schemas["TypeSharing"];
 type Shown = "" | "SHARED" | "NOT_SHARED";
 
-/**
- * Écran « Partage 360 » (ADR 0025) : l'administrateur du domaine choisit les types éligibles de son
- * parcours qui apparaissent dans le portefeuille client 360. Le partage n'abaisse jamais la
- * protection d'un document : la couche 3 s'applique toujours à la lecture.
- */
 export function SharingPage() {
   const session = useSession();
   const domains = session.data?.domains ?? [];
@@ -77,7 +72,6 @@ function SharingList({ domain, domainLabel }: { domain: string; domainLabel: str
     queryKey: ["sharing", domain],
     queryFn: () => call(api.GET("/api/domains/{domain}/sharing", { params: { path: { domain } } })),
   });
-  // Libellés lus dans le catalogue ; sans eux, le code suffit.
   const types = useQuery({
     queryKey: ["types", { domain }],
     queryFn: () => call(api.GET("/api/types", { params: { query: { domain } } })),
@@ -230,7 +224,6 @@ function Decision({
   const client = useQueryClient();
   const [reason, setReason] = useState("");
   const panel = useRef<HTMLDivElement>(null);
-  // Le formulaire s'ouvre sous la liste : il est amené à l'écran, le motif prêt à saisir.
   useEffect(() => {
     panel.current?.scrollIntoView({ block: "nearest" });
     panel.current?.querySelector("textarea")?.focus();

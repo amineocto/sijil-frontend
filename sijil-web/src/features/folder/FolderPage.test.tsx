@@ -7,7 +7,6 @@ import { server, stub } from "@/test/setup";
 
 const SHEET = /^Fiche : /;
 
-/** Bouton d'ouverture de la pièce dont la ligne contient `text`. */
 async function pieceOf(pieces: HTMLElement, text: string): Promise<HTMLElement> {
   const table = await within(pieces).findByRole("table", { name: "Pièces" });
   const line = within(table)
@@ -31,7 +30,6 @@ describe("Dossier client", () => {
     expect(rows).toHaveLength(2);
     expect(rows.every((r) => r.textContent.includes("Carte d'identité nationale"))).toBe(true);
     expect(rows.every((r) => r.textContent.includes("Identité"))).toBe(true);
-    // Contributeur du parcours eer : la pièce du crédit immobilier est d'un autre parcours.
     expect(rows.some((r) => r.textContent.includes("Autre parcours"))).toBe(true);
     expect(rows.some((r) => r.textContent.includes("Type à vérifier"))).toBe(true);
     expect(screen.getByRole("link", { name: "Déposer pour ce client" })).toHaveAttribute(

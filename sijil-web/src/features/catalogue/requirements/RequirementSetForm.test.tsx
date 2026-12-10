@@ -157,7 +157,6 @@ describe("Formulaire d'un jeu d'exigences", () => {
       reusable: false,
     });
 
-    // Une valeur inchangée garde son type d'origine (2 reste un nombre).
     await user.click(within(card).getByRole("button", { name: "Retirer BRANCH" }));
     expect(value().requirements[0]?.when).toEqual({ canal: 2 });
     await user.type(within(card).getByLabelText(/Nouvelle condition/), "segment");

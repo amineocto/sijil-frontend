@@ -24,7 +24,6 @@ import { formatDate } from "@/shared/labels";
 import { queryKeys } from "@/shared/queryKeys";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 
-/** Écran « Revue » : différences avec la version publiée, puis approbation ou demande de modifications. */
 export function ReviewPage() {
   const params = useParams();
   const code = params["code"] ?? "";

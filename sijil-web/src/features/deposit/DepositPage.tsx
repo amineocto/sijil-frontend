@@ -36,10 +36,6 @@ import { queryKeys } from "@/shared/queryKeys";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 import { Follow } from "@/features/deposit/ReceptionFollow";
 
-/**
- * Écran « Dépôt » : type de document, métadonnées générées depuis son schéma, titulaire, fichier envoyé
- * directement vers la quarantaine avec progression, puis suivi du contrôle jusqu'à l'admission.
- */
 export function DepositPage() {
   const session = useSession();
   const [code, setCode] = useState<string | null>(null);
@@ -132,7 +128,6 @@ function DepositForm({ code }: { code: string }) {
 function Form({ type }: { type: TypeVersion }) {
   const fields = fieldsOf(type.definition.metadataSchema);
   const [values, setValues] = useState<Record<string, string>>({});
-  // Titulaire prérempli depuis le dossier client (« Déposer pour ce client »).
   const [params] = useSearchParams();
   const [partyType, setPartyType] = useState<PartyType>(
     PARTY_OPTIONS.some((o) => o.value === params.get("partyType"))
@@ -143,8 +138,6 @@ function Form({ type }: { type: TypeVersion }) {
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState(0);
   const [checked, setChecked] = useState(false);
-  // Une clé par intention (ce fichier) : un nouvel essai après une coupure ne crée pas de doublon ;
-  // un autre fichier est une autre intention (AUD-20261120-339).
   const key = useMemo(() => (file ? crypto.randomUUID() : ""), [file]);
   const deposit = useMutation({
     mutationFn: async () => {

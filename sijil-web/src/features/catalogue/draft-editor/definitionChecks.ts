@@ -1,8 +1,3 @@
-/**
- * Contrôles de forme d'une définition de type, faits avant l'enregistrement du brouillon : les
- * motifs et bornes du schéma `document-type-definition.schema.json` (mode DRAFT du catalogue).
- * Les règles de soumission (rubriques obligatoires, cohérences) restent au catalogue.
- */
 export interface DefinitionProblem {
   pointer: string;
   message: string;
@@ -23,7 +18,6 @@ function str(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-/** Règles d'une feuille : pointeur, libellé lisible, contrôle. */
 const RULES: {
   pointer: string;
   label: string;
@@ -132,7 +126,6 @@ function at(definition: Json, pointer: string): unknown {
     .reduce<unknown>((node, key) => obj(node)[key], definition);
 }
 
-/** Problèmes de forme d'une définition, par pointeur JSON. */
 export function definitionProblems(definition: Json): DefinitionProblem[] {
   const problems: DefinitionProblem[] = [];
   for (const rule of RULES) {

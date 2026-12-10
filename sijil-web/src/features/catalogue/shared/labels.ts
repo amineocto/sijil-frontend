@@ -10,7 +10,6 @@ export const STATUS_LABELS: Record<TypeStatus, string> = {
   WITHDRAWN: "Retiré",
 };
 
-/** Variante de l'étiquette `@awb/ui` de chaque statut. */
 export const STATUS_COLORS: Record<TypeStatus, TagVariant> = {
   DRAFT: "default",
   SUBMITTED: "info",
@@ -43,7 +42,6 @@ const ERROR_LABELS: Record<string, string> = {
   DUPLICATE: "en double",
 };
 
-/** Libellé lisible d'un code d'erreur du serveur ; le code brut s'il est inconnu. */
 export function errorLabel(code: string): string {
   return ERROR_LABELS[code] ?? code;
 }

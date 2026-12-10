@@ -12,7 +12,6 @@ export const SET_STATUS_LABELS: Record<string, string> = {
   REPLACED: "Remplacé",
 };
 
-/** Écran « Exigences » (L7-04) : jeux d'exigences documentaires des parcours. */
 export function RequirementSetsPage() {
   const session = useSession();
   const sets = useQuery({

@@ -14,12 +14,10 @@ import { ChevronIcon, CloseIcon } from "@/shared/ui/icons";
 import { Switch } from "./controls";
 import { objectOf, stringsOf, usePart, type Json } from "./part";
 
-/** Métadonnées du schéma, dans l'ordre de ses propriétés. */
 export function namesOf(schema: Json): string[] {
   return Object.keys(objectOf(schema["properties"]));
 }
 
-/** Schéma avec le terme ajouté en dernier, tel que le catalogue le recopiera. */
 export function withTerm(schema: Json, term: Term): Json {
   return {
     type: "object",
@@ -28,7 +26,6 @@ export function withTerm(schema: Json, term: Term): Json {
   };
 }
 
-/** Schéma sans la métadonnée, ni dans les propriétés ni parmi les obligatoires. */
 export function without(schema: Json, name: string): Json {
   const properties = Object.fromEntries(
     Object.entries(objectOf(schema["properties"])).filter(([n]) => n !== name),
@@ -36,7 +33,6 @@ export function without(schema: Json, name: string): Json {
   return required({ ...schema, properties }, name, false);
 }
 
-/** Schéma où la métadonnée a pris la place de sa voisine (ordre d'affichage au dépôt). */
 export function moved(schema: Json, name: string, delta: -1 | 1): Json {
   const entries = Object.entries(objectOf(schema["properties"]));
   const from = entries.findIndex(([n]) => n === name);
@@ -48,7 +44,6 @@ export function moved(schema: Json, name: string, delta: -1 | 1): Json {
   return { ...schema, properties: Object.fromEntries(entries) };
 }
 
-/** Schéma où la métadonnée est, ou n'est plus, exigée au dépôt. */
 export function required(schema: Json, name: string, value: boolean): Json {
   const current = stringsOf(schema["required"]).filter((n) => n !== name);
   const next = value ? [...current, name] : current;
@@ -57,10 +52,6 @@ export function required(schema: Json, name: string, value: boolean): Json {
   return next.length ? { ...rest, required: next } : rest;
 }
 
-/**
- * Rubrique « Métadonnées » (ADR 0038) : le contributeur choisit des termes actifs du dictionnaire,
- * tenu par le Data Office ; il ne règle que l'obligation au dépôt et l'ordre d'affichage.
- */
 export function MetadataEditor({ form }: { form: UseFormReturn<EditorValues> }) {
   const part = usePart<Json>(form, "metadataSchema");
   const terms = useTerms();

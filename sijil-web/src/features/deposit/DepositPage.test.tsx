@@ -59,7 +59,6 @@ describe("Dépôt", () => {
     const user = userEvent.setup();
     await chooseCin(user);
     expect(await screen.findByRole("textbox", { name: /Numéro/ })).toBeRequired();
-    // Le navigateur compile « pattern » avec le drapeau v : un motif invalide y est ignoré.
     const holder = screen.getByRole("textbox", { name: /Identifiant du titulaire/ });
     expect(() => new RegExp(holder.getAttribute("pattern") ?? "", "v")).not.toThrow();
     expect(await seriousViolations(container)).toEqual([]);
@@ -94,7 +93,6 @@ describe("Dépôt", () => {
     );
     expect(screen.getByText("Choisissez un fichier")).toBeVisible();
 
-    // Le numéro de CIN en minuscules : la cause est nommée, rien ne part.
     await fillAndSend(user, "h338225");
     expect(screen.getByText("Lettres en majuscules attendues : H338225")).toBeVisible();
     expect(sessions).toBe(0);

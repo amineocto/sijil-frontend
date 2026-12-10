@@ -1,5 +1,3 @@
-/** Formes rendues par le BFF, reprises de `contracts/sijil-api.yaml` et `sijil-catalogue.yaml`. */
-
 export type PartyType = "CUSTOMER" | "PERSON" | "ACCOUNT";
 export type PartyRole =
   "HOLDER" | "CO_HOLDER" | "GUARANTOR" | "PROXY" | "LEGAL_REPRESENTATIVE" | "OTHER";
@@ -22,13 +20,10 @@ export interface DocumentView {
   parties: Party[];
   metadata: Record<string, unknown>;
   content: { mediaType: string; size: number; sha256: string };
-  /** Écart entre le type déclaré et le type détecté par les traitements (lot 5). */
   verification?: { status: "TO_VERIFY"; detectedType?: string };
-  /** Restitué dans le portefeuille client 360 (ADR 0025) ; fiche seulement. */
   sharedInPortfolio?: boolean;
 }
 
-/** Document trouvé en plein texte (forme `Document` de la façade, source Sijil). */
 export interface FullTextItem {
   id: string;
   type: { code: string; label: string };
@@ -93,7 +88,6 @@ export interface TypeSummary {
   family?: string | null;
 }
 
-/** Propriété du schéma de métadonnées d'un type (JSON Schema, sous-ensemble affiché). */
 export interface MetadataProperty {
   type?: string;
   format?: string;

@@ -5,15 +5,9 @@ import { NARROW, useMedia } from "@/shared/ui/media";
 export interface PageTab {
   label: string;
   to: string;
-  /** Actif seulement sur cette adresse exacte (onglet par défaut). */
   end?: boolean;
 }
 
-/**
- * Écran du poste CRC : bandeau blanc pleine largeur (titre, sous-titre, actions, onglets d'écran en
- * liens), puis le contenu sur fond gris. Les onglets sont des adresses : un onglet se partage et se
- * rouvre, comme dans le poste CRC.
- */
 export function Page({
   title,
   breadcrumb,
@@ -32,7 +26,6 @@ export function Page({
   actions?: ReactNode;
   tabs?: PageTab[] | undefined;
   tabsLabel?: string;
-  /** Largeur du contenu : pleine, ou bornée pour un formulaire ou une lecture. */
   width?: "full" | "wide" | "narrow";
   children: ReactNode;
 }) {
@@ -89,10 +82,6 @@ export function Page({
   );
 }
 
-/**
- * Carte de section : même cadre que `Panel` (bordure, rayon, marges de 24 px), titre en tête et
- * action à droite. `flush` : le contenu (un tableau) va jusqu'aux bords, sous un filet.
- */
 export function Section({
   title,
   action,
@@ -119,7 +108,6 @@ export function Section({
   );
 }
 
-/** Paires libellé et valeur, sur une à trois colonnes selon la largeur. */
 export function KeyValues({
   items,
   columns = 2,
@@ -147,10 +135,6 @@ export interface Column<T> {
   align?: "end";
 }
 
-/**
- * Tableau du poste CRC : en-tête gris et lignes séparées ; sous 768 px, chaque ligne devient une
- * carte (`mobile`), lisible sans défilement horizontal.
- */
 export function DataTable<T>({
   label,
   columns,

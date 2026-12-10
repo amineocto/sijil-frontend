@@ -2,10 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import type { TypeInfo } from "@/features/folder/folder";
 import { api, call } from "@/shared/api";
 
-/** Pages de types lues au plus. */
 const MAX_PAGES = 10;
 
-/** Libellé et famille de chaque type du catalogue ; vide si le catalogue n'est pas lisible. */
 export function useTypeIndex(): Record<string, TypeInfo> {
   const types = useQuery({
     queryKey: ["type-index"],

@@ -10,23 +10,18 @@ import {
   type Session,
 } from "@/shared/session";
 
-/** Étape de la visite : l'élément montré (attribut `data-tour`), un titre et une explication. */
 export interface TourStep {
   target: string;
   title: string;
   body: string;
-  /** Bulle au centre de l'écran (accueil) plutôt qu'à côté de l'élément. */
   centered?: boolean;
-  /** Bulle sous l'élément (en-tête) plutôt qu'à sa droite (menu latéral). */
   below?: boolean;
 }
 
-/** Sélecteur de l'élément d'une étape. */
 export function tourSelector(target: string): string {
   return `[data-tour="${target}"]`;
 }
 
-/** Profil en clair, tel que la visite le présente. */
 export function profileLabel(
   session: Session,
   domainLabel: (code: string) => string = (code) => code,
@@ -47,11 +42,6 @@ export function profileLabel(
   return roles.join(", ");
 }
 
-/**
- * Étapes de la visite guidée pour le profil connecté : les mêmes règles que le menu, pour ne
- * montrer que les écrans ouverts à l'utilisateur. Affichage seulement : chaque service revérifie
- * les droits.
- */
 export function tourSteps(
   session: Session,
   domainLabel: (code: string) => string = (code) => code,

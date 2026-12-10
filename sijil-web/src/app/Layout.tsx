@@ -16,9 +16,7 @@ import { NAV } from "@/app/navigation";
 
 const GuidedTour = lazy(() => import("@/features/tour/GuidedTour"));
 
-/** Visite guidée : ouverte à la première connexion de l'utilisateur, puis à la demande. */
 function useGuidedTour(user: string | undefined) {
-  // « auto » tant que l'utilisateur n'a rien choisi : la visite s'ouvre si elle est encore à voir.
   const [choice, setChoice] = useState<"auto" | "open" | "closed">("auto");
   const open =
     choice === "open" ||
@@ -33,11 +31,6 @@ function useGuidedTour(user: string | undefined) {
   return { open, start, close };
 }
 
-/**
- * Coquille du poste CRC (ADR 0037) : grand écran, menu latéral de 280 px repliable à 80 px par une
- * bascule ronde sur sa bordure, choix mémorisé ; sous 1024 px, barre supérieure et menu en tiroir.
- * La recherche de dossier est dans la barre supérieure de chaque écran.
- */
 export function Layout() {
   const session = useSession();
   const domainLabel = useDomainLabel();
@@ -46,7 +39,6 @@ export function Layout() {
   const compact = useMedia(COMPACT);
   const [drawer, setDrawer] = useState(false);
   const location = useLocation();
-  // Le tiroir se referme quand l'écran change (lien suivi).
   const [drawerPath, setDrawerPath] = useState(location.pathname);
   if (drawerPath !== location.pathname) {
     setDrawerPath(location.pathname);
@@ -227,7 +219,6 @@ function UserBlock({
         data-tour="utilisateur"
         title={summary}
       >
-        {/* Teinte fixe : la couleur tirée du nom par @awb/ui descend jusqu'à 3,8:1 sous ses initiales. */}
         <Avatar size="sm" name={name} style={{ backgroundColor: "var(--color-orange-700)" }} />
         <div className={expanded ? "flex min-w-0 flex-col" : "sr-only"}>
           <span className="truncate text-sm font-bold text-gray-900">{name}</span>

@@ -73,7 +73,6 @@ describe("Revue d'une version", () => {
     expect(screen.getByText(/Différences avec la version publiée v1/)).toBeVisible();
     expect(await seriousViolations(container)).toEqual([]);
 
-    // Aucune décision n'est choisie d'avance, et rien ne part sans décision.
     expect(screen.getByRole("radio", { name: "Approuver et publier" })).not.toBeChecked();
     await user.click(screen.getByRole("button", { name: "Enregistrer la décision" }));
     expect(screen.getByText("Choisissez une décision")).toBeVisible();
@@ -85,7 +84,6 @@ describe("Revue d'une version", () => {
     });
     expect(confirmation).toHaveTextContent("Une version publiée ne se modifie plus");
 
-    // Annuler ne publie rien.
     await user.click(within(confirmation).getByRole("button", { name: "Annuler" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(stub.types.find((t) => t.code === "SALARY_CERTIFICATE")?.versions[0]?.status).toBe(

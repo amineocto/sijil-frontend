@@ -28,20 +28,11 @@ import { Page, Section } from "@/shared/ui/page";
 import { CodeIcon, LIFECYCLE_ICONS, SENSITIVITY_ICONS } from "@/shared/ui/icons";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 
-/**
- * Écran « Fiche document » : métadonnées, parties, aperçu, versions, historique et usages. Un
- * document d'un autre parcours demande une finalité ; un document restreint, un motif de bris de
- * glace (refus de `sijil-api`, rendu ici avec le formulaire d'accès).
- */
 export function DocumentPage() {
   const { id = "" } = useParams();
   return <DocumentSheet id={id} frame="page" />;
 }
 
-/**
- * Fiche d'un document, en pleine page ou dans le volet du dossier client. `title` : libellé du type
- * quand l'écran appelant le connaît (son code à défaut).
- */
 export function DocumentSheet({
   id,
   title,
@@ -49,7 +40,6 @@ export function DocumentSheet({
 }: {
   id: string;
   title?: string;
-  /** Pleine page (bandeau du poste CRC) ou volet du dossier (en-tête compact). */
   frame?: "page" | "drawer";
 }) {
   const [access, setAccess] = useState<Access>({});

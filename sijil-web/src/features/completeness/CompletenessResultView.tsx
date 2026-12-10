@@ -7,7 +7,6 @@ import {
 import { formatDate } from "@/shared/labels";
 import { Heading, Notice, Panel, Table, Tag, Td, Th } from "@/shared/ui";
 
-/** Résultat du calcul : état par exigence et partie, puis pièces à demander. */
 export function CompletenessResultView({ result }: { result: CompletenessResult }) {
   return (
     <Panel className="flex flex-col gap-4" aria-live="polite">

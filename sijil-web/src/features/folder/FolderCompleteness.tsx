@@ -11,7 +11,6 @@ import { isApiError } from "@/shared/api";
 import type { PartyType } from "@/shared/types";
 import { Button, Heading, Notice, Panel, ProgressBar, SelectField } from "@/shared/ui";
 
-/** Pièces satisfaites sur pièces exigées (hors exigences non applicables). */
 export function score(result: CompletenessResult): { satisfied: number; total: number } {
   const states = result.requirements.flatMap((r) => r.parties.map((p) => p.state));
   const applicable = states.filter((s) => s !== "NOT_APPLICABLE");
@@ -21,10 +20,6 @@ export function score(result: CompletenessResult): { satisfied: number; total: n
   };
 }
 
-/**
- * Complétude du dossier : un jeu d'exigences publié, évalué pour la partie du dossier (titulaire),
- * en jauge, avec les pièces qui manquent et le détail à la demande.
- */
 export function FolderCompleteness({
   partyType,
   partyId,

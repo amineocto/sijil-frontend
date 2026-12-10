@@ -5,7 +5,6 @@ import { accessHeaders, type Access } from "@/shared/access";
 import type { DocumentView } from "@/shared/types";
 import { Button, Muted } from "@/shared/ui";
 
-/** Formats affichés dans la page ; les autres se téléchargent. */
 const VIEWABLE = ["application/pdf", "image/png", "image/jpeg"];
 
 class PreviewError extends Error {
@@ -34,12 +33,6 @@ async function fetchPreview(document: DocumentView, access: Access): Promise<Con
   return { url: URL.createObjectURL(blob), type: blob.type };
 }
 
-/**
- * Aperçu relayé par le BFF (jamais d'URL présignée) : le contenu est lu avec les motifs d'accès en
- * en-têtes, puis affiché depuis la mémoire du navigateur. Un PDF ou une image s'affiche dès
- * l'ouverture du document (demande du responsable, 2026-11-27) ; un autre format attend un clic,
- * car il se télécharge.
- */
 export function Preview({ document, access }: { document: DocumentView; access: Access }) {
   const viewable = VIEWABLE.includes(document.content.mediaType);
   const [requested, setRequested] = useState(false);

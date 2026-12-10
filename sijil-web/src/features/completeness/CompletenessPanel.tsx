@@ -6,7 +6,6 @@ import { useRequirementSetChoice } from "@/features/completeness/requirementSetC
 import { isApiError } from "@/shared/api";
 import { Notice, Panel, SelectField } from "@/shared/ui";
 
-/** Panneau « Complétude » (L7-05) : un jeu d'exigences publié évalué pour les parties d'un dossier. */
 export function CompletenessPanel() {
   const { pending, published, code, choose } = useRequirementSetChoice();
   const run = useMutation({ mutationFn: evaluate });

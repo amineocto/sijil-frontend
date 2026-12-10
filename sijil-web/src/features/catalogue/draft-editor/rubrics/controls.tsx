@@ -2,7 +2,6 @@ import { useId, useState, type ReactNode } from "react";
 import { CONTROL } from "@/shared/ui/Field";
 import { Chevron, CloseIcon } from "@/shared/ui/icons";
 
-/** Unités d'une période ISO 8601 (P10Y, P3M, P2W, P30D). */
 const UNITS = [
   { value: "Y", label: "ans" },
   { value: "M", label: "mois" },
@@ -10,14 +9,12 @@ const UNITS = [
   { value: "D", label: "jours" },
 ] as const;
 
-/** Période d'une seule unité, lisible par le formulaire ; `null` pour une période composée. */
 export function splitPeriod(period: string | undefined): { amount: string; unit: string } | null {
   if (!period) return { amount: "", unit: "Y" };
   const match = /^P(\d+)([YMWD])$/.exec(period);
   return match ? { amount: match[1] ?? "", unit: match[2] ?? "Y" } : null;
 }
 
-/** Durée saisie en nombre et unité, écrite en période ISO 8601 (« 10 ans » → P10Y). */
 export function PeriodField({
   label,
   description,
@@ -93,7 +90,6 @@ export function PeriodField({
   );
 }
 
-/** Liste de valeurs libres (canaux, mots-clés…) : saisie puis Entrée ou « Ajouter ». */
 export function ChipsField({
   label,
   description,
@@ -143,7 +139,6 @@ export function ChipsField({
           ))}
         </ul>
       )}
-      {/* En lecture seule (fieldset désactivé), ni saisie ni retrait. */}
       <div className="flex gap-2 in-[fieldset:disabled]:hidden">
         <input
           id={id}
@@ -182,7 +177,6 @@ export function ChipsField({
   );
 }
 
-/** Cases à cocher pour une liste fermée de valeurs (rôles, parcours, formats). */
 export function CheckboxGroup({
   legend,
   description,
@@ -220,7 +214,6 @@ export function CheckboxGroup({
   );
 }
 
-/** Case à cocher seule, avec son explication. */
 export function Switch({
   label,
   description,

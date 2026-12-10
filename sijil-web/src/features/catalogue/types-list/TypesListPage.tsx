@@ -19,7 +19,6 @@ const TYPING_PAUSE_MS = 300;
 const byLabel = (a: { code: string; label?: string | null }, b: typeof a) =>
   (a.label ?? a.code).localeCompare(b.label ?? b.code, "fr", { sensitivity: "base" });
 
-/** Écran « Liste des types » : filtres reflétés dans l'URL, pagination par curseur. */
 export function TypesListPage() {
   const [params, setParams] = useSearchParams();
   const filters = {

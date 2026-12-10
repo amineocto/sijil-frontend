@@ -25,12 +25,10 @@ export const STATE_COLORS: Record<CompletenessState, TagVariant> = {
 
 export const ROLE_LABELS: Record<CompletenessParty["role"], string> = PARTY_ROLE_LABELS;
 
-/** Calcul de la façade, avec les droits de l'utilisateur (lot 7). */
 export function evaluate(request: CompletenessRequest): Promise<CompletenessResult> {
   return call(api.POST("/api/completeness-evaluations", { body: request }));
 }
 
-/** Lignes du contexte mal formées : « clé=valeur », clé d'une lettre puis lettres et chiffres. */
 export function contextProblem(text: string): string | undefined {
   const bad = text
     .split("\n")
@@ -46,7 +44,6 @@ export function contextProblem(text: string): string | undefined {
     : undefined;
 }
 
-/** Lignes « clé=valeur » du contexte du dossier ; une ligne mal formée est ignorée. */
 export function parseContext(text: string): Record<string, string> {
   const context: Record<string, string> = {};
   for (const line of text.split("\n")) {

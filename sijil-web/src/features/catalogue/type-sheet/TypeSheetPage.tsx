@@ -29,7 +29,6 @@ import { useDomainLabel } from "@/shared/domains";
 
 type Version = Schemas["TypeVersion"];
 
-/** Écran « Fiche d'un type » : versions, différences entre deux versions, motif de revue. */
 export function TypeSheetPage() {
   const code = useParams()["code"] ?? "";
   const sheet = useQuery({
@@ -175,10 +174,6 @@ function VersionDiff({ versions }: { versions: Version[] }) {
   );
 }
 
-/**
- * Plan de classement d'une version, en formulaires de lecture : la version en vigueur par défaut
- * (la plus récente publiée), ou toute autre version choisie.
- */
 function DefinitionSection({ versions }: { versions: Version[] }) {
   const current = versions.find((v) => v.status === "PUBLISHED") ?? versions[0];
   const [chosen, setChosen] = useState(String(current?.version ?? ""));

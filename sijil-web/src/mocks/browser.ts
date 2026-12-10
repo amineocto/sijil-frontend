@@ -2,13 +2,8 @@ import { setupWorker } from "msw/browser";
 import { DATA_OFFICE, DOMAIN_ADMIN, REVIEWER, SESSION } from "@/mocks/catalogue-data";
 import { READER } from "@/mocks/data";
 import { SijilStub } from "@/mocks/handlers";
+import { unlessStorageIsUnavailable } from "@/shared/storage";
 
-/**
- * Bouchon du BFF dans le navigateur, en développement seulement (`npm run dev`). L'état survit à un
- * rechargement (stockage de session de l'onglet) ; `?demo=lecteur`, `?demo=reviseur` ou
- * `?demo=contributeur`, `?demo=admin-domaine` ou `?demo=data-office` change d'utilisateur de
- * démonstration.
- */
 const STORAGE_KEY = "sijil-web-demo";
 const stub = new SijilStub();
 
@@ -25,22 +20,18 @@ export const worker = setupWorker(...stub.handlers());
 worker.events.on("response:mocked", save);
 
 function restore() {
-  try {
+  unlessStorageIsUnavailable(() => {
     const saved = globalThis.sessionStorage.getItem(STORAGE_KEY);
     if (saved) Object.assign(stub, JSON.parse(saved) as Partial<SijilStub>);
-  } catch {
-    // Stockage indisponible : état initial.
-  }
+  });
 }
 
 function save() {
-  try {
+  unlessStorageIsUnavailable(() => {
     const { session, documents, revisions, pending, deleted, types } = stub;
     globalThis.sessionStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ session, documents, revisions, pending, deleted, types }),
     );
-  } catch {
-    // Stockage indisponible : l'état reste en mémoire.
-  }
+  });
 }

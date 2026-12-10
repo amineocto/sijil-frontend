@@ -6,7 +6,6 @@ export interface RubricChange {
   after: unknown;
 }
 
-/** Rubriques de premier niveau qui diffèrent entre deux définitions, dans l'ordre alphabétique. */
 export function diffDefinitions(before: Definition, after: Definition): RubricChange[] {
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
   return keys
@@ -14,7 +13,6 @@ export function diffDefinitions(before: Definition, after: Definition): RubricCh
     .map((key) => ({ key, before: before[key], after: after[key] }));
 }
 
-/** JSON à clés triées, pour comparer sans dépendre de l'ordre des clés. */
 export function canonical(value: unknown): string {
   if (value === undefined) return "undefined";
   return JSON.stringify(value, (_key, v: unknown) =>

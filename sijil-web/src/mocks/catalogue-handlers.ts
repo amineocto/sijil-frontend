@@ -15,7 +15,6 @@ import {
 const PAGE_SIZE = 20;
 const CORRELATION = { "X-Correlation-Id": "demo-correlation-id" };
 
-/** Bouchon des écrans du catalogue de `admin-channel` (`contracts/admin-channel.yaml`, ADR 0032). */
 export class CatalogueStub {
   types: MockType[] = initialTypes();
   session: Schemas["Session"] = SESSION;
@@ -194,8 +193,6 @@ export class CatalogueStub {
     });
   }
 
-  /** Partage 360 (ADR 0025) : administrateur du domaine, pour son seul parcours. */
-  /** Dictionnaire (ADR 0038) : lecture pour tous, écriture par le Data Office. */
   private dictionaryHandlers() {
     const dataOffice = () => this.session.roles.includes("catalogue-data-office");
     const forbidden = () =>
@@ -304,7 +301,6 @@ export class CatalogueStub {
     ];
   }
 
-  /** Jeux d'exigences (lot 7) : brouillon, révision par ETag, publication à quatre yeux. */
   private requirementHandlers() {
     const path = "/api/requirement-sets/:code/versions/:version";
     return [
@@ -402,7 +398,6 @@ export class CatalogueStub {
     if (ifMatch !== etagOf(type, draft)) return problem(412, "Version modifiée entre-temps");
     const errors = pendingChecksOf(draft.definition);
     if (errors.length > 0) return problem(422, "Contrôles en échec", errors);
-    // Comme le catalogue : contrôles réussis, la version passe directement IN_REVIEW.
     draft.status = "IN_REVIEW";
     draft.submittedBy = this.session.user;
     draft.revision += 1;

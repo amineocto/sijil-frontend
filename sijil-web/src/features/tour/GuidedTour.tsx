@@ -5,11 +5,6 @@ import { tourSelector, type TourStep } from "./steps";
 
 const TITLE_ID = "sijil-visite-titre";
 
-/**
- * Visite guidée (@reactour/tour) : met en valeur chaque écran ouvert au profil, dans une boîte de
- * dialogue accessible (titre, étape courante, boutons au clavier, Échap pour quitter). Chargée à
- * la demande : elle ne pèse pas sur le premier affichage.
- */
 export default function GuidedTour({ steps, onClose }: { steps: TourStep[]; onClose: () => void }) {
   return (
     <TourProvider
@@ -21,7 +16,6 @@ export default function GuidedTour({ steps, onClose }: { steps: TourStep[]; onCl
         ...(step.below && { position: "bottom" as const }),
       }))}
       ContentComponent={(props) => <StepDialog {...props} steps={steps} />}
-      // Repères du menu latéral : la bulle à sa droite ; ceux de l'en-tête la placent dessous.
       position="right"
       padding={{ mask: 6, popover: 16 }}
       styles={{
@@ -38,7 +32,6 @@ export default function GuidedTour({ steps, onClose }: { steps: TourStep[]; onCl
   );
 }
 
-/** Signale la fermeture, quelle qu'en soit la cause (bouton, Échap, clic hors de la boîte). */
 function CloseWatcher({ onClose }: { onClose: () => void }) {
   const { isOpen } = useTour();
   const opened = useRef(false);
@@ -58,8 +51,6 @@ function StepDialog({
   const step = steps[currentStep];
   const last = currentStep === steps.length - 1;
   const actions = useRef<HTMLDivElement>(null);
-  // « Suivant » (ou « Terminer ») reçoit le focus avant l'affichage de l'étape : Entrée fait
-  // avancer la visite, sans fenêtre où le focus reste sur le bouton qui l'a lancée.
   useLayoutEffect(() => {
     actions.current?.querySelector<HTMLButtonElement>("button:last-of-type")?.focus();
   }, [currentStep]);

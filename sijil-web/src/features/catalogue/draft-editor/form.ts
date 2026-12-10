@@ -18,7 +18,6 @@ const jsonText = z.string().refine(
   { message: "JSON invalide" },
 );
 
-/** Validation en ligne de l'éditeur ; le serveur reste juge (contrôles complets à la soumission). */
 export const editorSchema = z.object({
   labelFr: z
     .string()
@@ -38,7 +37,6 @@ export const editorSchema = z.object({
 
 export type EditorValues = z.infer<typeof editorSchema>;
 
-/** Valeurs du formulaire tirées d'une définition (éventuellement incomplète). */
 export function toValues(definition: Definition): EditorValues {
   const labels = (definition["labels"] ?? {}) as Record<string, unknown>;
   const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -59,7 +57,6 @@ export function toValues(definition: Definition): EditorValues {
   };
 }
 
-/** Définition à enregistrer ; une rubrique vide est omise (brouillon incomplet). */
 export function toDefinition(values: EditorValues): Definition {
   const labels: Record<string, string> = { fr: values.labelFr.trim() };
   if (values.labelAr.trim()) labels["ar"] = values.labelAr.trim();
@@ -86,7 +83,6 @@ const FIELD_OF_POINTER: Record<string, keyof EditorValues> = {
   "/sensitivity": "sensitivity",
 };
 
-/** Champ du formulaire qui porte une erreur du serveur (pointeur JSON), s'il y en a un. */
 export function fieldOfPointer(pointer: string): string | undefined {
   const field = FIELD_OF_POINTER[definitionPointer(pointer)];
   if (field) return field;

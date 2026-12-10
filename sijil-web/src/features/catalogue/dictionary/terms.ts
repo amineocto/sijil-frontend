@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { api, call, type Schemas } from "@/shared/api";
 import { patternExample } from "@/features/catalogue/dictionary/patternExample";
 
-/** Terme du dictionnaire de métadonnées (ADR 0038). */
 export type Term = Schemas["MetadataTerm"];
 export type TermFormat = Schemas["MetadataFormat"];
 
@@ -27,7 +26,6 @@ export const STATUS_LABELS: Record<Schemas["MetadataTermStatus"], string> = {
   WITHDRAWN: "Retiré",
 };
 
-/** Dictionnaire complet, lu une fois par écran. */
 export function useTerms() {
   return useQuery({
     queryKey: ["metadata-terms"],
@@ -35,7 +33,6 @@ export function useTerms() {
   });
 }
 
-/** Contraintes d'un terme, en une ligne lisible. */
 export function constraintsOf(term: Term): string {
   const parts: string[] = [];
   if (term.maxLength != null) parts.push(`${String(term.maxLength)} caractères au plus`);
@@ -54,10 +51,6 @@ export function constraintsOf(term: Term): string {
   return parts.join(" · ") || "—";
 }
 
-/**
- * Propriété du schéma JSON qui traduit le terme, comme la recopie le catalogue à la soumission :
- * l'aperçu et la validité de l'éditeur voient ainsi ce que le dépôt exigera.
- */
 export function schemaOf(term: Term): Record<string, unknown> {
   const type =
     term.format === "BOOLEAN"

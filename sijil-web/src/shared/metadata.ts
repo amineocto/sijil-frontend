@@ -1,6 +1,5 @@
 import type { MetadataProperty, MetadataSchema } from "@/shared/types";
 
-/** Champ du formulaire généré depuis le schéma de métadonnées du type. */
 export interface MetadataField {
   name: string;
   label: string;
@@ -12,7 +11,6 @@ export interface MetadataField {
   pattern?: string;
   minimum?: number;
   maximum?: number;
-  /** Nombre entier (`integer`) plutôt que décimal. */
   integer?: boolean;
 }
 
@@ -41,7 +39,6 @@ function kindOf(p: MetadataProperty): MetadataField["kind"] {
   return "text";
 }
 
-/** Valeurs saisies (chaînes) → métadonnées typées ; un champ vide est omis. */
 export function toMetadata(
   fields: MetadataField[],
   values: Record<string, string>,
@@ -57,7 +54,6 @@ export function toMetadata(
   return metadata;
 }
 
-/** Métadonnées → valeurs du formulaire. */
 export function toValues(metadata: Record<string, unknown>): Record<string, string> {
   return Object.fromEntries(
     Object.entries(metadata).map(([name, value]) => [name, formatValue(value)]),
@@ -71,7 +67,6 @@ export function formatValue(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/** Libellé de repli d'un champ sans « title » : « expirationDate » devient « Date expiration ». */
 export function humanize(name: string): string {
   const words = name
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
@@ -83,7 +78,6 @@ export function humanize(name: string): string {
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** Valeur à lire : une date ISO s'affiche au format français (« 30/06/2030 »). */
 export function displayValue(value: unknown): string {
   const text = formatValue(value);
   const date = ISO_DATE.exec(text);

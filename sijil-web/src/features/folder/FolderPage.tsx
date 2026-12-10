@@ -28,11 +28,6 @@ interface LoadedFolder {
   hasMoreThanLoaded: boolean;
 }
 
-/**
- * Écran « Dossier » (poste CRC) : en-tête de la partie, onglets Documents et Complétude ; pièces
- * filtrables par texte, famille et validité, fiche de chaque pièce en volet. Les droits restent ceux
- * de `sijil-api` : un document d'un autre parcours demande une finalité à l'ouverture de sa fiche.
- */
 export function FolderPage({ tab = "documents" }: { tab?: "documents" | "completude" }) {
   const params = useParams();
   const partyType = partyTypeOf(params["partyType"]);

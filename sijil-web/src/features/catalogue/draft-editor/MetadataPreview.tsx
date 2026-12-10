@@ -7,7 +7,6 @@ interface Property {
   title?: string;
 }
 
-/** Aperçu du formulaire de saisie généré à partir du schéma de métadonnées (lecture seule). */
 export function MetadataPreview({ schemaText }: { schemaText: string }) {
   const schema = parse(schemaText);
   const properties = Object.entries(schema?.properties ?? {});

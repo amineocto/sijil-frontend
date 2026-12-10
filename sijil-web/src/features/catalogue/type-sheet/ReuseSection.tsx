@@ -7,10 +7,6 @@ import { Button, Heading, Notice, Panel, TextAreaField } from "@/shared/ui";
 import { queryKeys } from "@/shared/queryKeys";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 
-/**
- * Parcours qui réutilisent le type, et déclaration de réutilisation par le parcours de
- * l'utilisateur (ORG-04 : sans approbation, journalisée).
- */
 export function ReuseSection({ sheet }: { sheet: Schemas["TypeSheet"] }) {
   const session = useSession();
   const mine = session.data?.domains[0];

@@ -2,7 +2,6 @@ import { Link } from "react-router";
 import { DocumentSheet } from "@/features/document/DocumentPage";
 import { Drawer } from "@/shared/ui/Drawer";
 
-/** Fiche d'un document en volet, au-dessus du dossier (focus rendu à la ligne qui l'a ouverte). */
 export function DocumentDrawer({
   id,
   title,

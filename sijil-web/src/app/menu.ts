@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
+import { unlessStorageIsUnavailable } from "@/shared/storage";
 
-/** Menu latéral replié ou non, dans ce navigateur (commodité : rien n'en dépend). */
 const COLLAPSED_KEY = "sijil-menu-replie";
 
 function readCollapsed(): boolean {
@@ -16,11 +16,9 @@ export function useCollapsedMenu() {
   const toggle = useCallback(() => {
     setCollapsed((current) => {
       const next = !current;
-      try {
+      unlessStorageIsUnavailable(() => {
         localStorage.setItem(COLLAPSED_KEY, String(next));
-      } catch {
-        // Stockage indisponible (navigation privée) : le choix vaut pour cette page seulement.
-      }
+      });
       return next;
     });
   }, []);

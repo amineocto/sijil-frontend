@@ -18,7 +18,6 @@ test("un contributeur dépose un document, qui passe la quarantaine et se retrou
   expect(await seriousViolations(page)).toEqual([]);
   await page.getByRole("button", { name: "Déposer" }).click();
 
-  // Quarantaine puis admission (suivi de réception).
   await expect(page.getByRole("status")).toContainText("En contrôle");
   await page.getByRole("link", { name: "Ouvrir le document" }).click();
   await expect(page.getByRole("table", { name: "Métadonnées" })).toContainText("EE778899");

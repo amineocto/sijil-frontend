@@ -16,17 +16,12 @@ import {
 
 type StatusFilter = "" | Term["status"];
 
-/**
- * Écran « Dictionnaire » (ADR 0038) : les termes de métadonnées que les types choisissent en
- * libre-service. Tous les profils du catalogue le lisent ; le Data Office le tient.
- */
 export function DictionaryPage() {
   const session = useSession();
   const terms = useTerms();
   const governs = canGovernDictionary(session.data);
   const [text, setText] = useState("");
   const [status, setStatus] = useState<StatusFilter>("");
-  // Terme ouvert dans le volet : null pour un nouveau terme, undefined si le volet est fermé.
   const [open, setOpen] = useState<Term | null | undefined>(undefined);
   const [saved, setSaved] = useState<Term | null>(null);
 
@@ -39,7 +34,6 @@ export function DictionaryPage() {
         t.labelFr.toLowerCase().includes(query))
     );
   };
-  // Le Data Office modifie un terme non retiré ; les autres profils le consultent.
   const editable = (t: Term) => governs && t.status !== "WITHDRAWN";
   const openTerm = (t: Term) => {
     setSaved(null);

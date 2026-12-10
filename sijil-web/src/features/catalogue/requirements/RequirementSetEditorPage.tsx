@@ -36,12 +36,10 @@ const TEMPLATE: Definition = {
   ],
 };
 
-/** Nouveau jeu d'exigences (L7-04). */
 export function NewRequirementSetPage() {
   return <Editor set={undefined} />;
 }
 
-/** Éditeur et simulateur d'une version (L7-04). */
 export function RequirementSetEditorPage() {
   const { code = "", version = "" } = useParams();
   const set = useQuery({

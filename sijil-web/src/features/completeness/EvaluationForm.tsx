@@ -25,7 +25,6 @@ interface EvaluationFormProps {
   onSubmit: (evaluation: Evaluation) => void;
 }
 
-/** Parties du dossier, contexte (« clé=valeur ») et date d'évaluation. */
 export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFormProps) {
   const [parties, setParties] = useState<CompletenessParty[]>([
     { kind: "PERSON", externalId: "", role: "HOLDER" },

@@ -9,10 +9,6 @@ import {
   type Requirement,
 } from "@/features/catalogue/requirements/requirementSet";
 
-/**
- * Formulaire d'un jeu d'exigences (L7-04) : une carte par pièce attendue, sans JSON. En lecture
- * seule, les mêmes champs sont désactivés.
- */
 export function RequirementSetForm({
   value,
   onChange,
@@ -58,7 +54,6 @@ export function RequirementSetForm({
       />
       {value.requirements.map((r, i) => (
         <RequirementCard
-          // L'ordre ne change qu'à la suppression : l'index suffit à garder la saisie en cours.
           key={i}
           index={i}
           requirement={r}

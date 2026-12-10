@@ -21,7 +21,6 @@ function usePart<T>(id: string, part: Part, access: Access) {
   });
 }
 
-/** Versions, révisions des métadonnées et usages par parcours. */
 export function DocumentHistory({ id, access }: { id: string; access: Access }) {
   const versions = usePart<Version>(id, "versions", access);
   const revisions = usePart<MetadataRevision>(id, "metadata-revisions", access);

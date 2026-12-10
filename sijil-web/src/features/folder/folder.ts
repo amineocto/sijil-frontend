@@ -1,6 +1,5 @@
 import type { DocumentView } from "@/shared/types";
 
-/** Familles du catalogue, dans l'ordre du dossier ; une famille inconnue suit, par son code. */
 export const FAMILY_LABELS: Record<string, string> = {
   IDENTITY: "Identité",
   INCOME: "Revenus",
@@ -26,7 +25,6 @@ export interface FamilyGroup {
   documents: DocumentView[];
 }
 
-/** Échéance proche : moins de 30 jours. */
 export const SOON_DAYS = 30;
 
 export type Validity =
@@ -35,7 +33,6 @@ export type Validity =
   | { state: "EXPIRED"; until: string }
   | { state: "NO_END_DATE" };
 
-/** Validité d'une pièce d'après sa métadonnée `expirationDate` (date ISO), au jour donné. */
 export function validity(document: DocumentView, today: Date): Validity {
   const raw = document.metadata["expirationDate"];
   if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { state: "NO_END_DATE" };
@@ -52,7 +49,6 @@ export function familyLabel(family: string): string {
   return FAMILY_LABELS[family] ?? family;
 }
 
-/** Pièces groupées par famille du type (ordre du catalogue), les plus récentes d'abord. */
 export function groupByFamily(
   documents: DocumentView[],
   types: Record<string, TypeInfo>,
@@ -77,7 +73,6 @@ export function groupByFamily(
     }));
 }
 
-/** Libellé d'un type pour l'écran, son code à défaut. */
 export function typeLabel(code: string, types: Record<string, TypeInfo>): string {
   return types[code]?.label ?? code;
 }

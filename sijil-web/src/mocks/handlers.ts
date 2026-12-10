@@ -7,7 +7,6 @@ import type { DocumentView, Party } from "@/shared/types";
 const CORRELATION = { "X-Correlation-Id": "demo-correlation-id" };
 const PDF = "%PDF-1.7 démonstration";
 
-/** Point d'envoi de la quarantaine : une autre origine que le BFF, comme l'ECS (AUD-20261120-317). */
 export const UPLOAD_URL = "https://stockage.example.test/quarantine/objet";
 
 const UPLOAD_CORS = {
@@ -31,11 +30,6 @@ function problem(status: number, detail: string, errors?: { field: string; code:
   );
 }
 
-/**
- * Bouchon de `admin-channel` (`contracts/admin-channel.yaml`) : documents, finalité exigée pour un autre
- * parcours, dépôt avec envoi direct et quarantaine simulée (admis au deuxième suivi), versions,
- * métadonnées, suppression logique et restauration.
- */
 export class SijilStub extends CatalogueStub {
   override session: Session = CONTRIBUTOR;
   documents: DocumentView[] = initialDocuments();
@@ -145,7 +139,6 @@ export class SijilStub extends CatalogueStub {
           { status: 201 },
         ),
       ),
-      // CORS du bucket de quarantaine, à configurer aussi sur l'ECS (B-021).
       http.options(UPLOAD_URL, () => new HttpResponse(null, { status: 204, headers: UPLOAD_CORS })),
       http.put(UPLOAD_URL, () => new HttpResponse(null, { status: 200, headers: UPLOAD_CORS })),
       http.post("/api/documents", async ({ request }) =>
@@ -233,7 +226,6 @@ export class SijilStub extends CatalogueStub {
         : problem(404, "Document inconnu.");
     }
     if (polls >= 1) {
-      // Contrôle de quarantaine terminé : le document devient actif.
       Reflect.deleteProperty(this.pending, id);
       return HttpResponse.json({
         id,
@@ -308,10 +300,6 @@ export class SijilStub extends CatalogueStub {
 type CompletenessRequest = import("@/features/completeness/completeness").CompletenessRequest;
 type CompletenessResult = import("@/features/completeness/completeness").CompletenessResult;
 
-/**
- * Calcul de démonstration : l'identité du titulaire P0012345 est satisfaite (CIN valide), toute
- * autre partie manque sa pièce ; une date après 2031 rend la CIN expirée.
- */
 function completeness(request: CompletenessRequest): CompletenessResult {
   const date = request.evaluationDate ?? "2026-11-22";
   const parties = request.parties.map((party) => {

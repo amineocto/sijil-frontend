@@ -7,11 +7,6 @@ import { Delete, Restore } from "@/features/document/DocumentLifecycleActions";
 
 type Mode = "none" | "metadata" | "version" | "delete";
 
-/**
- * Actions d'un contributeur du parcours propriétaire : modifier les métadonnées, déposer une
- * nouvelle version, supprimer logiquement puis restaurer. Chaque écriture porte la révision lue
- * (`If-Match`) ; un conflit (412) invite à recharger.
- */
 export function DocumentActions({ document, etag }: { document: DocumentView; etag: string }) {
   const [mode, setMode] = useState<Mode>("none");
   const [deleted, setDeleted] = useState<{ revision: number } | null>(null);

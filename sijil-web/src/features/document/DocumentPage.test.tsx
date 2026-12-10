@@ -68,9 +68,7 @@ describe("Fiche document", () => {
 
     const metadata = await screen.findByRole("table", { name: "Métadonnées" });
     expect(metadata).toHaveTextContent("AB12345");
-    // Écart de type détecté par les traitements (lot 5).
     expect(screen.getByText("Type à vérifier")).toBeInTheDocument();
-    // Le PDF s'affiche dès l'ouverture, sans clic.
     expect(await screen.findByTitle("Aperçu du document CIN")).toHaveAttribute(
       "src",
       "blob:apercu",

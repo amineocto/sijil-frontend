@@ -22,7 +22,6 @@ describe("Fiche d'un type", () => {
     const definition = screen.getByRole("group", { name: "Définition du type, en lecture seule" });
     expect(within(definition).getByLabelText(/Libellé français/)).toBeDisabled();
     expect(within(definition).getByLabelText(/Libellé français/)).not.toHaveValue("");
-    // Les champs sont figés, mais on passe d'une rubrique à l'autre.
     const retention = within(definition).getByRole("tab", { name: /Rétention/ });
     expect(retention).toBeEnabled();
     await user.click(retention);
@@ -90,7 +89,6 @@ describe("Fiche d'un type", () => {
         after: "Sensible",
       },
     ]);
-    // L'ancien nom `client` et `portfolio` sont le même champ : pas de faux changement.
     expect(
       fieldChanges(
         { visibility: { client: true, subsidiaries: false } },

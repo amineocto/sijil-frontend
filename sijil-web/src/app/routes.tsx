@@ -52,7 +52,6 @@ const screens: RouteObject[] = [
       Component: (await import("@/features/document/DocumentPage")).DocumentPage,
     }),
   },
-  // Catalogue des types (ADR 0032 : écrans venus de l'ancien sijil-catalogue-web).
   {
     path: "catalogue",
     lazy: async () => ({
@@ -131,7 +130,6 @@ const screens: RouteObject[] = [
   { path: "*", element: <NotFoundPage /> },
 ];
 
-/** Routes déclaratives, une page chargée à la demande par écran (09-fronts.md). */
 export const routes: RouteObject[] = [
   {
     path: "/",

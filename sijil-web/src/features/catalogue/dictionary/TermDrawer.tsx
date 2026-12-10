@@ -6,10 +6,6 @@ import { Drawer } from "@/shared/ui/Drawer";
 import { type Term } from "@/features/catalogue/dictionary/terms";
 import { TermForm } from "@/features/catalogue/dictionary/TermForm";
 
-/**
- * Volet de création ou de modification d'un terme (Data Office). Le nom technique et le format
- * se choisissent à la création et ne changent plus : un changement de sens crée un nouveau terme.
- */
 export function TermDrawer({
   code,
   readOnly = false,
@@ -17,7 +13,6 @@ export function TermDrawer({
   onSaved,
 }: {
   code: string | undefined;
-  /** Consultation par un profil qui ne tient pas le dictionnaire. */
   readOnly?: boolean;
   onClose: () => void;
   onSaved: (term: Term) => void;

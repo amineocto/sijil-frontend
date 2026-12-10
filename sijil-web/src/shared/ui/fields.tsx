@@ -4,11 +4,6 @@ import { twMerge } from "tailwind-merge";
 import { CONTROL, Field, type FieldProps } from "@/shared/ui/Field";
 import { Chevron } from "@/shared/ui/icons";
 
-/** Attributs natifs du contrôle ; `ref` pour react-hook-form (`register`). */
-/**
- * Retire les attributs absents : les types d'`@awb/ui` n'admettent pas `undefined` explicite
- * (`exactOptionalPropertyTypes`).
- */
 function present<T extends object>(attributes: T): T {
   return Object.fromEntries(
     Object.entries(attributes).filter(([, value]) => value !== undefined),
@@ -17,10 +12,6 @@ function present<T extends object>(attributes: T): T {
 
 type Native<T, E = HTMLInputElement> = Omit<T, "id" | "required"> & { ref?: Ref<E> };
 
-/**
- * Champ texte natif aux classes de l'`Input` d'`@awb/ui` : celui-ci garde `required` pour son
- * astérisque sans le poser sur le champ, qui échapperait alors à la validation du formulaire.
- */
 export function TextField({
   label,
   description,
@@ -50,7 +41,6 @@ export function TextField({
   );
 }
 
-/** Zone de texte de la charte (`Textarea` d'`@awb/ui`), qui grandit avec son contenu. */
 export function TextAreaField({
   label,
   description,
@@ -107,10 +97,6 @@ function OptionList({ options }: { options: Option[] }) {
   ));
 }
 
-/**
- * Liste de choix native, aux couleurs de la charte : le `Select` d'`@awb/ui` est un bouton sans nom
- * accessible ni valeur de formulaire.
- */
 export function SelectField({
   label,
   description,
@@ -151,7 +137,6 @@ export function SelectField({
   );
 }
 
-/** Choix d'un fichier, aux couleurs de la charte. */
 export function FileField({
   label,
   description,
@@ -170,8 +155,6 @@ export function FileField({
           {...input}
           {...ids}
           type="file"
-          // Obligation annoncée, vérifiée par l'écran à l'envoi : jsdom tient pour vide un champ
-          // fichier rempli par user-event, et bloquerait l'envoi du formulaire dans les tests.
           aria-required={required}
           className={`${CONTROL} file:me-3 file:rounded-md file:border-0 file:bg-orange-50 file:px-3 file:py-1 file:font-semibold file:text-orange-700`}
           onChange={(e) => {
@@ -183,14 +166,12 @@ export function FileField({
   );
 }
 
-/** Case à cocher de la charte ; son libellé l'entoure, il la nomme donc. */
 export function CheckboxField(
   props: { label: string } & Native<InputHTMLAttributes<HTMLInputElement>>,
 ) {
   return <Checkbox {...props} />;
 }
 
-/** Groupe de boutons radio de la charte, nommé par sa légende. */
 export function RadioGroup({
   legend,
   name,
