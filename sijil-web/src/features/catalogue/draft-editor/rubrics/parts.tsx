@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Parts = Record<string, unknown>;
 
@@ -8,6 +8,10 @@ export interface PartsStore {
   set: (key: string, value: unknown) => void;
   replace: (parts: Parts) => void;
   saved: () => void;
+  problems: Record<string, string>;
+  setProblems: (problems: Record<string, string>) => void;
+  claimed: ReadonlySet<string>;
+  claim: (pointer: string) => () => void;
 }
 
 function sameInOrder(a: Parts, b: Parts): boolean {
@@ -17,7 +21,19 @@ function sameInOrder(a: Parts, b: Parts): boolean {
 export function usePartsStore(initial: Parts): PartsStore {
   const [baseline, setBaseline] = useState(initial);
   const [parts, setParts] = useState(initial);
+  const [problems, setProblems] = useState<Record<string, string>>({});
+  const [claimed, setClaimed] = useState<ReadonlySet<string>>(new Set());
+  const claim = useCallback((pointer: string) => {
+    setClaimed((current) => new Set([...current, pointer]));
+    return () => {
+      setClaimed((current) => new Set([...current].filter((p) => p !== pointer)));
+    };
+  }, []);
   return {
+    problems,
+    setProblems,
+    claimed,
+    claim,
     parts,
     changed: !sameInOrder(parts, baseline),
     set: (key, value) => {
@@ -57,4 +73,19 @@ export function usePart<T>(key: string): Part<T> {
       store.set(key, next);
     },
   };
+}
+
+export function usePartProblem(pointer: string): string | undefined {
+  const store = useContext(PartsContext);
+  const claim = store?.claim;
+  useEffect(() => claim?.(pointer), [claim, pointer]);
+  return store?.problems[pointer];
+}
+
+export function unclaimedProblems(store: PartsStore, keys: readonly string[]): string[] {
+  return Object.entries(store.problems)
+    .filter(
+      ([pointer]) => keys.includes(pointer.split("/")[1] ?? "") && !store.claimed.has(pointer),
+    )
+    .map(([, message]) => message);
 }

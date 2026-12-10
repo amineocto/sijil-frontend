@@ -9,6 +9,7 @@ export function ChipsField({
   values,
   placeholder,
   normalize = (v) => v,
+  error,
   onChange,
 }: {
   label: string;
@@ -16,6 +17,7 @@ export function ChipsField({
   values: string[];
   placeholder?: string;
   normalize?: (value: string) => string;
+  error?: string | undefined;
   onChange: (values: string[]) => void;
 }) {
   const id = useId();
@@ -57,7 +59,11 @@ export function ChipsField({
           id={id}
           value={draft}
           placeholder={placeholder}
-          aria-describedby={description ? `${id}-aide` : undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={
+            [description && `${id}-aide`, error && `${id}-erreur`].filter(Boolean).join(" ") ||
+            undefined
+          }
           onChange={(e) => {
             setDraft(e.currentTarget.value);
           }}
@@ -79,6 +85,11 @@ export function ChipsField({
       {description && (
         <p id={`${id}-aide`} className="text-sm text-gray-600">
           {description}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-erreur`} className="text-sm text-red-700">
+          {error}
         </p>
       )}
     </div>

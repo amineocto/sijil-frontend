@@ -2,7 +2,7 @@ import { TextField } from "@/shared/ui";
 import { CheckboxGroup, Switch } from "@/shared/ui/choices";
 import { ChipsField } from "@/shared/ui/ChipsField";
 import { compact, objectOf, stringsOf, text, type Json } from "./part";
-import { usePart } from "./parts";
+import { usePart, usePartProblem } from "./parts";
 
 const KNOWN_FORMATS = [
   { value: "application/pdf", label: "PDF" },
@@ -16,6 +16,7 @@ export function StorageEditor() {
   const versioning = usePart<Json>("versioning");
   const formats = usePart<string[]>("formats");
   const maxSize = usePart<number>("maxSizeMb");
+  const formatsProblem = usePartProblem("/formats");
   const s = objectOf(storage.value);
   const v = objectOf(versioning.value);
   const all = stringsOf(formats.value);
@@ -63,6 +64,7 @@ export function StorageEditor() {
       />
       <CheckboxGroup
         legend="Formats admis"
+        error={formatsProblem}
         options={KNOWN_FORMATS}
         values={known}
         onChange={(next) => {

@@ -28,6 +28,7 @@ import {
   firstRubric,
   placeOf,
   problemCountOf,
+  problemsByPointer,
   rubricOfFirstError,
   useLeaveGuard,
   useRestoredDraft,
@@ -64,6 +65,7 @@ export function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
     onSuccess: (saved, values) => {
       setEtag(saved.etag);
       setUnplaced([]);
+      parts.setProblems({});
       form.reset(values);
       parts.saved();
       queryClient.setQueryData(["editor", initial.code], saved);
@@ -95,6 +97,7 @@ export function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
     for (const [name, messages] of byName) {
       form.setError(name as keyof EditorValues, { type: "server", message: messages.join(" ; ") });
     }
+    parts.setProblems(problemsByPointer(problems));
     const first = problems.find(({ pointer }) => fieldOfPointer(pointer));
     if (first) setTab(rubricOf(first.pointer).id);
     setUnplaced(notPlaced);

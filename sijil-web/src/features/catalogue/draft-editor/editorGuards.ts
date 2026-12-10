@@ -3,7 +3,13 @@ import { useBlocker } from "react-router";
 import type { FieldErrors, UseFormReturn } from "react-hook-form";
 import type { EditorValues } from "@/features/catalogue/draft-editor/form";
 import type { PartsStore } from "@/features/catalogue/draft-editor/rubrics/parts";
-import { rubricOf, RUBRICS, topLevelKey } from "@/features/catalogue/shared/rubrics";
+import {
+  definitionPointer,
+  rubricOf,
+  RUBRICS,
+  topLevelKey,
+} from "@/features/catalogue/shared/rubrics";
+import type { DefinitionProblem } from "@/features/catalogue/draft-editor/definitionChecks";
 import { takeDraft, useDraftKeeper } from "@/shared/drafts";
 
 export function useRestoredDraft(
@@ -71,4 +77,13 @@ export function problemCountOf(errors: FieldErrors<EditorValues>): number {
 
 export function firstRubric(asked: string | null): string {
   return RUBRICS.find((r) => r.id === asked)?.id ?? (RUBRICS[0]?.id as string);
+}
+
+export function problemsByPointer(problems: DefinitionProblem[]): Record<string, string> {
+  const byPointer: Record<string, string> = {};
+  for (const { pointer, message } of problems) {
+    const at = definitionPointer(pointer);
+    byPointer[at] = byPointer[at] ? `${byPointer[at]} ; ${message}` : message;
+  }
+  return byPointer;
 }

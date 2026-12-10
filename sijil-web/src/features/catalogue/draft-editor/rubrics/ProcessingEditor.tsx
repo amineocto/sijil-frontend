@@ -4,7 +4,7 @@ import { SelectField, TextField } from "@/shared/ui";
 import { CheckboxGroup, Switch } from "@/shared/ui/choices";
 import { ChipsField } from "@/shared/ui/ChipsField";
 import { compact, objectOf, stringsOf, text, type Json } from "./part";
-import { usePart } from "./parts";
+import { usePart, usePartProblem } from "./parts";
 
 const EXTRACTIONS = [
   { value: "NONE", label: "Aucune" },
@@ -16,6 +16,8 @@ const EXTRACTIONS = [
 export function ProcessingEditor() {
   const origins = usePart<Json>("origins");
   const processing = usePart<Json>("processing");
+  const channelsProblem = usePartProblem("/origins/channels");
+  const keywordsProblem = usePartProblem("/processing/detection/keywords");
   const o = objectOf(origins.value);
   const p = objectOf(processing.value);
   const detection = objectOf(p["detection"]);
@@ -49,6 +51,7 @@ export function ProcessingEditor() {
         />
         <ChipsField
           label="Canaux de collecte"
+          error={channelsProblem}
           description="En majuscules, par exemple BRANCH, ONLINE, CRC."
           values={stringsOf(o["channels"])}
           normalize={(c) => c.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}
@@ -98,6 +101,7 @@ export function ProcessingEditor() {
           <div className="grid gap-4 border-s-2 border-orange-100 ps-4 md:grid-cols-2">
             <ChipsField
               label="Mots-clés qui signalent ce type"
+              error={keywordsProblem}
               placeholder="Un mot-clé, puis Entrée"
               values={stringsOf(detection["keywords"])}
               onChange={(keywords) => {

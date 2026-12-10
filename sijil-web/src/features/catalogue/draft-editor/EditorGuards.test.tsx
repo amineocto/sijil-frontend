@@ -91,4 +91,31 @@ describe("Éditeur de brouillon, saisie protégée", () => {
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(await screen.findByRole("status")).toHaveTextContent("Brouillon enregistré");
   });
+
+  it("place l'erreur d'une durée sous son champ, reliée à la saisie", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.put("/api/types/:code/editor", () =>
+        HttpResponse.json(
+          {
+            title: "Définition invalide",
+            status: 422,
+            errors: [{ field: "/retention/duration", code: "PATTERN" }],
+          },
+          { status: 422, headers: { "Content-Type": "application/problem+json" } },
+        ),
+      ),
+    );
+    renderAt("/catalogue/types/RIB/brouillon");
+    await screen.findByLabelText(/Libellé français/);
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    const panel = await screen.findByRole("tabpanel", { name: /Rétention/ });
+    const years = within(panel).getByLabelText("Durée de conservation : années");
+    await waitFor(() => {
+      expect(years).toHaveAttribute("aria-invalid", "true");
+    });
+    expect(years).toHaveAccessibleDescription("format incorrect");
+    expect(within(panel).queryByText("À corriger dans cette rubrique")).not.toBeInTheDocument();
+  });
 });

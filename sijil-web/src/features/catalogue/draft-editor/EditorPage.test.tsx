@@ -148,7 +148,7 @@ describe("Éditeur de brouillon", () => {
       within(panel).getByLabelText(/Point de départ/),
       "END_OF_RELATIONSHIP",
     );
-    await user.type(within(panel).getByLabelText("Durée de conservation : nombre"), "10");
+    await user.type(within(panel).getByLabelText("Durée de conservation : années"), "10");
     await user.selectOptions(within(panel).getByLabelText(/À l'échéance/), "NONE");
     await user.type(within(panel).getByLabelText(/Base légale/), "Loi 43-05");
     expect(await seriousViolations(container)).toEqual([]);
@@ -222,7 +222,7 @@ describe("Éditeur de brouillon", () => {
     expect(within(panel).getByLabelText(/Politique de rétention/)).not.toBeRequired();
     expect(within(panel).getByLabelText(/Base légale/)).not.toBeRequired();
     await user.selectOptions(within(panel).getByLabelText(/Point de départ/), "CREATION");
-    await user.type(within(panel).getByLabelText("Durée de conservation : nombre"), "5");
+    await user.type(within(panel).getByLabelText("Durée de conservation : années"), "5");
     await user.selectOptions(within(panel).getByLabelText(/À l'échéance/), "NONE");
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
 

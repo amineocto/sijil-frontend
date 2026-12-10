@@ -1,7 +1,7 @@
 import { SelectField, TextField } from "@/shared/ui";
 import { PeriodField } from "@/shared/ui/PeriodField";
 import { compact, objectOf, text, type Json } from "./part";
-import { usePart } from "./parts";
+import { usePart, usePartProblem } from "./parts";
 
 const EXPIRES = [
   { value: "NONE", label: "Pas d'expiration" },
@@ -11,6 +11,7 @@ const EXPIRES = [
 
 export function ValidityEditor() {
   const part = usePart<Json>("validity");
+  const problems = { duration: usePartProblem("/validity/duration") };
   const metadata = usePart<Json>("metadataSchema");
   const v = objectOf(part.value);
   const dateFields = Object.entries(objectOf(objectOf(metadata.value)["properties"]))
@@ -52,6 +53,7 @@ export function ValidityEditor() {
       {v["expiresAt"] === "COMPUTED" && (
         <PeriodField
           label="Durée de validité"
+          error={problems.duration}
           description="À compter de la date du document."
           required
           value={v["duration"] as string | undefined}
@@ -79,6 +81,10 @@ const ON_EXPIRY = [
 
 export function RetentionEditor() {
   const part = usePart<Json>("retention");
+  const problems = {
+    duration: usePartProblem("/retention/duration"),
+    coldAfter: usePartProblem("/retention/coldAfter"),
+  };
   const r = objectOf(part.value);
   const update = (patch: Json) => {
     const next = compact({ ...r, ...patch });
@@ -119,6 +125,7 @@ export function RetentionEditor() {
       )}
       <PeriodField
         label="Durée de conservation"
+        error={problems.duration}
         required
         value={r["duration"] as string | undefined}
         onChange={(duration) => {
@@ -127,6 +134,7 @@ export function RetentionEditor() {
       />
       <PeriodField
         label="Passage en archive froide après"
+        error={problems.coldAfter}
         description="Facultatif."
         value={r["coldAfter"] as string | undefined}
         onChange={(coldAfter) => {

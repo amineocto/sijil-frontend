@@ -2,6 +2,7 @@ import { useWatch, type FieldErrors, type UseFormReturn } from "react-hook-form"
 import { RUBRICS, type Rubric } from "@/features/catalogue/shared/rubrics";
 import {
   PartsProvider,
+  unclaimedProblems,
   usePart,
   type PartsStore,
 } from "@/features/catalogue/draft-editor/rubrics/parts";
@@ -49,9 +50,7 @@ export function Rubrics({
         {...(onSelect ? { onSelect } : {})}
         tabs={RUBRICS.map((rubric) => {
           const count = errorCount(rubric, errors);
-          const partErrors = rubric.partKeys
-            .map((key) => errors.parts?.[key]?.message)
-            .filter((m): m is string => Boolean(m));
+          const partErrors = unclaimedProblems(parts, rubric.partKeys);
           return {
             id: rubric.id,
             ...(pending?.has(rubric.id) ? { description: "À compléter avant la soumission" } : {}),

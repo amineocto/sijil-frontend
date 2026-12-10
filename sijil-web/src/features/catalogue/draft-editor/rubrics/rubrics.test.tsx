@@ -2,7 +2,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderAt } from "@/test/render";
 import { stub } from "@/test/setup";
-import { splitPeriod } from "@/shared/ui/PeriodField";
+import { joinPeriod, periodLabel, splitPeriod } from "@/shared/ui/PeriodField";
 import { constraintsOf, schemaOf, type Term } from "@/features/catalogue/dictionary/terms";
 import { initialTerms } from "@/mocks/catalogue-data";
 import { moved, namesOf, required, withTerm, without } from "./metadata";
@@ -84,10 +84,15 @@ describe("Rubriques de l'éditeur : conversions", () => {
     expect(required(schema, "expirationDate", false)).not.toHaveProperty("required");
   });
 
-  it("découpe une période d'une seule unité, et laisse au mode avancé une période composée", () => {
-    expect(splitPeriod("P10Y")).toEqual({ amount: "10", unit: "Y" });
-    expect(splitPeriod(undefined)).toEqual({ amount: "", unit: "Y" });
-    expect(splitPeriod("P1Y6M")).toBeNull();
+  it("lit et écrit une durée composée, en années, mois et jours", () => {
+    expect(splitPeriod("P10Y")).toEqual({ years: "10", months: "", days: "" });
+    expect(splitPeriod("P1Y6M")).toEqual({ years: "1", months: "6", days: "" });
+    expect(splitPeriod("P2W3D")).toEqual({ years: "", months: "", days: "17" });
+    expect(splitPeriod("10 ans")).toBeNull();
+    expect(joinPeriod({ years: "1", months: "6", days: "0" })).toBe("P1Y6M");
+    expect(joinPeriod({ years: "", months: "", days: "" })).toBeUndefined();
+    expect(periodLabel("P1Y6M")).toBe("1 an 6 mois");
+    expect(periodLabel("P10Y1D")).toBe("10 ans 1 jour");
   });
 
   it("lit les valeurs de la définition avec prudence", () => {
@@ -189,11 +194,10 @@ describe("Rubriques de l'éditeur : saisie", () => {
     });
   });
 
-  it("calcule la validité d'une durée, et change d'unité", async () => {
+  it("calcule la validité d'une durée en années, mois et jours", async () => {
     const { user, panel } = await openRubric("Validité");
     await user.selectOptions(within(panel).getByLabelText("Expiration de la pièce"), "COMPUTED");
-    await user.type(within(panel).getByLabelText("Durée de validité : nombre"), "3");
-    await user.selectOptions(within(panel).getByLabelText("Durée de validité : unité"), "M");
+    await user.type(within(panel).getByLabelText("Durée de validité : mois"), "3");
     await save(user);
     expect(definition()["validity"]).toEqual({ expiresAt: "COMPUTED", duration: "P3M" });
   });

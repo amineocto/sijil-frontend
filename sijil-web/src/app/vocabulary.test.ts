@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 const SRC = join(process.cwd(), "src");
 const NOT_SHOWN = new Set(["api", "mocks", "test"]);
 const INTERNAL_JARGON =
-  /ADR \d+|\blot \d|atelier FileNet|quarantaine|empreinte|sha256 \{|clé=valeur|JSON invalide/i;
+  /ADR \d+|\blot \d|atelier FileNet|quarantaine|empreinte|sha256 \{|clé=valeur|JSON invalide|mode avancé/i;
 
 function screenSources(dir: string = SRC): string[] {
   return readdirSync(dir).flatMap((name) => {
