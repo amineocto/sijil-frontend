@@ -52,6 +52,10 @@ describe("Charte appliquée par shared/ui", () => {
     expect(offenders(/rounded-xl border border-gray-200 bg-white p-6 shadow-xs/)).toEqual([]);
   });
 
+  it("la suite d'une liste se demande partout par LoadMore", () => {
+    expect(offenders(/Charger plus|Résultats suivants|fetchNextPage\(\)\}\s*>/)).toEqual([]);
+  });
+
   it("la bordure d'un champ atteint 3:1 sur blanc (SC 1.4.11)", () => {
     const border = /\bborder-(gray-\d+)\b/.exec(CONTROL)?.[1] ?? "";
     expect(contrastOnWhite(palette(border))).toBeGreaterThanOrEqual(3);

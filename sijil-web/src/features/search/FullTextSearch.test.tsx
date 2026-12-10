@@ -110,11 +110,11 @@ describe("Recherche globale", () => {
     await searchFromHeader(user, "carte");
     expect(await screen.findByRole("link", { name: "CIN 1" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Résultats suivants" }));
+    await user.click(screen.getByRole("button", { name: "Charger plus" }));
 
     expect(await screen.findByRole("link", { name: "CIN 2" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "CIN 1" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Résultats suivants" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Charger plus" })).not.toBeInTheDocument();
     expect(cursors).toEqual([null, "page-2"]);
   });
 
@@ -149,9 +149,9 @@ describe("Recherche globale", () => {
     renderAt("/");
     const user = userEvent.setup();
     await searchFromHeader(user, "carte");
-    await user.click(await screen.findByRole("button", { name: "Résultats suivants" }));
+    await user.click(await screen.findByRole("button", { name: "Charger plus" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Résultats suivants indisponibles");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Suite de la liste indisponible");
     expect(screen.getByRole("link", { name: "CIN 1" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Réessayer" }));

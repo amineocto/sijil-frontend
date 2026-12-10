@@ -9,9 +9,10 @@ import { familyLabel } from "@/features/folder/folder";
 import { QueryState } from "@/shared/QueryState";
 import { canContributeToCatalogue, useSession } from "@/shared/session";
 import { StatusBadge } from "@/features/catalogue/shared/StatusBadge";
-import { Button, ButtonLink, Panel, SelectField, TextField, TextLink } from "@/shared/ui";
+import { ButtonLink, Panel, SelectField, TextField, TextLink } from "@/shared/ui";
 import { useDomainLabel } from "@/shared/domains";
 import { FAMILY_ICONS, Labelled } from "@/shared/ui/icons";
+import { LoadMore } from "@/shared/ui";
 
 const STATUSES = Object.keys(STATUS_LABELS) as TypeStatus[];
 const TYPING_PAUSE_MS = 300;
@@ -193,15 +194,12 @@ export function TypesListPage() {
                   </div>
                 )}
               />
-              {types.hasNextPage && (
-                <Button
-                  variant="secondary"
-                  onClick={() => void types.fetchNextPage()}
-                  loading={types.isFetchingNextPage}
-                >
-                  Charger plus
-                </Button>
-              )}
+              <LoadMore
+                more={types.hasNextPage}
+                loading={types.isFetchingNextPage}
+                failed={types.isFetchNextPageError}
+                onMore={() => void types.fetchNextPage()}
+              />
             </>
           );
         }}

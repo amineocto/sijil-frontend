@@ -3,10 +3,11 @@ import { EmptyState } from "@/shared/ui/states";
 import { folderPath } from "@/shared/paths";
 import { formatDate, PARTY_TYPE_LABELS, SENSITIVITY_LABELS } from "@/shared/labels";
 import type { FullTextItem, FullTextPage } from "@/shared/types";
-import { Button, Notice, Table, Tag, Td, TextLink, Th, type TagVariant } from "@/shared/ui";
+import { Table, Tag, Td, TextLink, Th, type TagVariant } from "@/shared/ui";
 import { CodeIcon, SENSITIVITY_ICONS, TypeIcon } from "@/shared/ui/icons";
 import { PartyAvatar } from "@/shared/ui/PartyAvatar";
 import { FOCUS_RING } from "@/shared/ui/focus";
+import { LoadMore } from "@/shared/ui";
 
 type Party = NonNullable<FullTextItem["parties"]>[number];
 
@@ -112,18 +113,7 @@ export function SearchResults({
           ))}
         </tbody>
       </Table>
-      {moreFailed && (
-        <Notice tone="danger" role="alert" title="Résultats suivants indisponibles">
-          Les résultats suivants n&apos;ont pas pu être chargés ; ceux affichés restent valables.
-        </Notice>
-      )}
-      {hasMore && (
-        <div>
-          <Button variant="secondary" loading={loadingMore} onClick={onMore}>
-            {moreFailed ? "Réessayer" : "Résultats suivants"}
-          </Button>
-        </div>
-      )}
+      <LoadMore more={hasMore} loading={loadingMore} failed={moreFailed} onMore={onMore} />
     </div>
   );
 }

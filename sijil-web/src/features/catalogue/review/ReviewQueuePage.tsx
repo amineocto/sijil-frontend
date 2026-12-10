@@ -3,8 +3,9 @@ import { EmptyState } from "@/shared/ui/states";
 import { api, call } from "@/shared/api";
 import { DataTable, Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
-import { Button, TextLink } from "@/shared/ui";
+import { TextLink } from "@/shared/ui";
 import { useDomainLabel } from "@/shared/domains";
+import { LoadMore } from "@/shared/ui";
 
 export function ReviewQueuePage() {
   const domainLabel = useDomainLabel();
@@ -68,15 +69,12 @@ export function ReviewQueuePage() {
           );
         }}
       </QueryState>
-      {queue.hasNextPage && (
-        <Button
-          variant="secondary"
-          onClick={() => void queue.fetchNextPage()}
-          loading={queue.isFetchingNextPage}
-        >
-          Charger plus
-        </Button>
-      )}
+      <LoadMore
+        more={queue.hasNextPage}
+        loading={queue.isFetchingNextPage}
+        failed={queue.isFetchNextPageError}
+        onMore={() => void queue.fetchNextPage()}
+      />
     </Page>
   );
 }
