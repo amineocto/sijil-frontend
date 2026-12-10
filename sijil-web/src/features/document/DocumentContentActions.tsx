@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api, call, isApiError } from "@/shared/api";
-import { sendFile } from "@/shared/deposit";
+import { channelsOf, sendFile } from "@/shared/deposit";
 import { fieldsOf, toMetadataPatch, toValues } from "@/shared/metadata";
 import { MetadataFields } from "@/shared/MetadataFields";
 import type { DocumentView } from "@/shared/types";
@@ -116,7 +116,13 @@ export function NewVersion({
   const send = useMutation({
     mutationFn: async () => {
       if (!file || !type.data) throw new Error("Choisissez un fichier.");
-      const session = await sendFile(type.data, file, idempotencyKeyOfThisFile, setProgress);
+      const session = await sendFile(
+        type.data,
+        file,
+        idempotencyKeyOfThisFile,
+        channelsOf(type.data)[0] ?? "",
+        setProgress,
+      );
       return call(
         api.POST("/api/documents/{id}/versions", {
           params: {

@@ -3,6 +3,7 @@ import { ApiError, networkError } from "@/shared/http/ApiError";
 import { csrfMiddleware } from "@/shared/http/csrf";
 import type { components, paths } from "@/api/schema";
 import { unlessStorageIsUnavailable } from "@/shared/storage";
+import { saveOpenDrafts } from "@/shared/drafts";
 
 export type Schemas = components["schemas"];
 export type TypeStatus = Schemas["TypeStatus"];
@@ -70,6 +71,7 @@ export const RETURN_KEY = "sijil-retour";
 
 export function redirectToLogin() {
   const here = globalThis.location.pathname + globalThis.location.search;
+  saveOpenDrafts();
   unlessStorageIsUnavailable(() => {
     if (here !== "/") sessionStorage.setItem(RETURN_KEY, here);
   });

@@ -1,0 +1,168 @@
+import { act, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { CIN } from "@/mocks/data";
+import { navigation, redirectToLogin } from "@/shared/api";
+import { renderAt } from "@/test/render";
+import { server } from "@/test/setup";
+
+type User = ReturnType<typeof userEvent.setup>;
+
+async function chooseCin(user: User) {
+  const select = await screen.findByRole("combobox", { name: /Type de document/ });
+  await user.selectOptions(
+    select,
+    await screen.findByRole("option", { name: "Carte d'identité nationale" }),
+  );
+}
+
+async function fill(user: User) {
+  await user.type(await screen.findByRole("textbox", { name: /Numéro/ }), "EE123456");
+  await user.type(screen.getByRole("textbox", { name: /Identifiant du titulaire/ }), "CLI-42");
+  const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!input) throw new Error("champ fichier absent");
+  await user.upload(input, new File(["%PDF-1.7 cin"], "cin.pdf", { type: "application/pdf" }));
+}
+
+function receptionIs(status: string) {
+  server.use(
+    http.get("/api/documents/:id/reception", ({ params }) =>
+      HttpResponse.json({
+        id: params["id"],
+        status,
+        lastVersion: 1,
+        pendingVersion: false,
+        revision: 2,
+      }),
+    ),
+  );
+}
+
+describe("Parcours de dépôt", () => {
+  afterEach(() => {
+    sessionStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it("filtre la liste des types par libellé ou famille", async () => {
+    server.use(
+      http.get("/api/document-types", () =>
+        HttpResponse.json({
+          items: [
+            { code: "RIB", label: "Relevé d'identité bancaire", family: "ACCOUNT" },
+            { code: "PASSPORT", label: "Passeport", family: "IDENTITY" },
+            { code: "CIN", label: "Carte d'identité nationale", family: "IDENTITY" },
+          ],
+        }),
+      ),
+    );
+    renderAt("/depot");
+    const user = userEvent.setup();
+    await screen.findByRole("option", { name: "Passeport" });
+
+    await user.type(screen.getByRole("searchbox", { name: "Chercher un type" }), "pass");
+    expect(screen.getByRole("option", { name: "Passeport" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Relevé d'identité bancaire" })).toBeNull();
+
+    await user.clear(screen.getByRole("searchbox", { name: "Chercher un type" }));
+    await user.type(screen.getByRole("searchbox", { name: "Chercher un type" }), "compte");
+    expect(screen.getByRole("option", { name: "Relevé d'identité bancaire" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Passeport" })).toBeNull();
+  });
+
+  it("après l'admission, propose une autre pièce pour ce titulaire et le dossier", async () => {
+    receptionIs("ACTIVE");
+    const { router } = renderAt("/depot");
+    const user = userEvent.setup();
+    await chooseCin(user);
+    await fill(user);
+    await user.click(screen.getByRole("button", { name: "Déposer" }));
+
+    expect(await screen.findByRole("link", { name: "Voir le dossier" })).toHaveAttribute(
+      "href",
+      "/dossiers/client/CLI-42",
+    );
+    await user.click(
+      screen.getByRole("link", { name: "Déposer une autre pièce pour ce titulaire" }),
+    );
+
+    await waitFor(() => {
+      expect(router.state.location.search).toBe("?partyType=CUSTOMER&partie=CLI-42");
+    });
+    expect(await screen.findByRole("combobox", { name: /Type de document/ })).toHaveValue("");
+    await chooseCin(user);
+    expect(await screen.findByRole("textbox", { name: /Identifiant du titulaire/ })).toHaveValue(
+      "CLI-42",
+    );
+  });
+
+  it("après un rejet au contrôle, reprend la saisie sans la perdre", async () => {
+    receptionIs("TECHNICALLY_REJECTED");
+    renderAt("/depot");
+    const user = userEvent.setup();
+    await chooseCin(user);
+    await fill(user);
+    await user.click(screen.getByRole("button", { name: "Déposer" }));
+
+    await user.click(await screen.findByRole("button", { name: "Reprendre la saisie" }));
+    expect(screen.getByRole("textbox", { name: /Numéro/ })).toHaveValue("EE123456");
+    expect(screen.getByRole("textbox", { name: /Identifiant du titulaire/ })).toHaveValue("CLI-42");
+  });
+
+  it("fait choisir le canal quand le type en admet plusieurs", async () => {
+    server.use(
+      http.get("/api/document-types/:code", () =>
+        HttpResponse.json({
+          ...CIN,
+          definition: { ...CIN.definition, origins: { channels: ["BRANCH", "ONLINE"] } },
+        }),
+      ),
+    );
+    let channel: unknown;
+    server.use(
+      http.post("/api/upload-sessions", async ({ request }) => {
+        channel = ((await request.json()) as { channel: unknown }).channel;
+        return undefined;
+      }),
+    );
+    renderAt("/depot");
+    const user = userEvent.setup();
+    await chooseCin(user);
+    await user.selectOptions(
+      await screen.findByRole("combobox", { name: "Canal de réception" }),
+      "En ligne",
+    );
+    await fill(user);
+    await user.click(screen.getByRole("button", { name: "Déposer" }));
+    await waitFor(() => {
+      expect(channel).toBe("ONLINE");
+    });
+  });
+
+  it("garde la saisie quand la session expire et la rend au retour", async () => {
+    vi.spyOn(navigation, "assign").mockImplementation(() => undefined);
+    const first = renderAt("/depot");
+    const user = userEvent.setup();
+    await chooseCin(user);
+    await user.type(await screen.findByRole("textbox", { name: /Numéro/ }), "EE123456");
+    await user.type(screen.getByRole("textbox", { name: /Identifiant du titulaire/ }), "CLI-42");
+    act(() => {
+      redirectToLogin();
+    });
+    first.unmount();
+
+    renderAt("/depot");
+    expect(await screen.findByRole("textbox", { name: /Numéro/ })).toHaveValue("EE123456");
+    expect(screen.getByRole("textbox", { name: /Identifiant du titulaire/ })).toHaveValue("CLI-42");
+  });
+
+  it("parle de contrôle, sans jargon, et place le bouton d'envoi au début", async () => {
+    renderAt("/depot");
+    const user = userEvent.setup();
+    await chooseCin(user);
+    const form = await screen.findByRole("form", { name: "Dépôt" });
+    expect(document.body).not.toHaveTextContent(/quarantaine|empreinte/i);
+    const submit = within(form).getByRole("button", { name: "Déposer" });
+    expect(submit.parentElement).not.toHaveClass("justify-end");
+  });
+});

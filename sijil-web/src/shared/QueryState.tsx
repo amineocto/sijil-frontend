@@ -22,13 +22,13 @@ export function QueryState<T>({ query, children, notFound }: QueryStateProps<T>)
     return <ErrorState error={query.error} title="Accès refusé" />;
   }
   if (query.error || query.data === undefined) {
-    const error = isApiError(query.error)
-      ? query.error
-      : {
-          message: "Une erreur inattendue est survenue.",
-          correlationId: undefined,
-        };
-    return <ErrorState error={error} onRetry={() => void query.refetch()} />;
+    return <ErrorState error={shownError(query.error)} onRetry={() => void query.refetch()} />;
   }
   return <>{children(query.data)}</>;
+}
+
+export function shownError(error: unknown): { message: string; correlationId: string | undefined } {
+  return isApiError(error)
+    ? error
+    : { message: "Une erreur inattendue est survenue.", correlationId: undefined };
 }

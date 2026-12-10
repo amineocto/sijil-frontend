@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, call } from "@/shared/api";
 import { statusLabel } from "@/shared/labels";
@@ -13,7 +14,9 @@ const RECEPTION_TONES: Record<string, Tone> = {
   QUARANTINED: "info",
 };
 
-export function Follow({ id }: { id: string }) {
+const FINAL_STATUSES = ["ACTIVE", "TECHNICALLY_REJECTED"];
+
+export function Follow({ id, children }: { id: string; children?: (status: string) => ReactNode }) {
   const client = useQueryClient();
   const reception = useQuery({
     queryKey: ["reception", id],
@@ -56,18 +59,21 @@ export function Follow({ id }: { id: string }) {
             </div>
           </Notice>
         ) : (
-          <Notice
-            tone={RECEPTION_TONES[r.status] ?? "danger"}
-            title={statusLabel(r.status)}
-            role="status"
-          >
-            {r.status === "QUARANTINED" && "Document reçu : contrôle en cours…"}
-            {r.status === "ACTIVE" && (
-              <TextLink to={`/documents/${id}`}>Ouvrir le document</TextLink>
-            )}
-            {r.status === "TECHNICALLY_REJECTED" &&
-              "Le fichier n'a pas passé le contrôle (format, antivirus ou empreinte)."}
-          </Notice>
+          <div className="flex flex-col gap-4">
+            <Notice
+              tone={RECEPTION_TONES[r.status] ?? "danger"}
+              title={statusLabel(r.status)}
+              role="status"
+            >
+              {r.status === "QUARANTINED" && "Document reçu : contrôle en cours…"}
+              {r.status === "ACTIVE" && (
+                <TextLink to={`/documents/${id}`}>Ouvrir le document</TextLink>
+              )}
+              {r.status === "TECHNICALLY_REJECTED" &&
+                "Le fichier n'a pas passé le contrôle (format, antivirus ou intégrité)."}
+            </Notice>
+            {FINAL_STATUSES.includes(r.status) && children?.(r.status)}
+          </div>
         )
       }
     </QueryState>

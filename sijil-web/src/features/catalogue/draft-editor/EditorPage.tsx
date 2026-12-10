@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { takeDraft, useDraftKeeper } from "@/shared/drafts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useForm, type FieldErrors } from "react-hook-form";
+import { useForm, type FieldErrors, type UseFormReturn } from "react-hook-form";
 import { useParams, useSearchParams } from "react-router";
 import { ErrorState } from "@/shared/ui/states";
 import { api, call, isApiError, type Schemas } from "@/shared/api";
@@ -62,6 +63,7 @@ function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
     defaultValues: toValues(initial.definition),
     mode: "onBlur",
   });
+  const restored = useRestoredDraft(form, `type:${initial.code}`);
   const save = useMutation({
     mutationFn: (values: EditorValues) =>
       call(
@@ -141,6 +143,11 @@ function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
           />
         </Panel>
       </div>
+      {restored && form.formState.isDirty && (
+        <Notice tone="info" role="status" title="Votre saisie non enregistrée a été reprise">
+          Enregistrez-la pour la garder.
+        </Notice>
+      )}
       {save.isSuccess && !form.formState.isDirty && (
         <Notice tone="success" role="status" title="Brouillon enregistré" />
       )}
@@ -190,6 +197,15 @@ export function DefinitionView({ definition }: { definition: Record<string, unkn
       <Rubrics form={form} readOnly />
     </div>
   );
+}
+
+function useRestoredDraft(form: UseFormReturn<EditorValues>, key: string): boolean {
+  const [restored] = useState(() => takeDraft(key) as EditorValues | undefined);
+  useDraftKeeper(key, () => (form.formState.isDirty ? form.getValues() : undefined));
+  useEffect(() => {
+    if (restored) form.reset(restored, { keepDefaultValues: true });
+  }, [form, restored]);
+  return restored !== undefined;
 }
 
 function problemCountOf(errors: FieldErrors<EditorValues>): number {

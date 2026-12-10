@@ -15,6 +15,8 @@ import { COMPACT, useMedia } from "@/shared/ui/media";
 import { currentItem, NAV } from "@/app/navigation";
 import { FOCUS_RING } from "@/shared/ui/focus";
 import { IconButton } from "@/shared/ui/IconButton";
+import { ErrorState } from "@/shared/ui/states";
+import { shownError } from "@/shared/QueryState";
 
 const GuidedTour = lazy(() => import("@/features/tour/GuidedTour"));
 
@@ -115,7 +117,19 @@ export function Layout() {
           )}
         </header>
         <main id="contenu" className="flex-1">
-          <Outlet />
+          {session.isError ? (
+            <div className="mx-auto max-w-3xl p-6">
+              <ErrorState
+                title="Votre profil n'a pas pu être lu"
+                error={shownError(session.error)}
+                onRetry={() => {
+                  void session.refetch();
+                }}
+              />
+            </div>
+          ) : (
+            <Outlet />
+          )}
         </main>
       </div>
       {compact && drawer && (

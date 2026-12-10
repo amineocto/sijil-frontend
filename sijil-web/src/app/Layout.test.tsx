@@ -2,7 +2,8 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { REVIEWER } from "@/mocks/catalogue-data";
 import { renderAt, seriousViolations } from "@/test/render";
-import { stub } from "@/test/setup";
+import { http, HttpResponse } from "msw";
+import { server, stub } from "@/test/setup";
 import { tourSettings } from "@/features/tour/seen";
 
 function narrowScreen(below: number) {
@@ -136,5 +137,23 @@ describe("Coquille du poste CRC", () => {
     } finally {
       restore();
     }
+  });
+
+  it("dit que le profil n'a pas pu être lu, sans prétendre à un refus de droits", async () => {
+    server.use(
+      http.get("/api/session", () =>
+        HttpResponse.json(
+          { title: "Bad Gateway", status: 502 },
+          { status: 502, headers: { "X-Correlation-Id": "corr-session" } },
+        ),
+      ),
+    );
+    renderAt("/depot");
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Votre profil n'a pas pu être lu");
+    expect(alert).toHaveTextContent("corr-session");
+    expect(within(alert).getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
+    expect(screen.queryByText("Dépôt réservé aux contributeurs")).not.toBeInTheDocument();
   });
 });
