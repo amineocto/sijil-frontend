@@ -186,11 +186,12 @@ function Sheet({
         <section className="min-w-0 self-start rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
           <Tabs
             label="Contenu du document"
+            keepMounted
             tabs={[
               {
                 id: "apercu",
                 label: "Aperçu",
-                content: <Preview document={document} access={access} />,
+                content: <Preview document={document} access={access} label={heading} />,
               },
               {
                 id: "historique",

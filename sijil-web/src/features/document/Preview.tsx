@@ -6,7 +6,21 @@ import { accessHeaders, type Access } from "@/shared/access";
 import type { DocumentView } from "@/shared/types";
 import { Button, Muted } from "@/shared/ui";
 
-const VIEWABLE = ["application/pdf", "image/png", "image/jpeg"];
+const PICTURES = ["image/png", "image/jpeg"];
+const VIEWABLE = ["application/pdf", ...PICTURES];
+const EXTENSIONS: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/tiff": "tif",
+};
+const UNSAFE_IN_FILE_NAMES = /[\\/:*?"<>|]+/g;
+
+export function savedFileName(label: string, document: DocumentView): string {
+  const extension = EXTENSIONS[document.content.mediaType];
+  const name = `${label.replace(UNSAFE_IN_FILE_NAMES, " ").trim()}-${document.createdAt.slice(0, 10)}`;
+  return extension ? `${name}.${extension}` : name;
+}
 
 class PreviewError extends Error {
   constructor(readonly status: number) {
@@ -19,27 +33,41 @@ interface Content {
   type: string;
 }
 
-async function fetchPreview(document: DocumentView, access: Access): Promise<Content> {
+async function fetchPreview(
+  document: DocumentView,
+  access: Access,
+  signal: AbortSignal,
+): Promise<Content> {
   let response: Response;
   try {
     response = await globalThis.fetch(
       `${globalThis.location.origin}/api/documents/${document.id}/preview`,
-      { credentials: "same-origin", headers: accessHeaders(access) },
+      { credentials: "same-origin", headers: accessHeaders(access), signal },
     );
-  } catch {
+  } catch (error) {
+    if (signal.aborted) throw error;
     throw new PreviewError(0);
   }
   if (!response.ok) throw new PreviewError(response.status);
   const blob = await response.blob();
+  signal.throwIfAborted();
   return { url: URL.createObjectURL(blob), type: blob.type };
 }
 
-export function Preview({ document, access }: { document: DocumentView; access: Access }) {
+export function Preview({
+  document,
+  access,
+  label,
+}: {
+  document: DocumentView;
+  access: Access;
+  label: string;
+}) {
   const viewable = VIEWABLE.includes(document.content.mediaType);
   const [requested, setRequested] = useState(false);
   const preview = useQuery({
     queryKey: ["preview", document.id, access],
-    queryFn: () => fetchPreview(document, access),
+    queryFn: ({ signal }) => fetchPreview(document, access, signal),
     enabled: viewable || requested,
     retry: false,
     gcTime: 0,
@@ -63,7 +91,7 @@ export function Preview({ document, access }: { document: DocumentView; access: 
   }
   if (preview.data) {
     const { type } = preview.data;
-    if (type.startsWith("image/")) {
+    if (PICTURES.includes(type)) {
       return (
         <img
           src={preview.data.url}
@@ -81,7 +109,7 @@ export function Preview({ document, access }: { document: DocumentView; access: 
     ) : (
       <a
         href={preview.data.url}
-        download={document.id}
+        download={savedFileName(label, document)}
         className="font-medium text-orange-700 underline-offset-2 hover:underline"
       >
         Enregistrer le fichier
