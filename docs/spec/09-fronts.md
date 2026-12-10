@@ -19,7 +19,7 @@ Un seul front, **sijil-web**, servi par le BFF unique `admin-channel` (ADR 0032)
 | Formulaires | `useState` et règles de `shared/validation` (ADR 0058) ; React Hook Form garde seulement les champs simples de l'éditeur de type |
 | Client HTTP | Généré depuis l'OpenAPI du BFF (`openapi-typescript` + `openapi-fetch`) ; jeton CSRF ajouté automatiquement |
 | Composants | **`@awb/ui`**, charte et composants de la banque, avec Tailwind 4 (ADR 0037 ; remplace Mantine, DEC-18) |
-| Tests | Vitest + Testing Library (composants), MSW (bouchons réseau), Playwright (bout en bout contre le BFF en profil local), axe (accessibilité) |
+| Tests | Vitest + Testing Library (composants), MSW (bouchons réseau), Playwright (bout en bout sur les bouchons MSW dans `make ci` ; `e2e-stack` contre le BFF et la pile locale, hors CI), axe (accessibilité) |
 | Qualité | ESLint (règles react-hooks et jsx-a11y), Prettier, `tsc --noEmit` en CI |
 
 ## Structure d'un front

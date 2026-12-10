@@ -1,6 +1,6 @@
 # sijil-web
 
-Sijil web (sous-lot **4E**, L4E-03 à L4E-05) : recherche, fiche document, dépôt, nouvelle version et actions sur les documents Sijil, en remplacement des usages ciblés de Content Navigator. Socle : `docs/spec/09-fronts.md` ; composants et charte **`@awb/ui`** de la banque, mise en page Tailwind, coquille du poste CRC (ADR 0037). `@awb/ui` est construit en local tant que le Nexus interne est injoignable : `make awb-ui AWB_UI_SRC=<dépôt awb-ui>` avant `npm ci`.
+Sijil web : le front unique de Sijil. Recherche globale, dossiers et leur complétude, fiche document et ses actions, dépôt, et catalogue des types (types, exigences, dictionnaire, revues, partage 360). Socle : `docs/spec/09-fronts.md` ; composants et charte **`@awb/ui`** de la banque, mise en page Tailwind, coquille du poste CRC (ADR 0037). `@awb/ui` est construit en local tant que le Nexus interne est injoignable : `make awb-ui AWB_UI_SRC=<dépôt awb-ui>` avant `npm ci`.
 
 ## BFF et session
 
@@ -21,18 +21,32 @@ Avec le BFF réel : `VITE_MOCKS=false npm run dev -w sijil-web` (proxy vers `SIJ
 
 ## Écrans
 
-| Écran          | Route            | Ce qui est couvert                                                                                                                   |
-| -------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Recherche      | `/`              | Client, personne ou compte, type ; finalité et motif de bris de glace ; quatre états                                                 |
-| Fiche document | `/documents/:id` | Métadonnées, parties, aperçu PDF et image, versions, historique des métadonnées, usages ; finalité demandée sur refus                |
-| Dépôt          | `/depot`         | Type publié, formulaire généré depuis le schéma, titulaire, fichier (format, taille), progression, suivi de la quarantaine           |
-| Actions        | fiche document   | Modifier les métadonnées (motif, `If-Match`, erreurs par champ, 412), nouvelle version, suppression logique avec motif, restauration |
+Le détail de chaque écran est dans `docs/architecture.md` (section « Écrans ») ; les routes sont dans `src/app/routes.tsx`.
 
-Limites assumées (fiche `docs/spec/lots/lot-4E-bff-sijil-web.md`) : documents Sijil seulement (recherche toutes sources hors périmètre, B-014) ; un seul titulaire au dépôt.
+| Écran                             | Route                                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Accueil                           | `/`                                                                                                    |
+| Recherche globale                 | `/recherche` (et `/recherche/plein-texte`)                                                             |
+| Complétude d'un dossier           | `/recherche/completude`, `/dossiers/:partyType/:partyId/completude`                                    |
+| Dossier d'une partie              | `/dossiers/:partyType/:partyId`                                                                        |
+| Dépôt                             | `/depot`                                                                                               |
+| Fiche document et actions         | `/documents/:id`                                                                                       |
+| Types de document                 | `/catalogue`, `/catalogue/types/nouveau`, `/catalogue/types/:code`                                     |
+| Brouillon et soumission d'un type | `/catalogue/types/:code/brouillon`, `/catalogue/types/:code/soumission`                                |
+| Revues                            | `/catalogue/revues`, `/catalogue/types/:code/versions/:version/revue`                                  |
+| Jeux d'exigences                  | `/catalogue/exigences`, `/catalogue/exigences/nouveau`, `/catalogue/exigences/:code/versions/:version` |
+| Dictionnaire de métadonnées       | `/catalogue/dictionnaire`                                                                              |
+| Partage 360                       | `/catalogue/partage`                                                                                   |
 
-## Scénario de bout en bout (L4E-05)
+## Scénarios de bout en bout
 
-`npm run e2e -w sijil-web` (inclus dans `npm run ci`) : Playwright sur le serveur de développement et les bouchons MSW ; un contributeur dépose une carte d'identité, le document passe la quarantaine, s'ouvre et se retrouve dans la recherche ; axe sur chaque écran, contraste compris. L'essai avec le BFF réel, Keycloak et le stockage est la suite suivante.
+`npm run e2e -w sijil-web` (inclus dans `npm run ci`) : Playwright sur le serveur de développement et les bouchons MSW, axe sur chaque écran, contraste compris.
+
+| Fichier                            | Ce qu'il vérifie                                                                                                                |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `e2e/depot.e2e.ts`                 | Un contributeur dépose une carte d'identité, le document passe la quarantaine, s'ouvre et se retrouve dans le dossier du client |
+| `e2e/catalogue-publication.e2e.ts` | Un contributeur rédige et soumet une version de type, un réviseur l'approuve et la publie                                       |
+| `e2e/petit-ecran.e2e.ts`           | À 375 px, la recherche, le dossier et sa complétude tiennent dans la largeur                                                    |
 
 ## Essais sur la pile réelle
 

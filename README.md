@@ -19,12 +19,22 @@ workspace-ged/
 | `contracts/admin-channel.yaml` | Copie du contrat du BFF ; la source est `sijil-kit/contracts/admin-channel.yaml` |
 | `docs/` | Documentation du front : architecture, socle commun, ADR propres au front |
 
+## Prérequis
+
+| Outil | Pourquoi | Installation |
+|---|---|---|
+| Node.js 22 ou plus, et npm | construction, tests | selon le poste |
+| Archive `@awb/ui` dans `vendor/` | charte de la banque, jamais versionnée ; sans elle `npm ci` échoue | `make awb-ui AWB_UI_SRC=<dépôt awb-ui>`, qui demande un accès au dépôt de la banque |
+| gitleaks | `make ci` cherche les secrets, étape bloquante | `brew install gitleaks` |
+| Trivy | `make ci` cherche les dépendances vulnérables, étape bloquante | `brew install trivy` |
+| Chromium de Playwright | scénarios de bout en bout de `make ci` | `npx playwright install chromium` |
+
 ## Démarrer
 
 ```bash
 make awb-ui AWB_UI_SRC=<dépôt awb-ui>   # une fois : construit vendor/awb-ui-*.tgz
 make install
-make dev                                # http://localhost:5173, sur les bouchons MSW (aucune donnée réelle)
+make dev                                # http://localhost:5174, sur les bouchons MSW (aucune donnée réelle)
 ```
 
 Contre la pile locale réelle (BFF, Keycloak, API), lancée depuis `sijil-kit` (`make up`, puis les applications) :
