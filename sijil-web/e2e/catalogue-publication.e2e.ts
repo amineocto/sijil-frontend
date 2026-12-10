@@ -7,7 +7,8 @@ test("un contributeur rédige et soumet, un réviseur approuve, le type est publ
   await page.goto("/catalogue/types/CIN?demo=contributor");
   await page.getByRole("link", { name: "Modifier le brouillon" }).click();
   const label = page.getByLabel(/Libellé français/);
-  await label.fill("Carte nationale d'identité électronique");
+  const submitted = "Carte nationale d'identité électronique";
+  await label.fill(submitted);
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByRole("status")).toContainText("Brouillon enregistré");
   expect(await seriousViolations(page)).toEqual([]);
@@ -18,7 +19,7 @@ test("un contributeur rédige et soumet, un réviseur approuve, le type est publ
   await expect(page.getByRole("link", { name: "File de revue" })).toHaveCount(0);
 
   await page.goto("/catalogue/revues?demo=reviewer");
-  await page.getByRole("link", { name: "Carte d'identité nationale" }).click();
+  await page.getByRole("link", { name: submitted }).click();
   await expect(
     page
       .getByRole("table", { name: "Champs modifiés" })
@@ -32,7 +33,7 @@ test("un contributeur rédige et soumet, un réviseur approuve, le type est publ
 
   await page.getByRole("link", { name: "Retour à la file de revue" }).click();
   await expect(page.getByRole("link", { name: "Attestation de salaire" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Carte d'identité nationale" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: submitted })).toHaveCount(0);
   await page.goto("/catalogue/types/CIN");
   const latest = page.getByRole("row").nth(1);
   await expect(latest).toContainText("v2");
