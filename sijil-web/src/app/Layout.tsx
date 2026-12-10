@@ -18,11 +18,11 @@ import { IconButton } from "@/shared/ui/IconButton";
 
 const GuidedTour = lazy(() => import("@/features/tour/GuidedTour"));
 
-function useGuidedTour(user: string | undefined) {
+function useGuidedTour(user: string | undefined, compact: boolean) {
   const [choice, setChoice] = useState<"auto" | "open" | "closed">("auto");
-  const open =
-    choice === "open" ||
-    (choice === "auto" && user !== undefined && tourSettings.autoStart && !hasSeenTour(user));
+  const startsByItself =
+    !compact && user !== undefined && tourSettings.autoStart && !hasSeenTour(user);
+  const open = choice === "open" || (choice === "auto" && startsByItself);
   const start = useCallback(() => {
     setChoice("open");
   }, []);
@@ -36,10 +36,14 @@ function useGuidedTour(user: string | undefined) {
 export function Layout() {
   const session = useSession();
   const domainLabel = useDomainLabel();
-  const tour = useGuidedTour(session.data?.user);
   const menu = useCollapsedMenu();
   const compact = useMedia(COMPACT);
+  const tour = useGuidedTour(session.data?.user, compact);
   const [drawer, setDrawer] = useState(false);
+  const startTourFromDrawer = () => {
+    setDrawer(false);
+    tour.start();
+  };
   const location = useLocation();
   const [drawerPath, setDrawerPath] = useState(location.pathname);
   if (drawerPath !== location.pathname) {
@@ -127,7 +131,9 @@ export function Layout() {
         >
           <div className="flex h-full flex-col">
             <Menu session={session.data} expanded />
-            {session.data && <UserBlock session={session.data} expanded onTour={tour.start} />}
+            {session.data && (
+              <UserBlock session={session.data} expanded onTour={startTourFromDrawer} />
+            )}
           </div>
         </Drawer>
       )}

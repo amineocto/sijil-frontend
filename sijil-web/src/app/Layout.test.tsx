@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { REVIEWER } from "@/mocks/catalogue-data";
 import { renderAt, seriousViolations } from "@/test/render";
 import { stub } from "@/test/setup";
+import { tourSettings } from "@/features/tour/seen";
 
 function narrowScreen(below: number) {
   const spy = vi.spyOn(window, "matchMedia").mockImplementation((query: string) => {
@@ -101,5 +102,39 @@ describe("Coquille du poste CRC", () => {
       await within(user).findByText(/contributeur du parcours Entrée en relation/),
     ).toBeInTheDocument();
     expect(user).toHaveTextContent("T00002");
+  });
+
+  it("sur écran étroit, ne lance pas la visite d'elle-même", async () => {
+    const restore = narrowScreen(900);
+    tourSettings.autoStart = true;
+    try {
+      renderAt("/");
+      expect(await screen.findByRole("button", { name: "Ouvrir le menu" })).toBeInTheDocument();
+      await import("@/features/tour/GuidedTour");
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(
+        screen.queryByRole("dialog", { name: "Bienvenue dans Sijil" }),
+      ).not.toBeInTheDocument();
+    } finally {
+      tourSettings.autoStart = false;
+      restore();
+    }
+  });
+
+  it("lancée depuis le tiroir, ferme le tiroir et ne garde que les étapes visibles", async () => {
+    const restore = narrowScreen(900);
+    try {
+      renderAt("/");
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole("button", { name: "Ouvrir le menu" }));
+      const drawer = await screen.findByRole("dialog", { name: "Menu" });
+      await user.click(within(drawer).getByRole("button", { name: "Visite guidée" }));
+
+      const tour = await screen.findByRole("dialog", { name: "Bienvenue dans Sijil" });
+      expect(screen.queryByRole("dialog", { name: "Menu" })).not.toBeInTheDocument();
+      expect(tour).toHaveTextContent("étape 1 sur 2");
+    } finally {
+      restore();
+    }
   });
 });

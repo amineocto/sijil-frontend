@@ -1,11 +1,27 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { TourProvider, useTour, type PopoverContentProps } from "@reactour/tour";
 import { Button } from "@/shared/ui";
 import { tourSelector, type TourStep } from "./steps";
 
 const TITLE_ID = "sijil-visite-titre";
 
-export default function GuidedTour({ steps, onClose }: { steps: TourStep[]; onClose: () => void }) {
+function shownOnScreen(step: TourStep): boolean {
+  return step.centered === true || document.querySelector(tourSelector(step.target)) !== null;
+}
+
+export default function GuidedTour({
+  steps: planned,
+  onClose,
+}: {
+  steps: TourStep[];
+  onClose: () => void;
+}) {
+  const plannedAtOpening = useRef(planned);
+  const [steps, setSteps] = useState<TourStep[] | null>(null);
+  useLayoutEffect(() => {
+    setSteps(plannedAtOpening.current.filter(shownOnScreen));
+  }, []);
+  if (!steps) return null;
   return (
     <TourProvider
       defaultOpen
