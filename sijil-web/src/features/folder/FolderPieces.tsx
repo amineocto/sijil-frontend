@@ -7,20 +7,14 @@ import {
   type TypeInfo,
   type Validity,
 } from "@/features/folder/folder";
-import { formatDate, SENSITIVITY_LABELS, statusLabel } from "@/shared/labels";
+import { formatDate, SENSITIVITY_LABELS } from "@/shared/labels";
 import { documentReference } from "@/shared/reference";
 import { useSession } from "@/shared/session";
 import type { DocumentView } from "@/shared/types";
 import { SelectField, Tag, TextField, type TagVariant } from "@/shared/ui";
-import {
-  CodeIcon,
-  TypeIcon,
-  FAMILY_ICONS,
-  LIFECYCLE_ICONS,
-  Labelled,
-  SENSITIVITY_ICONS,
-} from "@/shared/ui/icons";
+import { CodeIcon, TypeIcon, FAMILY_ICONS, Labelled, SENSITIVITY_ICONS } from "@/shared/ui/icons";
 import { DataTable } from "@/shared/ui/page";
+import { DocumentStateTag } from "@/shared/ui/stateTags";
 
 const VALIDITY_FILTERS = [
   { value: "VALID", label: "Valides" },
@@ -205,10 +199,7 @@ function reference(d: DocumentView): string {
 function States({ document, otherDomain }: { document: DocumentView; otherDomain: boolean }) {
   return (
     <span className="flex flex-wrap gap-1.5">
-      <Tag variant={document.status === "ACTIVE" ? "default" : "info"}>
-        <CodeIcon icons={LIFECYCLE_ICONS} code={document.status} />
-        {statusLabel(document.status)}
-      </Tag>
+      <DocumentStateTag status={document.status} />
       {document.verification && <Tag variant="warning">Type à vérifier</Tag>}
       {otherDomain && <Tag>Autre parcours</Tag>}
     </span>

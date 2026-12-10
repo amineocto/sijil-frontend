@@ -4,13 +4,8 @@ import { api, call } from "@/shared/api";
 import { DataTable, Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { canContributeToCatalogue, useSession } from "@/shared/session";
-import { ButtonLink, Tag, TextLink } from "@/shared/ui";
-
-export const SET_STATUS_LABELS: Record<string, string> = {
-  DRAFT: "Brouillon",
-  PUBLISHED: "Publié",
-  REPLACED: "Remplacé",
-};
+import { ButtonLink, TextLink } from "@/shared/ui";
+import { RequirementSetStateTag } from "@/shared/ui/stateTags";
 
 export function RequirementSetsPage() {
   const session = useSession();
@@ -70,7 +65,7 @@ export function RequirementSetsPage() {
                   cell: (s) => (
                     <span className="flex items-center gap-2">
                       v{s.version}
-                      <Tag>{SET_STATUS_LABELS[s.status] ?? s.status}</Tag>
+                      <RequirementSetStateTag status={s.status} />
                     </span>
                   ),
                 },
@@ -89,7 +84,7 @@ export function RequirementSetsPage() {
                   </div>
                   <span className="flex shrink-0 items-center gap-2">
                     v{s.version}
-                    <Tag>{SET_STATUS_LABELS[s.status] ?? s.status}</Tag>
+                    <RequirementSetStateTag status={s.status} />
                   </span>
                 </div>
               )}

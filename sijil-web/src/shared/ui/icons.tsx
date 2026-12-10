@@ -176,7 +176,7 @@ export const PARTY_ICONS: Record<string, LucideIcon> = {
 
 export const LIFECYCLE_ICONS: Record<string, LucideIcon> = {
   QUARANTINED: ShieldQuestion,
-  ACTIF: CircleCheck,
+  ACTIVE: CircleCheck,
   TECHNICALLY_REJECTED: CircleX,
   SOFT_DELETED: Trash2,
   COLD_ARCHIVED: Snowflake,

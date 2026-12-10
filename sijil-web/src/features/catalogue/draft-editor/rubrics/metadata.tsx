@@ -137,7 +137,7 @@ export function MetadataEditor({ form }: { form: UseFormReturn<EditorValues> }) 
                   </p>
                 )}
                 {term && term.status !== "ACTIVE" && (
-                  <p className="flex flex-wrap items-center gap-2 text-sm text-amber-800">
+                  <p className="flex flex-wrap items-center gap-2 text-sm text-yellow-800">
                     <Tag variant="warning">{STATUS_LABELS[term.status]}</Tag>
                     Ce terme n&apos;est plus admis dans une nouvelle version : remplacez-le.
                   </p>

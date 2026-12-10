@@ -6,7 +6,7 @@ import { AccessFields, accessProblem } from "@/shared/AccessFields";
 import { accessHeaders, type Access } from "@/shared/access";
 import { api, callWithETag, isApiError } from "@/shared/api";
 import { displayValue } from "@/shared/metadata";
-import { SENSITIVITY_LABELS, statusLabel } from "@/shared/labels";
+import { SENSITIVITY_LABELS } from "@/shared/labels";
 import { documentReference } from "@/shared/reference";
 import { QueryState } from "@/shared/QueryState";
 import { canContribute, useSession } from "@/shared/session";
@@ -25,8 +25,9 @@ import { useMetadataLabel } from "@/features/document/metadataLabels";
 import { Preview } from "@/features/document/Preview";
 import { Button, Heading, Notice, Panel, Table, Tabs, Tag, Td, TextLink, Th } from "@/shared/ui";
 import { Page, Section } from "@/shared/ui/page";
-import { CodeIcon, LIFECYCLE_ICONS, SENSITIVITY_ICONS } from "@/shared/ui/icons";
+import { CodeIcon, SENSITIVITY_ICONS } from "@/shared/ui/icons";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
+import { DocumentStateTag } from "@/shared/ui/stateTags";
 
 export function DocumentPage() {
   const { id = "" } = useParams();
@@ -159,10 +160,7 @@ function Sheet({
       <span className="text-sm text-gray-700">
         {number ? `${number} · ${version}` : `Version ${String(document.currentVersion)}`}
       </span>
-      <Tag variant="info">
-        <CodeIcon icons={LIFECYCLE_ICONS} code={document.status} />
-        {statusLabel(document.status)}
-      </Tag>
+      <DocumentStateTag status={document.status} />
       <Tag>
         <CodeIcon icons={SENSITIVITY_ICONS} code={document.sensitivity} />
         {SENSITIVITY_LABELS[document.sensitivity]}

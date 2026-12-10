@@ -4,12 +4,12 @@ import { useLocation, useNavigate, useParams } from "react-router";
 import { CompletenessResultView } from "@/features/completeness/CompletenessResultView";
 import { EvaluationForm } from "@/features/completeness/EvaluationForm";
 import { evaluate } from "@/features/completeness/completeness";
-import { SET_STATUS_LABELS } from "@/features/catalogue/requirements/RequirementSetsPage";
+import { RequirementSetStateTag } from "@/shared/ui/stateTags";
 import { api, call, type Schemas } from "@/shared/api";
 import { Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { canContributeToCatalogue, canReview, useSession } from "@/shared/session";
-import { Button, ConfirmDialog, Heading, Notice, Panel, Tag, TextField } from "@/shared/ui";
+import { Button, ConfirmDialog, Heading, Notice, Panel, TextField } from "@/shared/ui";
 import { describeField, problemList } from "@/features/catalogue/requirements/requirementProblems";
 import { RequirementSetForm } from "@/features/catalogue/requirements/RequirementSetForm";
 import {
@@ -151,7 +151,7 @@ function Editor({
             ? `Nouvelle version du jeu ${source.code}`
             : "Nouveau jeu d'exigences"
       }
-      subtitle={set && <Tag>{SET_STATUS_LABELS[set.status] ?? set.status}</Tag>}
+      subtitle={set && <RequirementSetStateTag status={set.status} />}
       width="wide"
     >
       <div

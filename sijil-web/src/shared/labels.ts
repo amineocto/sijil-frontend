@@ -1,11 +1,5 @@
 import { frenchDate } from "@/shared/dates";
-export const STATUS_LABELS: Record<string, string> = {
-  QUARANTINED: "En contrôle",
-  ACTIVE: "Actif",
-  TECHNICALLY_REJECTED: "Rejeté au contrôle",
-  SOFT_DELETED: "Supprimé",
-  RETENTION_EXPIRED: "Rétention échue",
-};
+import { DOCUMENT_STATES } from "@/shared/ui/stateTags";
 
 export const SENSITIVITY_LABELS: Record<string, string> = {
   STANDARD: "Standard",
@@ -34,7 +28,7 @@ export const PARTY_OPTIONS = Object.entries(PARTY_TYPE_LABELS).map(([value, labe
 }));
 
 export function statusLabel(status: string): string {
-  return STATUS_LABELS[status] ?? status;
+  return DOCUMENT_STATES[status]?.label ?? status;
 }
 
 export function formatDate(iso: string): string {

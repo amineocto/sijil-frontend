@@ -52,7 +52,7 @@ export function Rubrics({
               <CodeIcon icons={RUBRIC_ICONS} code={rubric.id} className="size-4 shrink-0" />
               {rubric.label}
               {pending?.has(rubric.id) && count === 0 && (
-                <span className="size-2 rounded-full bg-amber-500" aria-hidden="true" />
+                <span className="size-2 rounded-full bg-yellow-500" aria-hidden="true" />
               )}
               {count > 0 && (
                 <span
