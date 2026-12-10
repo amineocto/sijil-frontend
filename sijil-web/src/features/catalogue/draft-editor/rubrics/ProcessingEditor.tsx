@@ -1,10 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
-import { api, call } from "@/shared/api";
 import { SelectField, TextField } from "@/shared/ui";
 import { CheckboxGroup, Switch } from "@/shared/ui/choices";
 import { ChipsField } from "@/shared/ui/ChipsField";
 import { compact, objectOf, stringsOf, text, type Json } from "./part";
 import { usePart, usePartProblem } from "./parts";
+import { useDomains } from "@/shared/domains";
 
 const EXTRACTIONS = [
   { value: "NONE", label: "Aucune" },
@@ -21,10 +20,7 @@ export function ProcessingEditor() {
   const o = objectOf(origins.value);
   const p = objectOf(processing.value);
   const detection = objectOf(p["detection"]);
-  const domains = useQuery({
-    queryKey: ["domains"],
-    queryFn: () => call(api.GET("/api/domains")),
-  });
+  const domains = useDomains();
   const updateOrigins = (patch: Json) => {
     const next = compact({ ...o, ...patch });
     origins.set(Object.keys(next).length ? next : undefined);

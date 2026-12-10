@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+
 import { useParams } from "react-router";
 import { ErrorState } from "@/shared/ui/states";
-import { api, call, isApiError, type Schemas } from "@/shared/api";
+import { isApiError, type Schemas } from "@/shared/api";
 import { Page, Section } from "@/shared/ui/page";
 import { familyLabel } from "@/shared/documentTypes";
 import { QueryState } from "@/shared/QueryState";
@@ -23,19 +23,17 @@ import {
   Th,
 } from "@/shared/ui";
 import { CodeIcon, FAMILY_ICONS } from "@/shared/ui/icons";
-import { queryKeys } from "@/shared/queryKeys";
+
 import { useNewVersion } from "@/features/catalogue/shared/newVersion";
 import { formatDate } from "@/shared/labels";
 import { useDomainLabel } from "@/shared/domains";
+import { useCatalogueType } from "@/shared/typeQueries";
 
 type Version = Schemas["TypeVersion"];
 
 export function TypeSheetPage() {
   const code = useParams()["code"] ?? "";
-  const sheet = useQuery({
-    queryKey: queryKeys.catalogueType(code),
-    queryFn: () => call(api.GET("/api/types/{code}", { params: { path: { code } } })),
-  });
+  const sheet = useCatalogueType(code);
   if (sheet.data) return <Sheet sheet={sheet.data} />;
   return (
     <Page title={`Type ${code}`}>

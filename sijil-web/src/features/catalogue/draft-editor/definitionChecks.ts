@@ -1,4 +1,5 @@
 import { SHORT_CODE, SHORT_CODE_HINT } from "@/shared/validation";
+import { fieldLabel } from "@/features/catalogue/shared/fieldLabels";
 
 export interface DefinitionProblem {
   pointer: string;
@@ -21,70 +22,58 @@ function str(value: unknown): string | undefined {
 
 const RULES: {
   pointer: string;
-  label: string;
   check: (value: unknown) => string | undefined;
 }[] = [
-  { pointer: "/labels/fr", label: "Libellé français", check: (v) => length(v, 1, 120) },
-  { pointer: "/labels/ar", label: "Libellé arabe", check: (v) => length(v, 1, 120) },
-  { pointer: "/labels/en", label: "Libellé anglais", check: (v) => length(v, 1, 120) },
-  { pointer: "/description", label: "Description", check: (v) => length(v, 0, 2000) },
+  { pointer: "/labels/fr", check: (v) => length(v, 1, 120) },
+  { pointer: "/labels/ar", check: (v) => length(v, 1, 120) },
+  { pointer: "/labels/en", check: (v) => length(v, 1, 120) },
+  { pointer: "/description", check: (v) => length(v, 0, 2000) },
   {
     pointer: "/validity/field",
-    label: "Métadonnée de la date",
     check: (v) => pattern(v, /^[a-z][A-Za-z0-9]{0,63}$/),
   },
-  { pointer: "/validity/duration", label: "Durée de validité", check: (v) => period(v) },
+  { pointer: "/validity/duration", check: (v) => period(v) },
   {
     pointer: "/retention/policy",
-    label: "Politique de rétention",
     check: (v) => pattern(v, SHORT_CODE, SHORT_CODE_HINT),
   },
   {
     pointer: "/retention/eventCode",
-    label: "Événement métier",
     check: (v) => pattern(v, SHORT_CODE, SHORT_CODE_HINT),
   },
-  { pointer: "/retention/duration", label: "Durée de conservation", check: (v) => period(v) },
-  { pointer: "/retention/coldAfter", label: "Archive froide après", check: (v) => period(v) },
-  { pointer: "/retention/legalBasis", label: "Base légale", check: (v) => length(v, 3, 500) },
+  { pointer: "/retention/duration", check: (v) => period(v) },
+  { pointer: "/retention/coldAfter", check: (v) => period(v) },
+  { pointer: "/retention/legalBasis", check: (v) => length(v, 3, 500) },
   {
     pointer: "/retention/legalReference",
-    label: "Référence du texte",
     check: (v) => length(v, 0, 200),
   },
   {
     pointer: "/storage/bucket",
-    label: "Emplacement de stockage",
     check: (v) => pattern(v, DOMAIN, "Minuscules, chiffres et -, par exemple eer-pieces"),
   },
   {
     pointer: "/versioning/max",
-    label: "Nombre maximal de versions",
     check: (v) => range(v, 1, 1000, true),
   },
   {
     pointer: "/maxSizeMb",
-    label: "Taille maximale (Mo)",
     check: (v) => range(v, 1, undefined, false),
   },
   {
     pointer: "/processing/detection/minScore",
-    label: "Score minimal",
     check: (v) => range(v, 0, 1, false),
   },
   {
     pointer: "/processing/detection/mrz",
-    label: "Code MRZ",
     check: (v) => pattern(v, /^[A-Z]{1,2}$/, "Une ou deux majuscules"),
   },
   {
     pointer: "/filenet/documentClass",
-    label: "Classe documentaire",
     check: (v) => pattern(v, /^[A-Za-z][A-Za-z0-9_]{0,63}$/),
   },
   {
     pointer: "/filenet/typeValue",
-    label: "Valeur du type",
     check: (v) =>
       pattern(v, /^[^'"\\]{1,128}$/, "Sans apostrophe, guillemet ni barre oblique inverse"),
   },
@@ -131,26 +120,30 @@ export function definitionProblems(definition: Json): DefinitionProblem[] {
   const problems: DefinitionProblem[] = [];
   for (const rule of RULES) {
     const message = rule.check(at(definition, rule.pointer));
-    if (message) problems.push({ pointer: rule.pointer, message: `${rule.label} : ${message}` });
+    if (message)
+      problems.push({ pointer: rule.pointer, message: `${fieldLabel(rule.pointer)} : ${message}` });
   }
-  const list = (pointer: string, label: string, re: RegExp, hint: string) => {
+  const list = (pointer: string, re: RegExp, hint: string) => {
     const values = at(definition, pointer);
     if (!Array.isArray(values)) return;
     const bad = values.filter((v) => typeof v !== "string" || !re.test(v));
     if (bad.length) {
-      problems.push({ pointer, message: `${label} : ${bad.map(String).join(", ")} — ${hint}` });
+      problems.push({
+        pointer,
+        message: `${fieldLabel(pointer)} : ${bad.map(String).join(", ")} — ${hint}`,
+      });
     }
   };
-  list("/formats", "Formats admis", MEDIA_TYPE, "type de fichier inconnu");
-  list("/origins/channels", "Canaux de collecte", SHORT_CODE, SHORT_CODE_HINT);
-  list("/origins/domains", "Parcours", DOMAIN, "minuscules, chiffres et -");
+  list("/formats", MEDIA_TYPE, "type de fichier inconnu");
+  list("/origins/channels", SHORT_CODE, SHORT_CODE_HINT);
+  list("/origins/domains", DOMAIN, "minuscules, chiffres et -");
   const keywords = at(definition, "/processing/detection/keywords");
   if (Array.isArray(keywords)) {
     const bad = keywords.filter((k) => typeof k !== "string" || k.length < 2 || k.length > 64);
     if (keywords.length > 50 || bad.length) {
       problems.push({
         pointer: "/processing/detection/keywords",
-        message: "Mots-clés : 50 au plus, de 2 à 64 caractères chacun",
+        message: `${fieldLabel("/processing/detection/keywords")} : 50 au plus, de 2 à 64 caractères chacun`,
       });
     }
   }

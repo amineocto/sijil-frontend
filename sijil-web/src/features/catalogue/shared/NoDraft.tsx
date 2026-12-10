@@ -1,14 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
-import { api, call, isApiError } from "@/shared/api";
-import { queryKeys } from "@/shared/queryKeys";
+import { isApiError } from "@/shared/api";
+
 import { Button, Notice, TextLink } from "@/shared/ui";
 import { useNewVersion } from "@/features/catalogue/shared/newVersion";
+import { useCatalogueType } from "@/shared/typeQueries";
 
 export function NoDraft({ code }: { code: string }) {
-  const sheet = useQuery({
-    queryKey: queryKeys.catalogueType(code),
-    queryFn: () => call(api.GET("/api/types/{code}", { params: { path: { code } } })),
-  });
+  const sheet = useCatalogueType(code);
   const newVersion = useNewVersion(code);
   return (
     <Notice tone="info" title="Aucun brouillon en cours" role="note">

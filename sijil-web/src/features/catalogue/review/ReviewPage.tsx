@@ -23,6 +23,7 @@ import {
 import { formatDate } from "@/shared/labels";
 import { queryKeys } from "@/shared/queryKeys";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
+import { useCatalogueType } from "@/shared/typeQueries";
 
 export function ReviewPage() {
   const params = useParams();
@@ -37,10 +38,7 @@ export function ReviewPage() {
         }),
       ),
   });
-  const sheet = useQuery({
-    queryKey: queryKeys.catalogueType(code),
-    queryFn: () => call(api.GET("/api/types/{code}", { params: { path: { code } } })),
-  });
+  const sheet = useCatalogueType(code);
   return (
     <Page
       title={`Revue du type ${code}, version ${String(version)}`}

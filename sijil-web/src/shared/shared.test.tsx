@@ -27,6 +27,17 @@ describe("code partagé", () => {
     expect(isApiError(error) && error.status).toBe(0);
   });
 
+  it("garde la référence de corrélation d'une réponse en erreur sans corps", async () => {
+    server.use(
+      http.get(
+        "/api/domains",
+        () => new HttpResponse(null, { status: 502, headers: { "X-Correlation-Id": "c-1" } }),
+      ),
+    );
+    const error: unknown = await call(api.GET("/api/domains")).catch((e: unknown) => e);
+    expect(isApiError(error) && error.correlationId).toBe("c-1");
+  });
+
   it("rend l'ETag avec les données", async () => {
     server.use(
       http.get("/api/session", () =>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { EmptyState } from "@/shared/ui/states";
 import { api, call, type TypeStatus } from "@/shared/api";
@@ -13,6 +13,7 @@ import { ButtonLink, Panel, SelectField, TextField, TextLink } from "@/shared/ui
 import { useDomainLabel } from "@/shared/domains";
 import { FAMILY_ICONS, Labelled } from "@/shared/ui/icons";
 import { LoadMore } from "@/shared/ui";
+import { useDomains } from "@/shared/domains";
 
 const STATUSES = Object.keys(STATUS_LABELS) as TypeStatus[];
 const TYPING_PAUSE_MS = 300;
@@ -28,11 +29,7 @@ export function TypesListPage() {
     q: params.get("q") ?? "",
   };
   const session = useSession();
-  const domain = useQuery({
-    queryKey: ["domains"],
-    queryFn: () => call(api.GET("/api/domains")),
-    staleTime: 300_000,
-  });
+  const domain = useDomains();
   const types = useInfiniteQuery({
     queryKey: ["types", filters],
     queryFn: ({ pageParam }) =>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { api, call, isApiError } from "@/shared/api";
 import { channelsOf, sendFile } from "@/shared/deposit";
@@ -10,7 +10,7 @@ import { MetadataFields } from "@/shared/MetadataFields";
 import { MutationError } from "@/shared/MutationError";
 import { Section } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
-import { queryKeys } from "@/shared/queryKeys";
+
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 import type { PartyType, TypeVersion } from "@/shared/types";
 import { Button, FileField, ProgressBar, SelectField, TextField } from "@/shared/ui";
@@ -26,6 +26,7 @@ import {
   serverProblems,
 } from "@/shared/validation";
 import { DepositOutcome } from "@/features/deposit/DepositOutcome";
+import { usePublishedType } from "@/shared/typeQueries";
 
 interface Input {
   values: Record<string, string>;
@@ -39,13 +40,7 @@ const OTHER_FIELD_LABELS: Record<string, string> = {
 };
 
 export function DepositForm({ code }: { code: string }) {
-  const type = useQuery({
-    queryKey: queryKeys.publishedType(code),
-    queryFn: () =>
-      call(
-        api.GET("/api/document-types/{code}", { params: { path: { code } } }),
-      ) as unknown as Promise<TypeVersion>,
-  });
+  const type = usePublishedType(code);
   return <QueryState query={type}>{(t) => <Form type={t} />}</QueryState>;
 }
 
