@@ -75,7 +75,7 @@ export function tourSteps(
     steps.push({
       target: "nav-deposit",
       title: "Déposer un document",
-      body: "Choisissez le type de document, renseignez ses métadonnées et son titulaire, puis envoyez le fichier. Il passe d'abord en quarantaine (antivirus, format, empreinte) ; il devient consultable dès son admission. Depuis la fiche, vous corrigez les métadonnées ou ajoutez une version.",
+      body: "Choisissez le type de document, renseignez ses métadonnées et son titulaire, puis envoyez le fichier. Il est d'abord contrôlé (antivirus, format, intégrité) ; il devient consultable dès son admission. Depuis la fiche, vous corrigez les métadonnées ou ajoutez une version.",
     });
   }
   if (canSeeCatalogue(session)) {

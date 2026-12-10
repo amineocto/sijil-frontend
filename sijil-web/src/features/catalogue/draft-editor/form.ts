@@ -15,7 +15,7 @@ const jsonText = z.string().refine(
       return false;
     }
   },
-  { message: "JSON invalide" },
+  { message: "Valeur illisible" },
 );
 
 export const editorSchema = z.object({

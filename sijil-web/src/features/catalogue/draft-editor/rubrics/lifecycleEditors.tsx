@@ -130,7 +130,7 @@ export function RetentionEditor({ form }: { form: Form }) {
       />
       <PeriodField
         label="Passage en archive froide après"
-        description="Facultatif (lot 6)."
+        description="Facultatif."
         value={r["coldAfter"] as string | undefined}
         onChange={(coldAfter) => {
           update({ coldAfter });

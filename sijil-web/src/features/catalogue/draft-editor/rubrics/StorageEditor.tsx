@@ -32,7 +32,7 @@ export function StorageEditor({ form }: { form: Form }) {
       <div className="grid gap-4 md:grid-cols-2">
         <TextField
           label="Emplacement de stockage"
-          description="Nom logique en minuscules, par exemple identite ; la clé de chaque objet est calculée par le serveur."
+          description="Nom en minuscules, par exemple identite."
           required
           value={text(s["bucket"])}
           onChange={(e) => {

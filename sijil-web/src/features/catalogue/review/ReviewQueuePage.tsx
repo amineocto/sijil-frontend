@@ -4,8 +4,10 @@ import { api, call } from "@/shared/api";
 import { DataTable, Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
 import { Button, TextLink } from "@/shared/ui";
+import { useDomainLabel } from "@/shared/domains";
 
 export function ReviewQueuePage() {
+  const domainLabel = useDomainLabel();
   const queue = useInfiniteQuery({
     queryKey: ["reviews"],
     queryFn: ({ pageParam }) =>
@@ -34,19 +36,19 @@ export function ReviewQueuePage() {
               rowKey={(t) => t.code}
               columns={[
                 {
-                  header: "Version",
+                  header: "Type à revoir",
                   cell: (t) => (
                     <div className="flex flex-col gap-0.5">
                       <TextLink
                         to={`/catalogue/types/${t.code}/versions/${String(t.latest.version)}/revue`}
                       >
-                        {t.code} v{t.latest.version}
+                        {t.label ?? t.code}
                       </TextLink>
-                      <span className="text-xs text-gray-600">{t.label ?? "—"}</span>
+                      <span className="text-xs text-gray-600">version {t.latest.version}</span>
                     </div>
                   ),
                 },
-                { header: "Parcours propriétaire", cell: (t) => t.ownerDomain },
+                { header: "Parcours propriétaire", cell: (t) => domainLabel(t.ownerDomain) },
                 { header: "Soumise par", cell: (t) => t.latest.submittedBy ?? "—" },
               ]}
               mobile={(t) => (
@@ -54,11 +56,11 @@ export function ReviewQueuePage() {
                   <TextLink
                     to={`/catalogue/types/${t.code}/versions/${String(t.latest.version)}/revue`}
                   >
-                    {t.code} v{t.latest.version}
+                    {t.label ?? t.code}
                   </TextLink>
-                  <span className="text-sm text-gray-700">{t.label ?? "—"}</span>
+                  <span className="text-sm text-gray-700">version {t.latest.version}</span>
                   <span className="text-sm text-gray-600">
-                    {t.ownerDomain} · soumise par {t.latest.submittedBy ?? "—"}
+                    {domainLabel(t.ownerDomain)} · soumise par {t.latest.submittedBy ?? "—"}
                   </span>
                 </div>
               )}

@@ -46,7 +46,7 @@ describe("Fiche document", () => {
     );
     expect(screen.getAllByRole("link", { name: "Client CLI-42" })).toHaveLength(2);
     expect(screen.getByText("N° AB12345 · version 1")).toBeInTheDocument();
-    const details = screen.getByText(/sha256/).closest("details");
+    const details = screen.getByText("Code d'intégrité").closest("details");
     expect(details).not.toBeNull();
     expect(details).not.toHaveAttribute("open");
     expect(within(details as HTMLElement).getByText("Détails techniques")).toBeInTheDocument();

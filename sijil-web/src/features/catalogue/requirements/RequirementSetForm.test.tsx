@@ -258,6 +258,6 @@ describe("Formulaire d'un jeu d'exigences", () => {
     const notice = refused.closest("[role]") ?? refused.parentElement;
     expect(notice).toHaveTextContent("Exigence 1, types acceptés : type inconnu du catalogue");
     expect(notice).toHaveTextContent("libellé : trop court");
-    expect(notice).toHaveTextContent("Définition : JSON invalide");
+    expect(notice).toHaveTextContent("Définition : Valeur illisible");
   });
 });

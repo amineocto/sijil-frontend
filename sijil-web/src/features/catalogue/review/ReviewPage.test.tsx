@@ -64,7 +64,7 @@ describe("File de revue", () => {
     asReviewer();
     const { container } = renderAt("/catalogue/revues");
 
-    const link = await screen.findByRole("link", { name: "SALARY_CERTIFICATE v2" });
+    const link = await screen.findByRole("link", { name: "Attestation de salaire" });
     expect(link).toHaveAttribute("href", REVIEW);
     expect(screen.getByRole("link", { name: "File de revue" })).toBeVisible();
     expect(await seriousViolations(container)).toEqual([]);

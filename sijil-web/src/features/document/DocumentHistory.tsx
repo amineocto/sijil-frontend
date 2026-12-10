@@ -6,6 +6,7 @@ import { formatDate, formatSize, statusLabel } from "@/shared/labels";
 import { QueryState } from "@/shared/QueryState";
 import type { Items, MetadataRevision, Usage, Version } from "@/shared/types";
 import { Heading, Table, Tag, Td, Th } from "@/shared/ui";
+import { formatLabel } from "@/shared/validation";
 
 type Part = "versions" | "metadata-revisions" | "usages";
 
@@ -48,7 +49,7 @@ export function DocumentHistory({ id, access }: { id: string; access: Access }) 
                   <Td>{formatDate(v.receivedAt)}</Td>
                   <Td>{statusLabel(v.status)}</Td>
                   <Td>
-                    {v.mediaType}, {formatSize(v.size)}
+                    {formatLabel(v.mediaType)}, {formatSize(v.size)}
                   </Td>
                 </tr>
               ))}

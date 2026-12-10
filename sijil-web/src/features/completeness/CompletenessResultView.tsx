@@ -6,12 +6,21 @@ import {
 } from "@/features/completeness/completeness";
 import { formatDate } from "@/shared/labels";
 import { Heading, Notice, Panel, Table, Tag, Td, Th } from "@/shared/ui";
+import { typeLabel } from "@/features/folder/folder";
+import { useTypeIndex } from "@/features/folder/typeIndex";
+import { useRequirementSets } from "@/shared/requirementSets";
 
 export function CompletenessResultView({ result }: { result: CompletenessResult }) {
+  const types = useTypeIndex();
+  const sets = useRequirementSets();
+  const setLabel =
+    sets.data?.find((s) => s.code === result.requirementSet)?.definition.label ??
+    result.requirementSet;
+  const named = (code: string) => typeLabel(code, types);
   return (
     <Panel className="flex flex-col gap-4" aria-live="polite">
       <p className="font-semibold text-gray-900">
-        {result.complete ? "Dossier complet" : "Dossier incomplet"} — jeu {result.requirementSet}
+        {result.complete ? "Dossier complet" : "Dossier incomplet"} — jeu « {setLabel} »
         {result.version > 0 ? ` (version ${String(result.version)})` : " (simulation)"}, au{" "}
         {formatDate(result.evaluationDate)}
       </p>
@@ -51,7 +60,7 @@ export function CompletenessResultView({ result }: { result: CompletenessResult 
                     : p.candidates
                         .map(
                           (c) =>
-                            `${c.type} (${c.expiresAt ? formatDate(c.expiresAt) : "sans échéance"})`,
+                            `${named(c.type)} (${c.expiresAt ? formatDate(c.expiresAt) : "sans échéance"})`,
                         )
                         .join(", ")}
                 </Td>
@@ -67,7 +76,7 @@ export function CompletenessResultView({ result }: { result: CompletenessResult 
         <ul aria-label="Pièces à demander" className="list-disc ps-5 text-sm text-gray-900">
           {result.toRequest.map((t, i) => (
             <li key={`${t.requirementId}-${String(i)}`}>
-              {t.anyOf.join(" ou ")} — {partyLabel(t.party)} ({STATE_LABELS[t.state]})
+              {t.anyOf.map(named).join(" ou ")} — {partyLabel(t.party)} ({STATE_LABELS[t.state]})
             </li>
           ))}
         </ul>

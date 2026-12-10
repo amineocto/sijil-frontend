@@ -30,7 +30,7 @@ const ERROR_LABELS: Record<string, string> = {
   MAXLENGTH: "trop long",
   MINLENGTH: "trop court",
   ENUM: "valeur non autorisée",
-  INVALID_JSON: "JSON invalide",
+  INVALID_JSON: "Valeur illisible",
   INVALID_METADATA_SCHEMA: "schéma de métadonnées invalide",
   UNKNOWN_METADATA_FIELD: "champ de métadonnées inconnu",
   METADATA_FIELD_NOT_DATE: "le champ de métadonnées doit être une date",

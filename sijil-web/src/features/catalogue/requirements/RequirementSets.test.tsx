@@ -149,7 +149,7 @@ describe("Exigences documentaires (L7-04)", () => {
 
     expect(await screen.findByText(/\(simulation\)/)).toBeVisible();
     expect(screen.getByRole("list", { name: "Pièces à demander" })).toHaveTextContent(
-      "CIN ou PASSPORT",
+      "Carte d'identité nationale ou PASSPORT",
     );
   });
 });

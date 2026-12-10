@@ -6,6 +6,7 @@ import { formatDate, formatSize, PARTY_ROLE_LABELS, PARTY_TYPE_LABELS } from "@/
 import type { DocumentView, Party } from "@/shared/types";
 import { Tag, TextLink } from "@/shared/ui";
 import { KeyValues, Section } from "@/shared/ui/page";
+import { formatLabel } from "@/shared/validation";
 
 export function partyName(party: Party): string {
   return `${PARTY_TYPE_LABELS[party.type] ?? party.type} ${party.id}`;
@@ -61,11 +62,14 @@ export function DocumentRecord({ document }: { document: DocumentView }) {
           <KeyValues
             items={[
               ["Code du type", document.documentType],
-              ["Format", `${document.content.mediaType}, ${formatSize(document.content.size)}`],
               [
-                "Empreinte",
+                "Format",
+                `${formatLabel(document.content.mediaType)}, ${formatSize(document.content.size)}`,
+              ],
+              [
+                "Code d'intégrité",
                 <code key="h" className="text-xs break-all">
-                  sha256 {document.content.sha256.slice(0, 12)}…
+                  {document.content.sha256.slice(0, 12)}…
                 </code>,
               ],
             ]}

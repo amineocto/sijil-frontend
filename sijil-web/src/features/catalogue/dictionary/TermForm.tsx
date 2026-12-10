@@ -228,7 +228,7 @@ export function TermForm({
         <div className="grid gap-4 md:grid-cols-2">
           <SelectField
             label="Donnée personnelle"
-            description="Classification à confirmer avec le DPO (ADR 0018)."
+            description="Classification à confirmer avec le délégué à la protection des données."
             options={Object.entries(PERSONAL_DATA_LABELS).map(([value, label]) => ({
               value,
               label,
@@ -241,7 +241,7 @@ export function TermForm({
           <TextField
             label="Propriété FileNet"
             error={shown("filenetProperty")}
-            description="Facultative tant que l'atelier FileNet n'a pas fixé les propriétés."
+            description="Facultative tant que les propriétés de l'archive ne sont pas fixées."
             value={v.filenetProperty}
             onChange={(e) => {
               set({ filenetProperty: e.currentTarget.value });
