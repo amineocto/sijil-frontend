@@ -1,8 +1,30 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 2.4.2
+  version: 2.9.0
   description: |
+    2.9.0 : les documents relayés de `sijil-api` (0.8.0) et de `vision360-api` (2.1.0) parlent le
+    vocabulaire commun, par ajout (AUD-20261128-API-03) : partie `{kind, id, role}`, type
+    `documentTypeRef {code, label}` côté `sijil-api` et `documentType {code, label}` côté
+    `vision360-api`, `lifecycleStatus` (`ACTIVE`, `DELETED`) et `validityStatus` (`VALID`,
+    `EXPIRED`, `TO_VERIFY`, `REJECTED`) séparés. Les anciens champs (`Party.type`,
+    `Party.externalId` en sortie, `documentType` chaîne, `type`, `status`) restent relayés,
+    dépréciés ; un écran neuf lit les nouveaux. Un document supprimé porte
+    `lifecycleStatus: DELETED`.
+
+    2.8.0 : le contributeur lit les documents supprimés de son parcours pour les restaurer :
+    `GET /api/deleted-documents` (mêmes critères que la recherche) et
+    `GET /api/deleted-documents/{id}` (fiche `status: SOFT_DELETED` et son `ETag`, à reprendre en
+    `If-Match` de `POST /api/documents/{id}/restorations`) (AUD-20261128-F09).
+
+    2.7.0 : `POST /api/documents/{id}/metadata-revisions` (`{metadata, reason}`, `Idempotency-Key`,
+    `If-Match`) remplace `PATCH /api/documents/{id}`, déprécié, qui répond avec l'en-tête
+    `Deprecation: true` (AUD-20261128-API-06).
+
+    2.6.0 : `POST /api/documents/{id}/deletions` (motif, `Idempotency-Key`, `If-Match`) remplace
+    `DELETE /api/documents/{id}`, déprécié, qui répond avec l'en-tête `Deprecation: true` ; les
+    deux rendent l'`ETag` du document supprimé (AUD-20261128-API-05).
+
     2.4.2 : chaque élément de `Problem.errors` porte `field` et `code`, comme dans les contrats
     des applications dont le BFF relaie les refus.
 
@@ -175,7 +197,12 @@ paths:
         '502': { $ref: '#/components/responses/Problem' }
     patch:
       operationId: updateMetadata
-      summary: Modifier les métadonnées (JSON Merge Patch et motif)
+      deprecated: true
+      summary: Modifier les métadonnées, déprécié au profit de `POST …/metadata-revisions`
+      description: |
+        Dépréciée depuis 2.7.0 : relayée vers `POST /v1/documents/{id}/metadata-revisions` de
+        `sijil-api` avec une clé d'idempotence neuve à chaque appel ; la réponse porte
+        `Deprecation: true`.
       parameters:
         - $ref: '#/components/parameters/DocumentId'
         - $ref: '#/components/parameters/IfMatch'
@@ -189,6 +216,7 @@ paths:
           description: Document modifié
           headers:
             ETag: { schema: { type: string } }
+            Deprecation: { schema: { type: string, const: 'true' } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/JsonObject' }
@@ -201,7 +229,11 @@ paths:
         '413': { $ref: '#/components/responses/Problem' }
     delete:
       operationId: deleteDocument
-      summary: Suppression logique avec motif
+      deprecated: true
+      summary: Suppression logique avec motif, dépréciée au profit de `POST …/deletions`
+      description: |
+        Dépréciée depuis 2.6.0 : relayée vers `POST /v1/documents/{id}/deletions` de `sijil-api`
+        avec une clé d'idempotence neuve à chaque appel ; la réponse porte `Deprecation: true`.
       parameters:
         - $ref: '#/components/parameters/DocumentId'
         - $ref: '#/components/parameters/IfMatch'
@@ -212,7 +244,10 @@ paths:
             schema: { $ref: '#/components/schemas/Reason' }
       responses:
         '200':
-          description: Document supprimé logiquement
+          description: Document supprimé logiquement (`LifecycleOutcome` de `sijil-api`)
+          headers:
+            ETag: { schema: { type: string } }
+            Deprecation: { schema: { type: string, const: 'true' } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/JsonObject' }
@@ -221,6 +256,45 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '412': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+  /api/documents/{id}/deletions:
+    post:
+      operationId: createDocumentDeletion
+      summary: Suppression logique avec motif (AUD-20261128-API-05)
+      description: |
+        Relais de `POST /v1/documents/{id}/deletions` de `sijil-api`. La même `Idempotency-Key` et
+        le même motif rendent la même réponse sans nouvel effet. Réponse :
+        `{documentId, status: SOFT_DELETED, revision}` et l'`ETag` du document supprimé, à
+        reprendre en `If-Match` de `POST …/restorations`.
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+        - $ref: '#/components/parameters/IfMatch'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Reason' }
+      responses:
+        '200':
+          description: Document supprimé logiquement (`LifecycleOutcome` de `sijil-api`)
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JsonObject' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '412': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '428': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
         '413': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}/restorations:
@@ -248,6 +322,55 @@ paths:
         '412': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
         '413': { $ref: '#/components/responses/Problem' }
+  /api/deleted-documents:
+    get:
+      operationId: searchDeletedDocuments
+      summary: Documents supprimés d'une partie, pour le contributeur du parcours propriétaire (F09)
+      description: |
+        Relais de `GET /v1/documents?lifecycleStatus=DELETED` de `sijil-api` : seuls les documents
+        supprimés logiquement du parcours de l'utilisateur sont rendus, du plus récent au plus
+        ancien, page par page (`page.nextCursor`). Rôle contributeur exigé (403 sinon) ; `sijil-api`
+        refuse aussi (403) un utilisateur qui n'écrit pas pour un parcours. Même forme de page que
+        `GET /api/documents` ; chaque élément porte `status: SOFT_DELETED` et `revision` n'y figure
+        pas : lire la fiche pour obtenir l'`ETag`.
+      parameters:
+        - { name: partyType, in: query, required: true, schema: { type: string, enum: [CUSTOMER, PERSON, ACCOUNT] } }
+        - { name: partyId, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 64 } }
+        - { name: documentType, in: query, schema: { type: string, maxLength: 64 } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 2048 } }
+      responses:
+        '200':
+          description: Page de documents supprimés (`DocumentPage` de `sijil-api`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JsonObject' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/deleted-documents/{id}:
+    get:
+      operationId: getDeletedDocument
+      summary: Fiche d'un document supprimé, avec son ETag, pour le restaurer (F09)
+      description: |
+        Relais de `GET /v1/documents/{id}?lifecycleStatus=DELETED` de `sijil-api`. Rôle
+        contributeur exigé (403 sinon) ; 404 si le document n'est pas supprimé ou n'est pas du
+        parcours de l'utilisateur. L'`ETag` rendu sert d'`If-Match` à
+        `POST /api/documents/{id}/restorations`.
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+      responses:
+        '200':
+          description: "Document supprimé (`Document` de `sijil-api`, `status: SOFT_DELETED`)"
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JsonObject' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}/reception:
     get:
       operationId: getReception
@@ -272,17 +395,42 @@ paths:
         - { name: version, in: query, schema: { type: integer, minimum: 1 } }
         - $ref: '#/components/parameters/AccessPurpose'
         - $ref: '#/components/parameters/BreakGlassReason'
+        - name: Range
+          in: header
+          description: Une seule plage d'octets (bytes=a-b), relayée au stockage ; toute autre forme est ignorée.
+          schema: { type: string, maxLength: 64 }
+        - name: If-None-Match
+          in: header
+          description: ETag d'un aperçu déjà lu, relayé au stockage (304 s'il n'a pas changé).
+          schema: { type: string, maxLength: 256 }
       responses:
         '200':
           description: Contenu (PDF ou image affichés ; autre format en téléchargement)
+          headers:
+            ETag: { schema: { type: string } }
+            Accept-Ranges: { schema: { type: string, enum: [bytes] } }
           content:
             application/pdf: {}
             image/*: {}
             application/octet-stream: {}
+        '206':
+          description: Plage demandée du contenu
+          headers:
+            Content-Range: { schema: { type: string } }
+            ETag: { schema: { type: string } }
+          content:
+            application/pdf: {}
+            image/*: {}
+            application/octet-stream: {}
+        '304':
+          description: Contenu inchangé depuis l'ETag fourni
+          headers:
+            ETag: { schema: { type: string } }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
   /api/search:
     get:
       operationId: searchFullText
@@ -385,6 +533,44 @@ paths:
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createMetadataRevision
+      summary: Nouvelle révision des métadonnées (AUD-20261128-API-06)
+      description: |
+        Relais de `POST /v1/documents/{id}/metadata-revisions` de `sijil-api`. Corps
+        `{metadata, reason}` : `metadata` porte les changements (JSON Merge Patch, `null` retire un
+        champ), `reason` est facultatif. Réponse `{documentId, metadataRevision, revision}` et
+        l'`ETag` du document. Les erreurs de validation (422) sont rendues champ par champ.
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+        - $ref: '#/components/parameters/IfMatch'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/JsonObject' }
+      responses:
+        '200':
+          description: Révision créée, ou révision en vigueur si le changement est sans effet
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JsonObject' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '412': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '428': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}/usages:
     get:
       operationId: listUsages

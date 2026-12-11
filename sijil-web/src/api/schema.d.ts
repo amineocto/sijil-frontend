@@ -101,12 +101,46 @@ export interface paths {
         get: operations["getDocument"];
         put?: never;
         post?: never;
-        /** Suppression logique avec motif */
+        /**
+         * Suppression logique avec motif, dépréciée au profit de `POST …/deletions`
+         * @deprecated
+         * @description Dépréciée depuis 2.6.0 : relayée vers `POST /v1/documents/{id}/deletions` de `sijil-api`
+         *     avec une clé d'idempotence neuve à chaque appel ; la réponse porte `Deprecation: true`.
+         */
         delete: operations["deleteDocument"];
         options?: never;
         head?: never;
-        /** Modifier les métadonnées (JSON Merge Patch et motif) */
+        /**
+         * Modifier les métadonnées, déprécié au profit de `POST …/metadata-revisions`
+         * @deprecated
+         * @description Dépréciée depuis 2.7.0 : relayée vers `POST /v1/documents/{id}/metadata-revisions` de
+         *     `sijil-api` avec une clé d'idempotence neuve à chaque appel ; la réponse porte
+         *     `Deprecation: true`.
+         */
         patch: operations["updateMetadata"];
+        trace?: never;
+    };
+    "/api/documents/{id}/deletions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suppression logique avec motif (AUD-20261128-API-05)
+         * @description Relais de `POST /v1/documents/{id}/deletions` de `sijil-api`. La même `Idempotency-Key` et
+         *     le même motif rendent la même réponse sans nouvel effet. Réponse :
+         *     `{documentId, status: SOFT_DELETED, revision}` et l'`ETag` du document supprimé, à
+         *     reprendre en `If-Match` de `POST …/restorations`.
+         */
+        post: operations["createDocumentDeletion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/documents/{id}/restorations": {
@@ -120,6 +154,54 @@ export interface paths {
         put?: never;
         /** Restaurer un document supprimé logiquement */
         post: operations["restoreDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deleted-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Documents supprimés d'une partie, pour le contributeur du parcours propriétaire (F09)
+         * @description Relais de `GET /v1/documents?lifecycleStatus=DELETED` de `sijil-api` : seuls les documents
+         *     supprimés logiquement du parcours de l'utilisateur sont rendus, du plus récent au plus
+         *     ancien, page par page (`page.nextCursor`). Rôle contributeur exigé (403 sinon) ; `sijil-api`
+         *     refuse aussi (403) un utilisateur qui n'écrit pas pour un parcours. Même forme de page que
+         *     `GET /api/documents` ; chaque élément porte `status: SOFT_DELETED` et `revision` n'y figure
+         *     pas : lire la fiche pour obtenir l'`ETag`.
+         */
+        get: operations["searchDeletedDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deleted-documents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fiche d'un document supprimé, avec son ETag, pour le restaurer (F09)
+         * @description Relais de `GET /v1/documents/{id}?lifecycleStatus=DELETED` de `sijil-api`. Rôle
+         *     contributeur exigé (403 sinon) ; 404 si le document n'est pas supprimé ou n'est pas du
+         *     parcours de l'utilisateur. L'`ETag` rendu sert d'`If-Match` à
+         *     `POST /api/documents/{id}/restorations`.
+         */
+        get: operations["getDeletedDocument"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -227,7 +309,14 @@ export interface paths {
         /** Historique des métadonnées */
         get: operations["listMetadataRevisions"];
         put?: never;
-        post?: never;
+        /**
+         * Nouvelle révision des métadonnées (AUD-20261128-API-06)
+         * @description Relais de `POST /v1/documents/{id}/metadata-revisions` de `sijil-api`. Corps
+         *     `{metadata, reason}` : `metadata` porte les changements (JSON Merge Patch, `null` retire un
+         *     champ), `reason` est facultatif. Réponse `{documentId, metadataRevision, revision}` et
+         *     l'`ETag` du document. Les erreurs de validation (422) sont rendues champ par champ.
+         */
+        post: operations["createMetadataRevision"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1153,9 +1242,11 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Document supprimé logiquement */
+            /** @description Document supprimé logiquement (`LifecycleOutcome` de `sijil-api`) */
             200: {
                 headers: {
+                    ETag?: string;
+                    Deprecation?: "true";
                     [name: string]: unknown;
                 };
                 content: {
@@ -1192,6 +1283,7 @@ export interface operations {
             200: {
                 headers: {
                     ETag?: string;
+                    Deprecation?: "true";
                     [name: string]: unknown;
                 };
                 content: {
@@ -1204,6 +1296,46 @@ export interface operations {
             412: components["responses"]["Problem"];
             413: components["responses"]["Problem"];
             422: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    createDocumentDeletion: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": components["parameters"]["IfMatch"];
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: components["parameters"]["DocumentId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reason"];
+            };
+        };
+        responses: {
+            /** @description Document supprimé logiquement (`LifecycleOutcome` de `sijil-api`) */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JsonObject"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            413: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
     };
@@ -1239,6 +1371,62 @@ export interface operations {
             409: components["responses"]["Problem"];
             412: components["responses"]["Problem"];
             413: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    searchDeletedDocuments: {
+        parameters: {
+            query: {
+                partyType: "CUSTOMER" | "PERSON" | "ACCOUNT";
+                partyId: string;
+                documentType?: string;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page de documents supprimés (`DocumentPage` de `sijil-api`) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JsonObject"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    getDeletedDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["DocumentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Document supprimé (`Document` de `sijil-api`, `status: SOFT_DELETED`) */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JsonObject"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
     };
@@ -1280,6 +1468,10 @@ export interface operations {
                  *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
+                /** @description Une seule plage d'octets (bytes=a-b), relayée au stockage ; toute autre forme est ignorée. */
+                Range?: string;
+                /** @description ETag d'un aperçu déjà lu, relayé au stockage (304 s'il n'a pas changé). */
+                "If-None-Match"?: string;
             };
             path: {
                 id: components["parameters"]["DocumentId"];
@@ -1291,6 +1483,8 @@ export interface operations {
             /** @description Contenu (PDF ou image affichés ; autre format en téléchargement) */
             200: {
                 headers: {
+                    ETag?: string;
+                    "Accept-Ranges"?: "bytes";
                     [name: string]: unknown;
                 };
                 content: {
@@ -1299,10 +1493,32 @@ export interface operations {
                     "application/octet-stream": unknown;
                 };
             };
+            /** @description Plage demandée du contenu */
+            206: {
+                headers: {
+                    "Content-Range"?: string;
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                    "image/*": unknown;
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Contenu inchangé depuis l'ETag fourni */
+            304: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
+            503: components["responses"]["Problem"];
         };
     };
     searchFullText: {
@@ -1467,6 +1683,46 @@ export interface operations {
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    createMetadataRevision: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": components["parameters"]["IfMatch"];
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: components["parameters"]["DocumentId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JsonObject"];
+            };
+        };
+        responses: {
+            /** @description Révision créée, ou révision en vigueur si le changement est sans effet */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JsonObject"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            413: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
     };
