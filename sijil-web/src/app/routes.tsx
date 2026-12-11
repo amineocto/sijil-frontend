@@ -41,6 +41,12 @@ const screens: RouteObject[] = [
     }),
   },
   {
+    path: "dossiers/:partyType/:partyId/supprimes",
+    lazy: async () => ({
+      Component: (await import("@/features/folder/FolderPage")).FolderDeletedPage,
+    }),
+  },
+  {
     path: "depot",
     lazy: async () => ({
       Component: (await import("@/features/deposit/DepositPage")).DepositPage,

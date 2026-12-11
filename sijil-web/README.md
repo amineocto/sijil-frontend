@@ -29,6 +29,7 @@ Le détail de chaque écran est dans `docs/architecture.md` (section « Écrans 
 | Recherche globale                 | `/recherche` (et `/recherche/plein-texte`)                                                             |
 | Complétude d'un dossier           | `/recherche/completude`, `/dossiers/:partyType/:partyId/completude`                                    |
 | Dossier d'une partie              | `/dossiers/:partyType/:partyId`                                                                        |
+| Documents supprimés d'un dossier  | `/dossiers/:partyType/:partyId/supprimes` (contributeur)                                               |
 | Dépôt                             | `/depot`                                                                                               |
 | Fiche document et actions         | `/documents/:id`                                                                                       |
 | Types de document                 | `/catalogue`, `/catalogue/types/nouveau`, `/catalogue/types/:code`                                     |
@@ -47,6 +48,7 @@ Le détail de chaque écran est dans `docs/architecture.md` (section « Écrans 
 | `e2e/depot.e2e.ts`                 | Un contributeur dépose une carte d'identité, le document passe la quarantaine, s'ouvre et se retrouve dans le dossier du client |
 | `e2e/catalogue-publication.e2e.ts` | Un contributeur rédige et soumet une version de type, un réviseur l'approuve et la publie                                       |
 | `e2e/petit-ecran.e2e.ts`           | À 375 px, la recherche, le dossier et sa complétude tiennent dans la largeur                                                    |
+| `e2e/supprimes.e2e.ts`             | Un contributeur supprime un document, le retrouve dans l'onglet « Supprimés » du dossier et le restaure au clavier              |
 
 ## Essais sur la pile réelle
 

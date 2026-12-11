@@ -179,7 +179,7 @@ export function Pieces({
   );
 }
 
-function Miniature({ code, family }: { code: string; family: string }) {
+export function Miniature({ code, family }: { code: string; family: string }) {
   return (
     <span
       data-type-icon={code}
@@ -190,7 +190,7 @@ function Miniature({ code, family }: { code: string; family: string }) {
   );
 }
 
-function reference(d: DocumentView): string {
+export function reference(d: DocumentView): string {
   const number = documentReference(d.metadata);
   return number
     ? `${number} · v${String(d.currentVersion)}`

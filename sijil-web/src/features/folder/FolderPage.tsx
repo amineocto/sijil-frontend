@@ -20,8 +20,11 @@ import { Page } from "@/shared/ui/page";
 import { PartyAvatar } from "@/shared/ui/PartyAvatar";
 import { BreakGlass } from "@/features/folder/BreakGlass";
 import { Pieces } from "@/features/folder/FolderPieces";
+import { DeletedDocuments } from "@/features/folder/DeletedDocuments";
 
-export function FolderPage({ tab = "documents" }: { tab?: "documents" | "completude" }) {
+type FolderTab = "documents" | "completude" | "supprimes";
+
+export function FolderPage({ tab = "documents" }: { tab?: FolderTab }) {
   const params = useParams();
   const partyType = partyTypeOf(params["partyType"]);
   const partyId = params["partyId"] ?? "";
@@ -40,6 +43,7 @@ export function FolderPage({ tab = "documents" }: { tab?: "documents" | "complet
 }
 
 export const FolderCompletenessPage = () => <FolderPage tab="completude" />;
+export const FolderDeletedPage = () => <FolderPage tab="supprimes" />;
 
 function Folder({
   partyType,
@@ -48,7 +52,7 @@ function Folder({
 }: {
   partyType: PartyType;
   partyId: string;
-  tab: "documents" | "completude";
+  tab: FolderTab;
 }) {
   const session = useSession();
   const [access, setAccess] = useState<Access>({});
@@ -65,6 +69,7 @@ function Folder({
     partyType === "ACCOUNT" ? "compte" : partyType === "PERSON" ? "titulaire" : "client";
   const openedDocument = loaded?.documents.find((d) => d.id === opened);
   const base = folderPath(partyType, partyId);
+  const contributor = canContribute(session.data);
 
   return (
     <Page
@@ -73,7 +78,7 @@ function Folder({
       subtitle={loaded && <Summary documents={loaded.documents} />}
       actions={
         <>
-          {canContribute(session.data) && (
+          {contributor && (
             <ButtonLink
               to={`/depot?partyType=${partyType}&partie=${encodeURIComponent(partyId)}`}
               data-tour="deposer-pour"
@@ -90,11 +95,20 @@ function Folder({
           end: true,
         },
         { label: "Complétude", to: `${base}/completude` },
+        ...(contributor ? [{ label: "Supprimés", to: `${base}/supprimes` }] : []),
       ]}
       tabsLabel="Rubriques du dossier"
     >
       {tab === "completude" ? (
         <FolderCompleteness partyType={partyType} partyId={partyId} />
+      ) : tab === "supprimes" ? (
+        contributor ? (
+          <DeletedDocuments partyType={partyType} partyId={partyId} types={types} />
+        ) : (
+          <Notice tone="warning" title="Réservé aux contributeurs">
+            Seul un contributeur du parcours propriétaire voit et restaure les documents supprimés.
+          </Notice>
+        )
       ) : (
         <>
           {canBreakGlass(session.data) && <BreakGlass onApply={setAccess} />}
