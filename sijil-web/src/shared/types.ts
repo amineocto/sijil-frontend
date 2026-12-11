@@ -14,6 +14,7 @@ export interface DocumentView {
   typeVersion: number;
   domain: string;
   status: string;
+  lifecycleStatus?: "ACTIVE" | "DELETED";
   sensitivity: "STANDARD" | "SENSITIVE" | "RESTRICTED";
   currentVersion: number;
   createdAt: string;
@@ -77,6 +78,7 @@ export interface Items<T> {
 export interface Reception {
   id: string;
   status: string;
+  lifecycleStatus?: "ACTIVE" | "DELETED";
   lastVersion: number;
   pendingVersion: boolean;
   revision: number;

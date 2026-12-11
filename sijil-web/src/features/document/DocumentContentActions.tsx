@@ -16,8 +16,8 @@ import {
   textProblem,
 } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
-import { DOCUMENT_CHANGED, useType } from "@/features/document/documentActionParts";
-import { MutationError } from "@/shared/MutationError";
+import { useType } from "@/features/document/documentActionParts";
+import { DOCUMENT_CHANGED, MutationError } from "@/shared/MutationError";
 
 export function EditMetadata({
   document,

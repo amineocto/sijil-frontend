@@ -5,8 +5,8 @@ import type { DocumentView } from "@/shared/types";
 import { Button, FormButtons, Notice, TextAreaField } from "@/shared/ui";
 import { REASON, textProblem } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
-import { DOCUMENT_CHANGED } from "@/features/document/documentActionParts";
-import { MutationError } from "@/shared/MutationError";
+import { DOCUMENT_CHANGED, MutationError } from "@/shared/MutationError";
+import { RestoreForm } from "@/shared/restoration";
 
 export function Delete({
   document,
@@ -16,7 +16,7 @@ export function Delete({
 }: {
   document: DocumentView;
   etag: string;
-  onDone: (revision: number) => void;
+  onDone: () => void;
   onCancel: () => void;
 }) {
   const [reason, setReason] = useState("");
@@ -34,9 +34,9 @@ export function Delete({
           params: { path: { id: document.id }, header: { "If-Match": etag } },
           body: { reason },
         }),
-      ) as unknown as Promise<{ revision: number }>,
-    onSuccess: (outcome) => {
-      onDone(outcome.revision);
+      ),
+    onSuccess: () => {
+      onDone();
     },
   });
   return (
@@ -75,67 +75,12 @@ export function Delete({
   );
 }
 
-export function Restore({
-  document,
-  revision,
-  onDone,
-}: {
-  document: DocumentView;
-  revision: number;
-  onDone: () => void;
-}) {
-  const [reason, setReason] = useState("");
-  const [checked, setChecked] = useState(false);
-  const reasonProblem = textProblem(reason, { required: true, min: REASON.min, max: REASON.max });
-  const {
-    container: formRef,
-    refuse,
-    summary: problemSummary,
-  } = useRefusedSubmit(reasonProblem ? 1 : 0);
-  const restore = useMutation({
-    mutationFn: () =>
-      call(
-        api.POST("/api/documents/{id}/restorations", {
-          params: { path: { id: document.id }, header: { "If-Match": `"v${String(revision)}"` } },
-          body: { reason },
-        }),
-      ),
-    onSuccess: onDone,
-  });
+export function Restore({ document, onDone }: { document: DocumentView; onDone: () => void }) {
   return (
-    <form
-      ref={formRef}
-      aria-label="Restaurer le document"
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        setChecked(true);
-        if (!reasonProblem) restore.mutate();
-        else refuse();
-      }}
-    >
-      <div className="flex max-w-xl flex-col gap-4">
-        <Notice tone="warning" title="Document supprimé">
-          Le document n&apos;est plus visible des lecteurs. Vous pouvez le restaurer.
-        </Notice>
-        <TextAreaField
-          label="Motif de la restauration"
-          required
-          maxLength={REASON.max}
-          error={checked ? reasonProblem : undefined}
-          value={reason}
-          onChange={(e) => {
-            setReason(e.currentTarget.value);
-          }}
-        />
-        {problemSummary}
-        <MutationError error={restore.error} stale={DOCUMENT_CHANGED} />
-        <div>
-          <Button type="submit" loading={restore.isPending}>
-            Restaurer
-          </Button>
-        </div>
-      </div>
-    </form>
+    <RestoreForm documentId={document.id} submitLabel="Restaurer" onDone={onDone}>
+      <Notice tone="warning" title="Document supprimé">
+        Le document n&apos;est plus visible des lecteurs. Vous pouvez le restaurer.
+      </Notice>
+    </RestoreForm>
   );
 }

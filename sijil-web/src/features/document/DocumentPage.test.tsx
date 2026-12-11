@@ -194,7 +194,21 @@ describe("Fiche document", () => {
     expect(await screen.findByText(/rechargez la page/)).toBeInTheDocument();
   });
 
-  it("supprime logiquement avec motif puis restaure", async () => {
+  it("supprime logiquement avec motif puis restaure avec l'ETag de la fiche supprimée", async () => {
+    let ifMatch: string | null = null;
+    server.use(
+      http.get("/api/deleted-documents/:id", ({ params }) =>
+        HttpResponse.json(
+          { id: params["id"], status: "SOFT_DELETED" },
+          { headers: { ETag: '"etag-de-la-fiche-supprimee"' } },
+        ),
+      ),
+      http.post("/api/documents/:id/restorations", ({ request }) => {
+        ifMatch = request.headers.get("If-Match");
+        stub.deleted = [];
+        return HttpResponse.json({ status: "ACTIVE" });
+      }),
+    );
     renderAt(OWN);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Supprimer" }));
@@ -204,7 +218,9 @@ describe("Fiche document", () => {
     expect(await screen.findByText("Document supprimé")).toBeInTheDocument();
     await user.type(screen.getByRole("textbox", { name: /Motif de la restauration/ }), "Erreur");
     await user.click(screen.getByRole("button", { name: "Restaurer" }));
-    expect(await screen.findByRole("button", { name: "Supprimer" })).toBeInTheDocument();
+    expect(await screen.findByText("Document restauré.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Supprimer" })).toBeInTheDocument();
+    expect(ifMatch).toBe('"etag-de-la-fiche-supprimee"');
   });
 
   it("contrôle motifs, métadonnées et fichier avant tout envoi", async () => {

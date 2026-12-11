@@ -161,14 +161,31 @@ export class SijilStub extends CatalogueStub {
       http.delete("/api/documents/:id", ({ params }) => {
         const id = String(params["id"]);
         this.deleted.push(id);
-        return HttpResponse.json({
-          documentId: id,
-          status: "SOFT_DELETED",
-          revision: this.revision(id) + 1,
-        });
+        return HttpResponse.json(
+          { documentId: id, status: "SOFT_DELETED", revision: this.revision(id) + 1 },
+          { headers: { ETag: this.deletedETag(id) } },
+        );
       }),
-      http.post("/api/documents/:id/restorations", ({ params }) => {
+      http.get("/api/deleted-documents", ({ request }) => {
+        if (!this.contributes()) return problem(403, "Rôle contributeur exigé.");
+        const party = new URL(request.url).searchParams.get("partyId");
+        const items = this.trash()
+          .filter((d) => d.parties.some((p) => p.id === party))
+          .map(asDeleted);
+        return HttpResponse.json({ items, page: { size: 20, hasMore: false } });
+      }),
+      http.get("/api/deleted-documents/:id", ({ params }) => {
+        if (!this.contributes()) return problem(403, "Rôle contributeur exigé.");
+        const d = this.trash().find((t) => t.id === params["id"]);
+        if (!d) return problem(404, "Document supprimé introuvable.");
+        return HttpResponse.json(asDeleted(d), { headers: { ETag: this.deletedETag(d.id) } });
+      }),
+      http.post("/api/documents/:id/restorations", ({ params, request }) => {
         const id = String(params["id"]);
+        if (!this.deleted.includes(id)) return problem(404, "Document supprimé introuvable.");
+        if (request.headers.get("If-Match") !== this.deletedETag(id)) {
+          return problem(412, "Révision périmée.");
+        }
         this.deleted = this.deleted.filter((d) => d !== id);
         return HttpResponse.json({
           documentId: id,
@@ -181,6 +198,18 @@ export class SijilStub extends CatalogueStub {
 
   private visible() {
     return this.documents.filter((d) => !this.deleted.includes(d.id) && !(d.id in this.pending));
+  }
+
+  private trash() {
+    return this.documents.filter((d) => this.deleted.includes(d.id));
+  }
+
+  private contributes() {
+    return this.session.roles.includes("sijil-contributor");
+  }
+
+  private deletedETag(id: string) {
+    return `"v${String(this.revision(id) + 1)}-deleted"`;
   }
 
   private find(id: string) {
@@ -295,6 +324,10 @@ export class SijilStub extends CatalogueStub {
       revision: this.revision(id),
     });
   }
+}
+
+function asDeleted(d: DocumentView): DocumentView {
+  return { ...d, status: "SOFT_DELETED", lifecycleStatus: "DELETED" };
 }
 
 type CompletenessRequest = import("@/shared/completeness/completeness").CompletenessRequest;

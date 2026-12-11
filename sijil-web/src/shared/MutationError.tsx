@@ -4,6 +4,7 @@ import type { FieldError } from "@/shared/http/ApiError";
 import { Notice } from "@/shared/ui";
 
 export const STALE_DATA = "Les données ont changé depuis leur affichage : rechargez la page.";
+export const DOCUMENT_CHANGED = "Le document a changé depuis son affichage : rechargez la page.";
 
 export function MutationError({
   error,

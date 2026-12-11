@@ -9,7 +9,7 @@ type Mode = "none" | "metadata" | "version" | "delete";
 
 export function DocumentActions({ document, etag }: { document: DocumentView; etag: string }) {
   const [mode, setMode] = useState<Mode>("none");
-  const [deleted, setDeleted] = useState<{ revision: number } | null>(null);
+  const [deleted, setDeleted] = useState(false);
   const [success, setSuccess] = useState("");
   const client = useQueryClient();
   const refresh = () =>
@@ -34,9 +34,8 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
     return (
       <Restore
         document={document}
-        revision={deleted.revision}
         onDone={() => {
-          setDeleted(null);
+          setDeleted(false);
           finish("Document restauré.");
         }}
       />
@@ -109,9 +108,9 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
           document={document}
           etag={etag}
           onCancel={close}
-          onDone={(revision) => {
+          onDone={() => {
             setMode("none");
-            setDeleted({ revision });
+            setDeleted(true);
           }}
         />
       )}
