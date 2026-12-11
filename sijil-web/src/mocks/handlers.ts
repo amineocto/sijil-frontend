@@ -4,6 +4,7 @@ import { CIN, CONTRIBUTOR, initialDocuments } from "@/mocks/data";
 import type { Session } from "@/shared/session";
 import type { DocumentView, Party } from "@/shared/types";
 
+const PARTY_KINDS = { CUSTOMER: true, PERSON: true, ACCOUNT: true };
 const CORRELATION = { "X-Correlation-Id": "demo-correlation-id" };
 const PDF = "%PDF-1.7 démonstration";
 
@@ -113,11 +114,12 @@ export class SijilStub extends CatalogueStub {
           )
           .map((d) => ({
             id: `v360-${d.id}`,
-            type: { code: d.documentType, label: "Carte d'identité nationale" },
-            parties: d.parties.map((p) => ({ kind: p.type, externalId: p.id, role: p.role })),
+            documentType: d.documentTypeRef,
+            parties: d.parties.map((p) => ({ kind: p.kind, id: p.id, role: p.role })),
             createdAt: d.createdAt,
             expiresAt: null,
-            status: d.verification ? "TO_VERIFY" : "VALID",
+            lifecycleStatus: d.lifecycleStatus,
+            validityStatus: d.validityStatus,
             sensitivity: d.sensitivity,
             version: d.currentVersion,
             source: { system: "SIJIL", sijilId: d.id },
@@ -155,17 +157,21 @@ export class SijilStub extends CatalogueStub {
           { status: 202 },
         );
       }),
-      http.patch("/api/documents/:id", async ({ params, request }) =>
-        this.patch(String(params["id"]), request.headers.get("If-Match"), await request.json()),
+      http.post("/api/documents/:id/metadata-revisions", async ({ params, request }) =>
+        withIdempotencyKey(request, async () =>
+          this.revise(String(params["id"]), request.headers.get("If-Match"), await request.json()),
+        ),
       ),
-      http.delete("/api/documents/:id", ({ params }) => {
-        const id = String(params["id"]);
-        this.deleted.push(id);
-        return HttpResponse.json(
-          { documentId: id, status: "SOFT_DELETED", revision: this.revision(id) + 1 },
-          { headers: { ETag: this.deletedETag(id) } },
-        );
-      }),
+      http.post("/api/documents/:id/deletions", ({ params, request }) =>
+        withIdempotencyKey(request, () => {
+          const id = String(params["id"]);
+          this.deleted.push(id);
+          return HttpResponse.json(
+            { documentId: id, status: "SOFT_DELETED", revision: this.revision(id) + 1 },
+            { headers: { ETag: this.deletedETag(id) } },
+          );
+        }),
+      ),
       http.get("/api/deleted-documents", ({ request }) => {
         if (!this.contributes()) return problem(403, "Rôle contributeur exigé.");
         const party = new URL(request.url).searchParams.get("partyId");
@@ -275,6 +281,9 @@ export class SijilStub extends CatalogueStub {
   }
 
   private create(body: { parties: Party[]; metadata: Record<string, unknown> }) {
+    if (body.parties.some((party) => !(party.kind in PARTY_KINDS) || "type" in party)) {
+      return problem(400, "Partie à nommer par sa nature (kind), sans l'ancien champ type.");
+    }
     if (typeof body.metadata["documentNumber"] !== "string") {
       return problem(422, "Métadonnées invalides.", [
         { field: "metadata/documentNumber", code: "REQUIRED" },
@@ -283,10 +292,11 @@ export class SijilStub extends CatalogueStub {
     const id = crypto.randomUUID();
     this.documents.push({
       id,
-      documentType: "CIN",
+      documentTypeRef: { code: "CIN", label: "Carte d'identité nationale" },
       typeVersion: 2,
       domain: this.session.domains[0] ?? "eer",
-      status: "ACTIVE",
+      lifecycleStatus: "ACTIVE",
+      validityStatus: "VALID",
       sensitivity: "SENSITIVE",
       currentVersion: 1,
       createdAt: new Date().toISOString(),
@@ -301,7 +311,7 @@ export class SijilStub extends CatalogueStub {
     );
   }
 
-  private patch(id: string, ifMatch: string | null, body: unknown) {
+  private revise(id: string, ifMatch: string | null, body: unknown) {
     const d = this.find(id);
     if (!d) return problem(404, "Document inconnu.");
     if (ifMatch !== `"v${String(this.revision(id))}"`) return problem(412, "Révision périmée.");
@@ -327,7 +337,17 @@ export class SijilStub extends CatalogueStub {
 }
 
 function asDeleted(d: DocumentView): DocumentView {
-  return { ...d, status: "SOFT_DELETED", lifecycleStatus: "DELETED" };
+  return { ...d, lifecycleStatus: "DELETED" };
+}
+
+async function withIdempotencyKey(
+  request: Request,
+  write: () => Response | Promise<Response>,
+): Promise<Response> {
+  if (!request.headers.get("Idempotency-Key")) {
+    return problem(428, "Clé d'idempotence (Idempotency-Key) obligatoire.");
+  }
+  return write();
 }
 
 type CompletenessRequest = import("@/shared/completeness/completeness").CompletenessRequest;

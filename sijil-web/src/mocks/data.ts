@@ -48,6 +48,7 @@ export function initialDocuments(): DocumentView[] {
       ...document("2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11", "eer", "SENSITIVE", {
         documentNumber: "AB12345",
       }),
+      validityStatus: "TO_VERIFY",
       verification: { status: "TO_VERIFY", detectedType: "PASSPORT" },
       sharedInPortfolio: false,
     },
@@ -68,14 +69,15 @@ export function document(
 ): DocumentView {
   return {
     id,
-    documentType: "CIN",
+    documentTypeRef: { code: "CIN", label: "Carte d'identité nationale" },
     typeVersion: 2,
     domain,
-    status: "ACTIVE",
+    lifecycleStatus: "ACTIVE",
+    validityStatus: "VALID",
     sensitivity,
     currentVersion: 1,
     createdAt: "2026-11-12T09:30:00Z",
-    parties: [{ type: "CUSTOMER", id: "CLI-42", role: "HOLDER" }],
+    parties: [{ kind: "CUSTOMER", id: "CLI-42", role: "HOLDER" }],
     metadata,
     content: { mediaType: "application/pdf", size: 48_213, sha256: "0".repeat(64) },
   };

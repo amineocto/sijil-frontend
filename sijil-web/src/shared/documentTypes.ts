@@ -55,7 +55,7 @@ export function groupByFamily(
 ): FamilyGroup[] {
   const groups = new Map<string, DocumentView[]>();
   for (const document of documents) {
-    const family = types[document.documentType]?.family ?? OTHER;
+    const family = types[document.documentTypeRef.code]?.family ?? OTHER;
     groups.set(family, [...(groups.get(family) ?? []), document]);
   }
   const order = [...Object.keys(FAMILY_LABELS)];

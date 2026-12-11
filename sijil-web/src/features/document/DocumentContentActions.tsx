@@ -18,6 +18,7 @@ import {
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 import { useType } from "@/features/document/documentActionParts";
 import { DOCUMENT_CHANGED, MutationError } from "@/shared/MutationError";
+import { useIdempotencyKey } from "@/shared/idempotency";
 
 export function EditMetadata({
   document,
@@ -30,7 +31,7 @@ export function EditMetadata({
   onDone: () => void;
   onCancel: () => void;
 }) {
-  const type = useType(document.documentType);
+  const type = useType(document.documentTypeRef.code);
   const [values, setValues] = useState(() => toValues(document.metadata));
   const [reason, setReason] = useState("");
   const fields = fieldsOf(type.data?.definition.metadataSchema);
@@ -44,12 +45,17 @@ export function EditMetadata({
     refuse,
     summary: problemSummary,
   } = useRefusedSubmit(Object.keys(local).length);
+  const revision = { metadata: toMetadataPatch(fields, values), reason };
+  const idempotencyKey = useIdempotencyKey(revision);
   const save = useMutation({
     mutationFn: () =>
       call(
-        api.PATCH("/api/documents/{id}", {
-          params: { path: { id: document.id }, header: { "If-Match": etag } },
-          body: { metadata: toMetadataPatch(fields, values), reason },
+        api.POST("/api/documents/{id}/metadata-revisions", {
+          params: {
+            path: { id: document.id },
+            header: { "If-Match": etag, "Idempotency-Key": idempotencyKey },
+          },
+          body: revision,
         }),
       ),
     onSuccess: onDone,
@@ -105,7 +111,7 @@ export function NewVersion({
   onDone: () => void;
   onCancel: () => void;
 }) {
-  const type = useType(document.documentType);
+  const type = useType(document.documentTypeRef.code);
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState(0);
   const idempotencyKeyOfThisFile = useMemo(() => (file ? crypto.randomUUID() : ""), [file]);

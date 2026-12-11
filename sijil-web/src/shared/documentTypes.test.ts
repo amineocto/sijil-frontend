@@ -27,10 +27,16 @@ describe("Dossier : règles d'affichage", () => {
 
   it("groupe par famille dans l'ordre du catalogue, inconnues et sans famille à la fin", () => {
     const docs = [
-      { ...document("a", "eer", "STANDARD", {}), documentType: "LOAN_OFFER" },
-      { ...document("b", "eer", "STANDARD", {}), documentType: "XYZ" },
-      { ...document("c", "eer", "STANDARD", {}), documentType: "CIN" },
-      { ...document("d", "eer", "STANDARD", {}), documentType: "LIBRE" },
+      {
+        ...document("a", "eer", "STANDARD", {}),
+        documentTypeRef: { code: "LOAN_OFFER", label: "LOAN_OFFER" },
+      },
+      { ...document("b", "eer", "STANDARD", {}), documentTypeRef: { code: "XYZ", label: "XYZ" } },
+      { ...document("c", "eer", "STANDARD", {}), documentTypeRef: { code: "CIN", label: "CIN" } },
+      {
+        ...document("d", "eer", "STANDARD", {}),
+        documentTypeRef: { code: "LIBRE", label: "LIBRE" },
+      },
     ];
     const types = {
       LOAN_OFFER: { label: "Offre de prêt", family: "CREDIT" },

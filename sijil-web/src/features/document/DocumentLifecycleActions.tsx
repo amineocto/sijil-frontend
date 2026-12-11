@@ -7,6 +7,7 @@ import { REASON, textProblem } from "@/shared/validation";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 import { DOCUMENT_CHANGED, MutationError } from "@/shared/MutationError";
 import { RestoreForm } from "@/shared/restoration";
+import { useIdempotencyKey } from "@/shared/idempotency";
 
 export function Delete({
   document,
@@ -27,11 +28,15 @@ export function Delete({
     refuse,
     summary: problemSummary,
   } = useRefusedSubmit(reasonProblem ? 1 : 0);
+  const idempotencyKey = useIdempotencyKey(reason);
   const remove = useMutation({
     mutationFn: () =>
       call(
-        api.DELETE("/api/documents/{id}", {
-          params: { path: { id: document.id }, header: { "If-Match": etag } },
+        api.POST("/api/documents/{id}/deletions", {
+          params: {
+            path: { id: document.id },
+            header: { "If-Match": etag, "Idempotency-Key": idempotencyKey },
+          },
           body: { reason },
         }),
       ),

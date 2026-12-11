@@ -179,6 +179,7 @@ export const LIFECYCLE_ICONS: Record<string, LucideIcon> = {
   ACTIVE: CircleCheck,
   TECHNICALLY_REJECTED: CircleX,
   SOFT_DELETED: Trash2,
+  DELETED: Trash2,
   COLD_ARCHIVED: Snowflake,
   RESTORING: Archive,
   TEMPORARILY_ACTIVE: Archive,

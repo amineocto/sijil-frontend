@@ -18,8 +18,6 @@ import {
   holderOf,
   PartyLink,
 } from "@/features/document/DocumentFacts";
-import { typeLabel } from "@/shared/documentTypes";
-import { useTypeIndex } from "@/shared/typeIndex";
 import { DocumentHistory } from "@/features/document/DocumentHistory";
 import { useMetadataLabel } from "@/features/document/metadataLabels";
 import { Preview } from "@/features/document/Preview";
@@ -149,10 +147,9 @@ function Sheet({
   frame: "page" | "drawer";
 }) {
   const session = useSession();
-  const types = useTypeIndex();
-  const metadataLabel = useMetadataLabel(document.documentType);
+  const metadataLabel = useMetadataLabel(document.documentTypeRef.code);
   if (session.isPending) return <LoadingState />;
-  const heading = title ?? typeLabel(document.documentType, types);
+  const heading = title ?? document.documentTypeRef.label;
   const number = documentReference(document.metadata);
   const version = `version ${String(document.currentVersion)}`;
   const tags = (
@@ -160,7 +157,7 @@ function Sheet({
       <span className="text-sm text-gray-700">
         {number ? `${number} · ${version}` : `Version ${String(document.currentVersion)}`}
       </span>
-      <DocumentStateTag status={document.status} />
+      <DocumentStateTag status={document.lifecycleStatus} />
       <Tag>
         <CodeIcon icons={SENSITIVITY_ICONS} code={document.sensitivity} />
         {SENSITIVITY_LABELS[document.sensitivity]}
@@ -175,8 +172,8 @@ function Sheet({
       {document.verification && (
         <Notice tone="warning" title="Type à vérifier" role="status">
           {document.verification.detectedType
-            ? `Les traitements ont détecté un document de type ${document.verification.detectedType}, et non ${document.documentType}.`
-            : `Les traitements n'ont reconnu aucun type de document dans ce contenu : rien ne confirme qu'il s'agit d'un document de type ${document.documentType}.`}{" "}
+            ? `Les traitements ont détecté un document de type ${document.verification.detectedType}, et non ${document.documentTypeRef.code}.`
+            : `Les traitements n'ont reconnu aucun type de document dans ce contenu : rien ne confirme qu'il s'agit d'un document de type ${document.documentTypeRef.code}.`}{" "}
           Le parcours doit vérifier le type, et le corriger s&apos;il le faut.
         </Notice>
       )}

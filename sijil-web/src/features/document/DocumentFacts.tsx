@@ -1,6 +1,4 @@
 import { folderPath } from "@/shared/paths";
-import { typeLabel } from "@/shared/documentTypes";
-import { useTypeIndex } from "@/shared/typeIndex";
 import { useDomainLabel } from "@/shared/domains";
 import { formatDate, formatSize, PARTY_ROLE_LABELS, PARTY_TYPE_LABELS } from "@/shared/labels";
 import type { DocumentView, Party } from "@/shared/types";
@@ -9,7 +7,7 @@ import { KeyValues, Section } from "@/shared/ui/page";
 import { formatLabel } from "@/shared/validation";
 
 export function partyName(party: Party): string {
-  return `${PARTY_TYPE_LABELS[party.type] ?? party.type} ${party.id}`;
+  return `${PARTY_TYPE_LABELS[party.kind] ?? party.kind} ${party.id}`;
 }
 
 export function holderOf(document: DocumentView): Party | undefined {
@@ -17,7 +15,7 @@ export function holderOf(document: DocumentView): Party | undefined {
 }
 
 export function PartyLink({ party }: { party: Party }) {
-  return <TextLink to={folderPath(party.type, party.id)}>{partyName(party)}</TextLink>;
+  return <TextLink to={folderPath(party.kind, party.id)}>{partyName(party)}</TextLink>;
 }
 
 export function DocumentParties({ document }: { document: DocumentView }) {
@@ -26,7 +24,7 @@ export function DocumentParties({ document }: { document: DocumentView }) {
       <ul className="flex flex-col gap-2 text-sm text-gray-900">
         {document.parties.map((p) => (
           <li
-            key={`${p.type}-${p.id}-${p.role}`}
+            key={`${p.kind}-${p.id}-${p.role}`}
             className="flex items-center justify-between gap-3"
           >
             <PartyLink party={p} />
@@ -39,7 +37,6 @@ export function DocumentParties({ document }: { document: DocumentView }) {
 }
 
 export function DocumentRecord({ document }: { document: DocumentView }) {
-  const types = useTypeIndex();
   const domainLabel = useDomainLabel();
   return (
     <Section title="Conservation et traçabilité">
@@ -47,7 +44,7 @@ export function DocumentRecord({ document }: { document: DocumentView }) {
         items={[
           [
             "Type",
-            `${typeLabel(document.documentType, types)}, version ${String(document.typeVersion)} du type`,
+            `${document.documentTypeRef.label}, version ${String(document.typeVersion)} du type`,
           ],
           ["Parcours", domainLabel(document.domain)],
           ["Déposé le", formatDate(document.createdAt)],
@@ -61,7 +58,7 @@ export function DocumentRecord({ document }: { document: DocumentView }) {
         <div className="mt-3">
           <KeyValues
             items={[
-              ["Code du type", document.documentType],
+              ["Code du type", document.documentTypeRef.code],
               [
                 "Format",
                 `${formatLabel(document.content.mediaType)}, ${formatSize(document.content.size)}`,

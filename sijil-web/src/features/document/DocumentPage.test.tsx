@@ -69,10 +69,9 @@ describe("Fiche document", () => {
     const metadata = await screen.findByRole("table", { name: "Métadonnées" });
     expect(metadata).toHaveTextContent("AB12345");
     expect(screen.getByText("Type à vérifier")).toBeInTheDocument();
-    expect(await screen.findByTitle("Aperçu du document CIN")).toHaveAttribute(
-      "src",
-      "blob:apercu",
-    );
+    expect(
+      await screen.findByTitle("Aperçu du document Carte d'identité nationale"),
+    ).toHaveAttribute("src", "blob:apercu");
     expect(screen.getByRole("status")).toHaveTextContent("PASSPORT");
     expect(await seriousViolations(container)).toEqual([]);
 
@@ -183,7 +182,7 @@ describe("Fiche document", () => {
     });
 
     server.use(
-      http.patch("/api/documents/:id", () =>
+      http.post("/api/documents/:id/metadata-revisions", () =>
         HttpResponse.json({ title: "Périmé", status: 412 }, { status: 412 }),
       ),
     );
@@ -199,7 +198,7 @@ describe("Fiche document", () => {
     server.use(
       http.get("/api/deleted-documents/:id", ({ params }) =>
         HttpResponse.json(
-          { id: params["id"], status: "SOFT_DELETED" },
+          { id: params["id"], lifecycleStatus: "DELETED" },
           { headers: { ETag: '"etag-de-la-fiche-supprimee"' } },
         ),
       ),
@@ -226,11 +225,11 @@ describe("Fiche document", () => {
   it("contrôle motifs, métadonnées et fichier avant tout envoi", async () => {
     let writes = 0;
     server.use(
-      http.patch("/api/documents/:id", () => {
+      http.post("/api/documents/:id/metadata-revisions", () => {
         writes++;
         return HttpResponse.json({}, { status: 500 });
       }),
-      http.delete("/api/documents/:id", () => {
+      http.post("/api/documents/:id/deletions", () => {
         writes++;
         return HttpResponse.json({}, { status: 500 });
       }),

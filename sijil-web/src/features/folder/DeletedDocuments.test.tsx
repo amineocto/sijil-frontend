@@ -60,7 +60,7 @@ describe("Documents supprimés d'un dossier", () => {
     server.use(
       http.get("/api/deleted-documents/:id", ({ params }) =>
         HttpResponse.json(
-          { id: params["id"], status: "SOFT_DELETED", lifecycleStatus: "DELETED" },
+          { id: params["id"], lifecycleStatus: "DELETED" },
           { headers: { ETag: SERVER_ETAG } },
         ),
       ),

@@ -2,19 +2,27 @@ export type PartyType = "CUSTOMER" | "PERSON" | "ACCOUNT";
 export type PartyRole =
   "HOLDER" | "CO_HOLDER" | "GUARANTOR" | "PROXY" | "LEGAL_REPRESENTATIVE" | "OTHER";
 
+export type LifecycleStatus = "ACTIVE" | "DELETED";
+export type ValidityStatus = "VALID" | "EXPIRED" | "TO_VERIFY" | "REJECTED";
+
 export interface Party {
-  type: PartyType;
+  kind: PartyType;
   id: string;
   role: PartyRole;
 }
 
+export interface DocumentTypeRef {
+  code: string;
+  label: string;
+}
+
 export interface DocumentView {
   id: string;
-  documentType: string;
+  documentTypeRef: DocumentTypeRef;
   typeVersion: number;
   domain: string;
-  status: string;
-  lifecycleStatus?: "ACTIVE" | "DELETED";
+  lifecycleStatus: LifecycleStatus;
+  validityStatus: ValidityStatus;
   sensitivity: "STANDARD" | "SENSITIVE" | "RESTRICTED";
   currentVersion: number;
   createdAt: string;
@@ -27,11 +35,12 @@ export interface DocumentView {
 
 export interface FullTextItem {
   id: string;
-  type: { code: string; label: string };
-  parties?: { kind: PartyType; externalId: string; role: string }[];
+  documentType: DocumentTypeRef;
+  parties?: { kind: PartyType; id: string; role: string }[];
   createdAt: string;
   expiresAt?: string | null;
-  status?: "VALID" | "EXPIRED" | "TO_VERIFY" | "REJECTED";
+  lifecycleStatus?: LifecycleStatus;
+  validityStatus?: ValidityStatus;
   sensitivity: string;
   version?: number;
   source: { system: string; sijilId?: string };
@@ -78,7 +87,6 @@ export interface Items<T> {
 export interface Reception {
   id: string;
   status: string;
-  lifecycleStatus?: "ACTIVE" | "DELETED";
   lastVersion: number;
   pendingVersion: boolean;
   revision: number;

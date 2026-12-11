@@ -41,6 +41,59 @@ describe("Actions sur un document", () => {
     expect(await screen.findByText("Nouvelle version enregistrée.")).toBeVisible();
   });
 
+  it("révise les métadonnées par POST, et garde la clé d'idempotence au nouvel essai", async () => {
+    const attempts: { ifMatch: string | null; key: string | null }[] = [];
+    server.use(
+      http.post("/api/documents/:id/metadata-revisions", ({ request }) => {
+        attempts.push({
+          ifMatch: request.headers.get("If-Match"),
+          key: request.headers.get("Idempotency-Key"),
+        });
+        return attempts.length === 1
+          ? HttpResponse.json({ title: "Indisponible", status: 502 }, { status: 502 })
+          : HttpResponse.json({ documentId: "x", metadataRevision: 2, revision: 2 });
+      }),
+    );
+    renderAt(OWN);
+    const user = userEvent.setup();
+    const form = await openMetadataForm(user);
+    await within(form).findByRole("textbox", { name: /Numéro/ });
+    await user.type(within(form).getByRole("textbox", { name: /Motif/ }), "Correction de saisie");
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+    await within(form).findByText("Échec");
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+
+    expect(await screen.findByText("Métadonnées enregistrées.")).toBeVisible();
+    expect(attempts).toHaveLength(2);
+    expect(attempts[0]?.ifMatch).toBe('"v1"');
+    expect(attempts[0]?.key).toMatch(/.{8,}/);
+    expect(attempts[1]?.key).toBe(attempts[0]?.key);
+  });
+
+  it("supprime par POST, avec la révision lue et une clé d'idempotence", async () => {
+    let sent: { ifMatch: string | null; key: string | null; body: unknown } | undefined;
+    server.use(
+      http.post("/api/documents/:id/deletions", async ({ request }) => {
+        sent = {
+          ifMatch: request.headers.get("If-Match"),
+          key: request.headers.get("Idempotency-Key"),
+          body: await request.json(),
+        };
+        return HttpResponse.json({ documentId: "x", status: "SOFT_DELETED", revision: 2 });
+      }),
+    );
+    renderAt(OWN);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Supprimer" }));
+    await user.type(screen.getByRole("textbox", { name: /Motif de la suppression/ }), "Doublon");
+    await user.click(screen.getByRole("button", { name: "Confirmer la suppression" }));
+
+    await waitFor(() => {
+      expect(sent).toMatchObject({ ifMatch: '"v1"', body: { reason: "Doublon" } });
+    });
+    expect(sent?.key).toMatch(/.{8,}/);
+  });
+
   it.each([
     ["Modifier les métadonnées", "Modifier les métadonnées"],
     ["Nouvelle version", "Nouvelle version"],
@@ -59,7 +112,7 @@ describe("Actions sur un document", () => {
   it("envoie à null une métadonnée vidée", async () => {
     let sent: unknown;
     server.use(
-      http.patch("/api/documents/:id", async ({ request }) => {
+      http.post("/api/documents/:id/metadata-revisions", async ({ request }) => {
         sent = await request.json();
         return HttpResponse.json({});
       }),
@@ -85,7 +138,7 @@ describe("Actions sur un document", () => {
           { status: 502, headers: { "X-Correlation-Id": "corr-type" } },
         ),
       ),
-      http.patch("/api/documents/:id", () => {
+      http.post("/api/documents/:id/metadata-revisions", () => {
         writes++;
         return HttpResponse.json({});
       }),

@@ -90,7 +90,7 @@ function Form({ type }: { type: TypeVersion }) {
           params: { header: { "Idempotency-Key": key } },
           body: {
             uploadSession: session,
-            parties: [{ type: input.partyType, id: input.partyId.trim(), role: "HOLDER" }],
+            parties: [{ kind: input.partyType, id: input.partyId.trim(), role: "HOLDER" }],
             metadata: toMetadata(fields, input.values),
           },
         }),

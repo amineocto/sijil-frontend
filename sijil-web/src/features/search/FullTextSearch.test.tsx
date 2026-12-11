@@ -104,7 +104,7 @@ describe("Recherche globale", () => {
     const cursors: (string | null)[] = [];
     const item = (n: number) => ({
       id: `v360-${String(n)}`,
-      type: { code: "CIN", label: `CIN ${String(n)}` },
+      documentType: { code: "CIN", label: `CIN ${String(n)}` },
       createdAt: "2026-11-20T08:00:00Z",
       sensitivity: "SENSITIVE",
       source: { system: "SIJIL", sijilId: `doc-${String(n)}` },
@@ -138,7 +138,7 @@ describe("Recherche globale", () => {
     let failNext = true;
     const item = (n: number) => ({
       id: `v360-${String(n)}`,
-      type: { code: "CIN", label: `CIN ${String(n)}` },
+      documentType: { code: "CIN", label: `CIN ${String(n)}` },
       createdAt: "2026-11-20T08:00:00Z",
       sensitivity: "SENSITIVE",
       source: { system: "SIJIL", sijilId: `doc-${String(n)}` },

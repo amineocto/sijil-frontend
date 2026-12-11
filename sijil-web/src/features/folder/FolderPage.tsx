@@ -4,7 +4,7 @@ import { EmptyState } from "@/shared/ui/states";
 import { DocumentDrawer } from "@/features/folder/DocumentDrawer";
 import { countLabel, useFolderDocuments } from "@/features/folder/folderDocuments";
 import { FolderCompleteness } from "@/features/folder/FolderCompleteness";
-import { typeLabel, validity } from "@/shared/documentTypes";
+import { validity } from "@/shared/documentTypes";
 import { folderPath, partyTypeOf } from "@/shared/paths";
 import { rememberFolder } from "@/shared/recentFolders";
 import { useTypeIndex } from "@/shared/typeIndex";
@@ -154,7 +154,7 @@ function Folder({
       {opened && (
         <DocumentDrawer
           id={opened}
-          title={openedDocument ? typeLabel(openedDocument.documentType, types) : "Document"}
+          title={openedDocument ? openedDocument.documentTypeRef.label : "Document"}
           onClose={() => {
             setSelection({});
           }}

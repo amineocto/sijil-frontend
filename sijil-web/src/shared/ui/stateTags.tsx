@@ -17,6 +17,7 @@ export const DOCUMENT_STATES: Record<string, StateLook> = Object.fromEntries([
   lifecycle("ACTIVE", "Actif", "success"),
   lifecycle("TECHNICALLY_REJECTED", "Rejeté au contrôle", "danger"),
   lifecycle("SOFT_DELETED", "Supprimé", "danger"),
+  lifecycle("DELETED", "Supprimé", "danger"),
   lifecycle("COLD_ARCHIVED", "Archivé", "default"),
   lifecycle("RESTORING", "Restauration en cours", "info"),
   lifecycle("TEMPORARILY_ACTIVE", "Restauré pour un temps", "info"),

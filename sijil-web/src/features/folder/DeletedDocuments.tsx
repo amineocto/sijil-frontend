@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { Miniature, reference } from "@/features/folder/FolderPieces";
 import { api, call } from "@/shared/api";
-import { typeLabel, type TypeInfo } from "@/shared/documentTypes";
+import type { TypeInfo } from "@/shared/documentTypes";
 import { formatDate } from "@/shared/labels";
 import { QueryState } from "@/shared/QueryState";
 import { RestoreForm } from "@/shared/restoration";
@@ -44,8 +44,8 @@ export function DeletedDocuments({
   useEffect(() => {
     if (restored) confirmation.current?.focus();
   }, [restored]);
-  const label = (d: DocumentView) => `${typeLabel(d.documentType, types)} (${reference(d)})`;
-  const familyOf = (d: DocumentView) => types[d.documentType]?.family ?? "AUTRES";
+  const label = (d: DocumentView) => `${d.documentTypeRef.label} (${reference(d)})`;
+  const familyOf = (d: DocumentView) => types[d.documentTypeRef.code]?.family ?? "AUTRES";
   const restoreButton = (d: DocumentView) => (
     <Button
       variant="secondary"
@@ -60,10 +60,10 @@ export function DeletedDocuments({
   );
   const name = (d: DocumentView) => (
     <div className="flex items-center gap-3">
-      <Miniature code={d.documentType} family={familyOf(d)} />
+      <Miniature code={d.documentTypeRef.code} family={familyOf(d)} />
       <div className="flex min-w-0 flex-col gap-0.5">
         <span id={`deleted-${d.id}`} className="font-semibold text-gray-900">
-          {typeLabel(d.documentType, types)}
+          {d.documentTypeRef.label}
         </span>
         <span className="text-xs text-gray-600">{reference(d)}</span>
       </div>
@@ -108,7 +108,7 @@ export function DeletedDocuments({
                   header: "Déposé le",
                   cell: (d) => <span className="text-gray-700">{formatDate(d.createdAt)}</span>,
                 },
-                { header: "Statut", cell: (d) => <DocumentStateTag status={d.status} /> },
+                { header: "Statut", cell: (d) => <DocumentStateTag status={d.lifecycleStatus} /> },
                 { header: "Action", cell: restoreButton, align: "end" },
               ]}
               mobile={(d) => (
@@ -116,7 +116,7 @@ export function DeletedDocuments({
                   {name(d)}
                   <span className="text-sm text-gray-600">Déposé le {formatDate(d.createdAt)}</span>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <DocumentStateTag status={d.status} />
+                    <DocumentStateTag status={d.lifecycleStatus} />
                     {restoreButton(d)}
                   </div>
                 </div>

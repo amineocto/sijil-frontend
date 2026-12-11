@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import {
   FAMILY_LABELS,
   familyLabel,
-  typeLabel,
   validity,
   type TypeInfo,
   type Validity,
@@ -38,7 +37,7 @@ export function Pieces({
   const [family, setFamily] = useState("");
   const [state, setState] = useState("");
   const today = useMemo(() => new Date(), []);
-  const familyOf = (d: DocumentView) => types[d.documentType]?.family ?? "AUTRES";
+  const familyOf = (d: DocumentView) => types[d.documentTypeRef.code]?.family ?? "AUTRES";
   const families = [...new Set(documents.map(familyOf))];
   const rows = documents
     .filter((d) => !family || familyOf(d) === family)
@@ -47,8 +46,8 @@ export function Pieces({
       const needle = text.trim().toLowerCase();
       return (
         !needle ||
-        typeLabel(d.documentType, types).toLowerCase().includes(needle) ||
-        d.documentType.toLowerCase().includes(needle) ||
+        d.documentTypeRef.label.toLowerCase().includes(needle) ||
+        d.documentTypeRef.code.toLowerCase().includes(needle) ||
         (documentReference(d.metadata)?.toLowerCase().includes(needle) ?? false)
       );
     })
@@ -63,7 +62,7 @@ export function Pieces({
       }}
       className={`rounded-sm text-start font-semibold text-gray-900 hover:text-orange-700 hover:underline ${FOCUS_RING}`}
     >
-      {typeLabel(d.documentType, types)}
+      {d.documentTypeRef.label}
     </button>
   );
 
@@ -125,7 +124,7 @@ export function Pieces({
           header: "Document",
           cell: (d) => (
             <div className="flex items-center gap-3">
-              <Miniature code={d.documentType} family={familyOf(d)} />
+              <Miniature code={d.documentTypeRef.code} family={familyOf(d)} />
               <div className="flex min-w-0 flex-col gap-0.5">
                 {open(d)}
                 <span className="text-xs text-gray-600">{reference(d)}</span>
@@ -161,7 +160,7 @@ export function Pieces({
       ]}
       mobile={(d) => (
         <div className="flex gap-3">
-          <Miniature code={d.documentType} family={familyOf(d)} />
+          <Miniature code={d.documentTypeRef.code} family={familyOf(d)} />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             {open(d)}
             <span className="text-sm text-gray-600">
@@ -200,7 +199,7 @@ export function reference(d: DocumentView): string {
 function States({ document, otherDomain }: { document: DocumentView; otherDomain: boolean }) {
   return (
     <span className="flex flex-wrap gap-1.5">
-      <DocumentStateTag status={document.status} />
+      <DocumentStateTag status={document.lifecycleStatus} />
       {document.verification && <Tag variant="warning">Type à vérifier</Tag>}
       {otherDomain && <Tag>Autre parcours</Tag>}
     </span>

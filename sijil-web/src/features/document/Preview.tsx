@@ -95,7 +95,7 @@ export function Preview({
       return (
         <img
           src={preview.data.url}
-          alt={`Aperçu du document ${document.documentType}`}
+          alt={`Aperçu du document ${document.documentTypeRef.label}`}
           className="max-w-3xl rounded-lg border border-gray-200"
         />
       );
@@ -103,7 +103,7 @@ export function Preview({
     return type === "application/pdf" ? (
       <iframe
         src={preview.data.url}
-        title={`Aperçu du document ${document.documentType}`}
+        title={`Aperçu du document ${document.documentTypeRef.label}`}
         className="h-[70vh] w-full rounded-lg border border-gray-200"
       />
     ) : (
