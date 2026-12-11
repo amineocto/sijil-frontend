@@ -16,7 +16,7 @@ workspace-ged/
 |---|---|
 | `sijil-web/` | L'application React (Vite, TypeScript strict, TanStack Query, React Router, règles de saisie dans `shared/validation`) |
 | `vendor/` | Paquet `@awb/ui` construit depuis le dépôt de la banque, **jamais versionné** (ADR 0037, B-032) |
-| `contracts/admin-channel.yaml` | Copie du contrat du BFF ; la source est `sijil-kit/contracts/admin-channel.yaml` |
+| `contracts/admin-channel.yaml` | Copie du contrat du BFF ; la source est `sijil-kit/project/contracts/admin-channel.yaml` |
 | `docs/` | Documentation du front : architecture, socle commun, ADR propres au front |
 
 ## Prérequis

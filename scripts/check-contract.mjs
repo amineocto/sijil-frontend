@@ -1,15 +1,21 @@
 // Vérifie que la copie du contrat du BFF (contracts/admin-channel.yaml) est celle du dépôt backend.
 // Le backend sijil-kit reste la source du contrat ; ce dépôt en garde une copie pour générer le
-// client (npm run api -w sijil-web). Sans dépôt backend voisin, le contrôle est sauté.
+// client (npm run api -w sijil-web). Sans dépôt backend voisin, le contrôle est sauté ; avec le
+// dépôt mais sans le fichier, il échoue, pour qu'un chemin faux ne passe pas inaperçu.
 import { existsSync, readFileSync, copyFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const local = resolve("contracts/admin-channel.yaml");
-const backend = resolve(process.env.SIJIL_KIT_DIR ?? "../sijil-kit", "contracts/admin-channel.yaml");
+const backendDir = resolve(process.env.SIJIL_KIT_DIR ?? "../sijil-kit/project");
+const backend = resolve(backendDir, "contracts/admin-channel.yaml");
 
-if (!existsSync(backend)) {
-  console.log(`Contrat du backend introuvable (${backend}) : contrôle sauté.`);
+if (!existsSync(backendDir)) {
+  console.log(`Dépôt backend introuvable (${backendDir}) : contrôle sauté.`);
   process.exit(0);
+}
+if (!existsSync(backend)) {
+  console.error(`Contrat du backend introuvable dans ${backendDir} : chemin à corriger.`);
+  process.exit(1);
 }
 if (process.argv.includes("--sync")) {
   copyFileSync(backend, local);
