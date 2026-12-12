@@ -39,12 +39,16 @@ describe("Échec d'une écriture", () => {
       await screen.findByRole("combobox", { name: /Type de document/ }),
       await screen.findByRole("option", { name: "Carte d'identité nationale" }),
     );
-    await user.type(await screen.findByRole("textbox", { name: /Numéro/ }), "EE123456");
-    await user.type(screen.getByRole("textbox", { name: /Identifiant du titulaire/ }), "CLI-42");
+    await user.click(screen.getByRole("button", { name: "Suivant" }));
+    await screen.findByRole("heading", { name: /Étape 2 sur 4/ });
     const input = document.querySelector<HTMLInputElement>('input[type="file"]');
     if (!input) throw new Error("champ fichier absent");
     await user.upload(input, new File(["%PDF-1.7 cin"], "cin.pdf", { type: "application/pdf" }));
-    await user.click(screen.getByRole("button", { name: "Déposer" }));
+    await user.click(screen.getByRole("button", { name: "Suivant" }));
+    await user.type(await screen.findByRole("textbox", { name: /Numéro/ }), "EE123456");
+    await user.type(screen.getByRole("textbox", { name: /Identifiant du titulaire/ }), "CLI-42");
+    await user.click(screen.getByRole("button", { name: "Suivant" }));
+    await user.click(await screen.findByRole("button", { name: "Déposer" }));
     await expectReference();
   });
 
