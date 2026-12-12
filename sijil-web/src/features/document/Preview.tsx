@@ -5,6 +5,7 @@ import { networkError } from "@/shared/http/ApiError";
 import { accessHeaders, type Access } from "@/shared/access";
 import type { DocumentView } from "@/shared/types";
 import { Button, Muted } from "@/shared/ui";
+import { recognisedContent } from "@/features/document/previewContent";
 
 const PICTURES = ["image/png", "image/jpeg"];
 const VIEWABLE = ["application/pdf", ...PICTURES];
@@ -49,7 +50,7 @@ async function fetchPreview(
     throw new PreviewError(0);
   }
   if (!response.ok) throw new PreviewError(response.status);
-  const blob = await response.blob();
+  const blob = await recognisedContent(await response.blob());
   signal.throwIfAborted();
   return { url: URL.createObjectURL(blob), type: blob.type };
 }

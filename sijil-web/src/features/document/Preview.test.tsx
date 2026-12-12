@@ -9,7 +9,19 @@ import { server } from "@/test/setup";
 const own = initialDocuments()[0] as DocumentView;
 const OWN = `/documents/${own.id}`;
 
-const createObjectURL = vi.fn(() => "blob:apercu");
+const createObjectURL = vi.fn<(blob: Blob) => string>(() => "blob:apercu");
+
+function previewAnswers(body: string, contentType: string) {
+  server.use(
+    http.get("/api/documents/:id/preview", () =>
+      HttpResponse.text(body, { headers: { "Content-Type": contentType } }),
+    ),
+  );
+}
+
+function shownBlob(): Blob | undefined {
+  return createObjectURL.mock.calls.at(-1)?.[0];
+}
 
 beforeEach(() => {
   createObjectURL.mockClear();
@@ -82,5 +94,38 @@ describe("Aperçu d'un document", () => {
     await delay(400);
 
     expect(createObjectURL).not.toHaveBeenCalled();
+  });
+
+  it("n'affiche jamais dans la page un contenu annoncé PDF qui n'en est pas un", async () => {
+    previewAnswers("<html><script>parent.piege = true</script></html>", "application/pdf");
+    renderAt(OWN);
+
+    expect(await screen.findByRole("link", { name: "Enregistrer le fichier" })).toBeVisible();
+    expect(screen.queryByTitle(/Aperçu du document/)).not.toBeInTheDocument();
+    expect(shownBlob()?.type).toBe("application/octet-stream");
+  });
+
+  it("montre un PDF reconnu à ses premiers octets, typé PDF quel que soit l'en-tête reçu", async () => {
+    previewAnswers("%PDF-1.7 contenu", "text/html");
+    renderAt(OWN);
+
+    expect(await screen.findByTitle(/Aperçu du document/)).toBeInTheDocument();
+    expect(shownBlob()?.type).toBe("application/pdf");
+  });
+
+  it("n'affiche en image qu'une image reconnue à ses premiers octets", async () => {
+    server.use(
+      http.get(`/api/documents/${own.id}`, () =>
+        HttpResponse.json(
+          { ...own, content: { ...own.content, mediaType: "image/png" } },
+          { headers: { ETag: '"v1"' } },
+        ),
+      ),
+    );
+    previewAnswers("<svg onload='parent.piege = true'/>", "image/png");
+    renderAt(OWN);
+
+    expect(await screen.findByRole("link", { name: "Enregistrer le fichier" })).toBeVisible();
+    expect(screen.queryByRole("img", { name: /Aperçu/ })).not.toBeInTheDocument();
   });
 });
