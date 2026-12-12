@@ -92,7 +92,10 @@ export function TypesListPage() {
       }
     >
       <Panel className="p-4">
-        <search aria-label="Filtres" className="grid items-start gap-4 md:grid-cols-[2fr_1fr_1fr]">
+        <search
+          aria-label="Filtres"
+          className="grid grid-cols-2 items-start gap-4 md:grid-cols-[2fr_1fr_1fr] [&>:first-child]:col-span-2 md:[&>:first-child]:col-span-1"
+        >
           <TextField
             type="search"
             label="Recherche (libellé ou code)"

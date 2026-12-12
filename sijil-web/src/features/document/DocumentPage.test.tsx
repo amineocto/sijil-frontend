@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { initialDocuments, READER } from "@/mocks/data";
@@ -13,6 +13,11 @@ beforeEach(() => {
   URL.createObjectURL = vi.fn(() => "blob:apercu");
   URL.revokeObjectURL = vi.fn();
 });
+
+function cleanupAndSwitchToBreakGlass() {
+  cleanup();
+  stub.session = { ...READER, roles: ["sijil-reader", "sijil-break-glass"] };
+}
 
 describe("Fiche document", () => {
   it("dit qu'aucun type n'a été reconnu quand la détection ne nomme aucun type", async () => {
@@ -129,6 +134,25 @@ describe("Fiche document", () => {
 
     expect(await screen.findByRole("table", { name: "Métadonnées" })).toHaveTextContent("CD67890");
     expect(screen.queryByRole("button", { name: "Supprimer" })).not.toBeInTheDocument();
+  });
+
+  it("dit quel motif d'accès est exigé : la finalité seule, ou l'un des deux au bris de glace", async () => {
+    renderAt(OTHER);
+    const purpose = await screen.findByRole("textbox", { name: /Finalité/ });
+    expect(purpose).toBeRequired();
+    cleanupAndSwitchToBreakGlass();
+    renderAt(OTHER);
+    const group = await screen.findByRole("group", { name: /Au moins un des deux motifs/ });
+    const both = within(group).getAllByRole("textbox");
+    expect(both).toHaveLength(2);
+    expect(both.every((field) => !(field as HTMLTextAreaElement).required)).toBe(true);
+    expect(within(group).getByText(/Exigée pour un document d'un autre parcours/)).toBeVisible();
+    expect(within(group).getByText(/Exigé pour un document restreint/)).toBeVisible();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Consulter avec ce motif" }));
+    expect(
+      screen.getByText("Indiquez la finalité, le motif de bris de glace, ou les deux"),
+    ).toBeVisible();
   });
 
   it("dit qu'un document reste introuvable après un motif, au lieu de redemander le motif", async () => {

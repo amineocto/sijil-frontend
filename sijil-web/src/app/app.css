@@ -99,6 +99,10 @@ body {
   outline-offset: 2px;
 }
 
+[role="search"] input:focus-visible {
+  outline: none;
+}
+
 @layer base {
   button:not(:disabled),
   [role="tab"],

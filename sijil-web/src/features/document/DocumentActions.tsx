@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { DocumentView } from "@/shared/types";
 import { Button, Heading, Notice } from "@/shared/ui";
+import { BUTTON_ROW } from "@/shared/ui/focus";
 import { EditMetadata, NewVersion } from "@/features/document/DocumentContentActions";
 import { Delete, Restore } from "@/features/document/DocumentLifecycleActions";
 
@@ -44,7 +45,7 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
   return (
     <div className="flex flex-col gap-4">
       <Heading level={3}>Actions</Heading>
-      <div role="group" aria-label="Modifier le document" className="flex flex-wrap gap-3">
+      <div role="group" aria-label="Modifier le document" className={BUTTON_ROW}>
         <Button
           variant="secondary"
           onClick={() => {
@@ -88,7 +89,7 @@ export function DocumentActions({ document, etag }: { document: DocumentView; et
         />
       )}
       {mode !== "delete" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
+        <div className="grid gap-3 border-t border-gray-100 pt-4 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
           <p className="text-sm text-gray-600">
             Suppression logique, avec un motif : le document reste restaurable.
           </p>

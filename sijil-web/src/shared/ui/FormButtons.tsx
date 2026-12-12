@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "@/shared/ui/Button";
+import { BUTTON_ROW } from "@/shared/ui/focus";
 
 export function FormButtons({
   children,
@@ -9,7 +10,7 @@ export function FormButtons({
   onCancel?: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className={BUTTON_ROW}>
       {children}
       {onCancel && (
         <Button variant="secondary" onClick={onCancel}>

@@ -9,7 +9,7 @@ import { displayValue } from "@/shared/metadata";
 import { SENSITIVITY_LABELS } from "@/shared/labels";
 import { documentReference } from "@/shared/reference";
 import { QueryState } from "@/shared/QueryState";
-import { canContribute, useSession } from "@/shared/session";
+import { canBreakGlass, canContribute, useSession } from "@/shared/session";
 import type { DocumentView } from "@/shared/types";
 import { DocumentActions } from "@/features/document/DocumentActions";
 import {
@@ -44,11 +44,12 @@ export function DocumentSheet({
   const [access, setAccess] = useState<Access>({});
   const [draft, setDraft] = useState<Access>({});
   const [accessChecked, setAccessChecked] = useState(false);
+  const breakGlass = canBreakGlass(useSession().data);
   const {
     container: formRef,
     refuse,
     summary: problemSummary,
-  } = useRefusedSubmit(accessProblem(draft) ? 1 : 0);
+  } = useRefusedSubmit(accessProblem(draft, breakGlass) ? 1 : 0);
   const document = useQuery({
     queryKey: ["document", id, access],
     queryFn: () =>
@@ -96,14 +97,14 @@ export function DocumentSheet({
             onSubmit={(event) => {
               event.preventDefault();
               setAccessChecked(true);
-              if (!accessProblem(draft)) setAccess(draft);
+              if (!accessProblem(draft, breakGlass)) setAccess(draft);
               else refuse();
             }}
           >
             <AccessFields
               value={draft}
               onChange={setDraft}
-              error={accessChecked ? accessProblem(draft) : undefined}
+              error={accessChecked ? accessProblem(draft, breakGlass) : undefined}
             />
             {problemSummary}
             <div>

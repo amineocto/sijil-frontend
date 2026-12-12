@@ -72,8 +72,8 @@ export function Pieces({
       rows={rows}
       rowKey={(d) => d.id}
       toolbar={
-        <div className="grid gap-3 sm:grid-cols-3 lg:flex lg:items-center">
-          <div className="sm:col-span-3 lg:w-80">
+        <div className="grid grid-cols-2 gap-3 lg:flex lg:items-center">
+          <div className="col-span-2 lg:w-80">
             <TextField
               label="Rechercher une pièce"
               hideLabel
@@ -114,7 +114,7 @@ export function Pieces({
               }}
             />
           </div>
-          <p className="text-sm text-gray-600 lg:ms-auto" role="status">
+          <p className="col-span-2 text-sm text-gray-600 lg:ms-auto" role="status">
             {rows.length} sur {documents.length}
           </p>
         </div>

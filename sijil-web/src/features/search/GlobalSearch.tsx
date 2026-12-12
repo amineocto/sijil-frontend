@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { SearchIcon } from "@/shared/ui/icons";
 import { IconButton } from "@/shared/ui/IconButton";
+import { SEARCH_FIELD_FOCUS } from "@/shared/ui/focus";
 
 export const GLOBAL_SEARCH_PATH = "/recherche/plein-texte";
 const MIN_SEARCH_LENGTH = 2;
@@ -37,7 +38,7 @@ function SearchForm({
       role="search"
       aria-label="Rechercher dans Sijil"
       data-tour={tour}
-      className={`relative flex h-11 items-center rounded-xl border border-gray-300 bg-white shadow-xs focus-within:border-orange-700 focus-within:ring-2 focus-within:ring-orange-700 ${className ?? ""}`}
+      className={`relative flex h-11 items-center rounded-xl border border-gray-300 bg-white shadow-xs ${SEARCH_FIELD_FOCUS} ${className ?? ""}`}
       onSubmit={(event) => {
         event.preventDefault();
         const q = text.trim();
