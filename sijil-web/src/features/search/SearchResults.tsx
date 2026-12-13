@@ -12,14 +12,6 @@ import { LoadMore } from "@/shared/ui";
 
 type Party = FullTextItem["parties"][number];
 
-function partyId(party: Party): string {
-  return party.id ?? party.externalId;
-}
-
-function typeOf(item: FullTextItem) {
-  return item.documentType ?? item.type;
-}
-
 interface SearchResultsProps {
   text: string;
   pages: FullTextPage[];
@@ -62,7 +54,7 @@ export function SearchResults({
       {folders.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {folders.map((p) => (
-            <li key={`${p.kind}-${partyId(p)}`}>
+            <li key={`${p.kind}-${p.id}`}>
               <FolderShortcut party={p} />
             </li>
           ))}
@@ -97,7 +89,7 @@ export function SearchResults({
 }
 
 function DocumentCell({ item: d }: { item: FullTextItem }) {
-  const type = typeOf(d);
+  const type = d.documentType;
   return (
     <span className="flex items-center gap-3">
       <span
@@ -133,14 +125,14 @@ function countLabel(count: number, atLeast: boolean): string {
 }
 
 function partyName(party: Party): string {
-  return `${PARTY_TYPE_LABELS[party.kind] ?? party.kind} ${partyId(party)}`;
+  return `${PARTY_TYPE_LABELS[party.kind] ?? party.kind} ${party.id}`;
 }
 
 function matchingParties(items: FullTextItem[], text: string): Party[] {
   const needle = text.trim().toLowerCase();
   const found = new Map<string, Party>();
   for (const party of items.flatMap((d) => d.parties)) {
-    const id = partyId(party);
+    const id = party.id;
     if (id.toLowerCase() === needle) found.set(`${party.kind}:${id}`, party);
   }
   return [...found.values()];
@@ -149,7 +141,7 @@ function matchingParties(items: FullTextItem[], text: string): Party[] {
 function FolderShortcut({ party }: { party: Party }) {
   return (
     <Link
-      to={folderPath(party.kind, partyId(party))}
+      to={folderPath(party.kind, party.id)}
       className={`flex items-center gap-3 rounded-xl border border-orange-200 bg-white p-4 shadow-xs transition-all hover:border-orange-400 hover:shadow-md ${FOCUS_RING}`}
     >
       <PartyAvatar type={party.kind} size="md" />
@@ -172,7 +164,7 @@ const STATUS: Record<string, { variant: TagVariant; label: (item: FullTextItem) 
 };
 
 function StatusTag({ item }: { item: FullTextItem }) {
-  const status = item.validityStatus ? STATUS[item.validityStatus] : undefined;
+  const status = STATUS[item.validityStatus];
   if (!status) return <span className="text-gray-600">—</span>;
   return <Tag variant={status.variant}>{status.label(item)}</Tag>;
 }
@@ -180,5 +172,5 @@ function StatusTag({ item }: { item: FullTextItem }) {
 function HolderFolder({ parties }: { parties: FullTextItem["parties"] }) {
   const holder = parties.find((p) => p.role === "HOLDER") ?? parties[0];
   if (!holder) return null;
-  return <TextLink to={folderPath(holder.kind, partyId(holder))}>{partyName(holder)}</TextLink>;
+  return <TextLink to={folderPath(holder.kind, holder.id)}>{partyName(holder)}</TextLink>;
 }

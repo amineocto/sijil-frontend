@@ -154,7 +154,7 @@ function Folder({
       {opened && (
         <DocumentDrawer
           id={opened}
-          title={openedDocument ? openedDocument.documentTypeRef.label : "Document"}
+          title={openedDocument ? openedDocument.documentType.label : "Document"}
           onClose={() => {
             setSelection({});
           }}

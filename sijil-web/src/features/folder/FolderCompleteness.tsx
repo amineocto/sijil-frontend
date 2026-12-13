@@ -37,7 +37,7 @@ export function FolderCompleteness({
     if (!code) return;
     mutate({
       requirementSet: code,
-      parties: [{ kind: partyType, externalId: partyId, role: "HOLDER" }],
+      parties: [{ kind: partyType, id: partyId, role: "HOLDER" }],
     });
   }, [code, partyType, partyId, mutate]);
   const result = run.data;

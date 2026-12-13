@@ -29,13 +29,13 @@ describe("Dossier : règles d'affichage", () => {
     const docs = [
       {
         ...document("a", "eer", "STANDARD", {}),
-        documentTypeRef: { code: "LOAN_OFFER", label: "LOAN_OFFER" },
+        documentType: { code: "LOAN_OFFER", label: "LOAN_OFFER" },
       },
-      { ...document("b", "eer", "STANDARD", {}), documentTypeRef: { code: "XYZ", label: "XYZ" } },
-      { ...document("c", "eer", "STANDARD", {}), documentTypeRef: { code: "CIN", label: "CIN" } },
+      { ...document("b", "eer", "STANDARD", {}), documentType: { code: "XYZ", label: "XYZ" } },
+      { ...document("c", "eer", "STANDARD", {}), documentType: { code: "CIN", label: "CIN" } },
       {
         ...document("d", "eer", "STANDARD", {}),
-        documentTypeRef: { code: "LIBRE", label: "LIBRE" },
+        documentType: { code: "LIBRE", label: "LIBRE" },
       },
     ];
     const types = {

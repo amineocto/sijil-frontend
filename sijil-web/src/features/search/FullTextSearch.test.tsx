@@ -8,21 +8,21 @@ import { narrowScreen } from "@/test/screen";
 
 function item(n: number): Schemas["SearchDocument"] {
   const type = { code: "CIN", label: `CIN ${String(n)}` };
-  const deprecatedStatusStillRelayed = { status: "VALID" as const };
   return {
-    ...deprecatedStatusStillRelayed,
     id: `v360-${String(n)}`,
-    type,
     documentType: type,
     title: type.label,
     level: "CUSTOMER",
     parties: [],
     createdAt: "2026-11-20T08:00:00Z",
+    lifecycleStatus: "ACTIVE",
+    validityStatus: "VALID",
     sensitivity: "SENSITIVE",
     content: { mediaType: "application/pdf" },
     source: { system: "SIJIL", sijilId: `doc-${String(n)}` },
     version: 1,
     links: { content: `/api/documents/doc-${String(n)}/preview` },
+    vip: false,
   };
 }
 

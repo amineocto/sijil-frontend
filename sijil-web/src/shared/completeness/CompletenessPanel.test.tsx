@@ -96,6 +96,26 @@ describe("Panneau complétude (L7-05)", () => {
     expect(await screen.findByRole("table", { name: "État des exigences" })).toBeVisible();
   });
 
+  it("désigne chaque partie par son identifiant (id), et la nomme ainsi dans le résultat", async () => {
+    const sent: unknown[] = [];
+    server.use(
+      http.post("/api/completeness-evaluations", async ({ request }) => {
+        sent.push(await request.clone().json());
+        return undefined;
+      }),
+    );
+    const { user } = await openPanel();
+    await user.click(screen.getByRole("button", { name: "Évaluer la complétude" }));
+
+    const table = await screen.findByRole("table", { name: "État des exigences" });
+    expect(sent).toEqual([
+      expect.objectContaining({
+        parties: [{ kind: "CUSTOMER", id: "P0012345", role: "HOLDER" }],
+      }),
+    ]);
+    expect(within(table).getAllByText("Titulaire · P0012345")[0]).toBeVisible();
+  });
+
   it("tient pour évaluable un jeu publié, ou un brouillon qui suit une version publiée", () => {
     expect(isEvaluable({ status: "PUBLISHED", version: 1 })).toBe(true);
     expect(isEvaluable({ status: "REPLACED", version: 1 })).toBe(true);

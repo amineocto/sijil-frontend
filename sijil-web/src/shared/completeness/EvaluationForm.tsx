@@ -25,7 +25,7 @@ interface EvaluationFormProps {
 
 export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFormProps) {
   const [parties, setParties] = useState<CompletenessParty[]>([
-    { kind: "CUSTOMER", externalId: "", role: "HOLDER" },
+    { kind: "CUSTOMER", id: "", role: "HOLDER" },
   ]);
   const [criteria, setCriteria] = useState<Criterion[]>([]);
   const criteriaProblems = criteria.map(criterionProblem);
@@ -33,12 +33,12 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
   const update = (index: number, change: Partial<CompletenessParty>) => {
     setParties(parties.map((p, i) => (i === index ? { ...p, ...change } : p)));
   };
-  const complete = parties.filter((p) => p.externalId.trim() !== "");
+  const complete = parties.filter((p) => p.id.trim() !== "");
   const [checked, setChecked] = useState(false);
   const problems = {
     ...Object.fromEntries(
       parties.flatMap((p, i) => {
-        const problem = idProblem(p.externalId, EXTERNAL_ID, {
+        const problem = idProblem(p.id, EXTERNAL_ID, {
           required: false,
           hint: EXTERNAL_ID_HINT,
         });
@@ -72,7 +72,7 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
           return;
         }
         onSubmit({
-          parties: complete.map((p) => ({ ...p, externalId: p.externalId.trim() })),
+          parties: complete.map((p) => ({ ...p, id: p.id.trim() })),
           context: toContext(criteria),
           ...(date ? { evaluationDate: date } : {}),
         });
@@ -91,7 +91,7 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
             />
             <TextField
               label={`Identifiant de la partie ${String(index + 1)}`}
-              value={party.externalId}
+              value={party.id}
               maxLength={32}
               error={
                 checked
@@ -100,7 +100,7 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
                   : undefined
               }
               onChange={(event) => {
-                update(index, { externalId: event.currentTarget.value });
+                update(index, { id: event.currentTarget.value });
               }}
             />
             <SelectField
@@ -118,7 +118,7 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
             variant="ghost"
             disabled={parties.length >= 10}
             onClick={() => {
-              setParties([...parties, { kind: "CUSTOMER", externalId: "", role: "CO_HOLDER" }]);
+              setParties([...parties, { kind: "CUSTOMER", id: "", role: "CO_HOLDER" }]);
             }}
           >
             Ajouter une partie

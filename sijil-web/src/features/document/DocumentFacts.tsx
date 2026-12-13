@@ -6,13 +6,8 @@ import { Tag, TextLink } from "@/shared/ui";
 import { KeyValues, Section } from "@/shared/ui/page";
 import { formatLabel } from "@/shared/validation";
 
-function kindOf(party: Party): string {
-  return party.kind ?? "";
-}
-
 export function partyName(party: Party): string {
-  const kind = kindOf(party);
-  return `${PARTY_TYPE_LABELS[kind] ?? kind} ${party.id}`;
+  return `${PARTY_TYPE_LABELS[party.kind] ?? party.kind} ${party.id}`;
 }
 
 export function holderOf(document: DocumentView): Party | undefined {
@@ -20,7 +15,7 @@ export function holderOf(document: DocumentView): Party | undefined {
 }
 
 export function PartyLink({ party }: { party: Party }) {
-  const kind = kindOf(party);
+  const { kind } = party;
   if (!isFolderKind(kind)) return <span>{partyName(party)}</span>;
   return <TextLink to={folderPath(kind, party.id)}>{partyName(party)}</TextLink>;
 }
@@ -31,7 +26,7 @@ export function DocumentParties({ document }: { document: DocumentView }) {
       <ul className="flex flex-col gap-2 text-sm text-gray-900">
         {document.parties.map((p) => (
           <li
-            key={`${kindOf(p)}-${p.id}-${p.role}`}
+            key={`${p.kind}-${p.id}-${p.role}`}
             className="flex items-center justify-between gap-3"
           >
             <PartyLink party={p} />
@@ -51,7 +46,7 @@ export function DocumentRecord({ document }: { document: DocumentView }) {
         items={[
           [
             "Type",
-            `${document.documentTypeRef.label}, version ${String(document.typeVersion)} du type`,
+            `${document.documentType.label}, version ${String(document.typeVersion)} du type`,
           ],
           ["Parcours", domainLabel(document.domain)],
           ["Déposé le", formatDate(document.createdAt)],
@@ -65,7 +60,7 @@ export function DocumentRecord({ document }: { document: DocumentView }) {
         <div className="mt-3">
           <KeyValues
             items={[
-              ["Code du type", document.documentTypeRef.code],
+              ["Code du type", document.documentType.code],
               [
                 "Format",
                 `${formatLabel(document.content.mediaType)}, ${formatSize(document.content.size)}`,

@@ -48,10 +48,6 @@ export const CIN: PublishedType = {
   },
 };
 
-export function deprecatedFieldsStillRelayed(code: string) {
-  return { documentType: code, status: "ACTIVE" as const };
-}
-
 export function initialDocuments(): DocumentView[] {
   return [
     {
@@ -79,8 +75,7 @@ export function document(
 ): DocumentView {
   return {
     id,
-    ...deprecatedFieldsStillRelayed("CIN"),
-    documentTypeRef: { code: "CIN", label: "Carte d'identité nationale" },
+    documentType: { code: "CIN", label: "Carte d'identité nationale" },
     typeVersion: 2,
     domain,
     lifecycleStatus: "ACTIVE",

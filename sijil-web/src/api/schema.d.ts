@@ -904,18 +904,10 @@ export interface components {
             type: string;
             id: string;
         };
-        /**
-         * @description Partie d'un document (`Party` de `sijil-api.yaml`). En entrée, `kind` ou `type` (déprécié) ;
-         *     en sortie, les deux.
-         */
+        /** @description Partie d'un document (`Party` de `sijil-api.yaml`). */
         Party: {
             /** @enum {unknown} */
-            kind?: "CUSTOMER" | "PERSON" | "ACCOUNT" | "PROSPECT";
-            /**
-             * @deprecated
-             * @enum {unknown}
-             */
-            type?: "CUSTOMER" | "PERSON" | "ACCOUNT" | "PROSPECT";
+            kind: "CUSTOMER" | "PERSON" | "ACCOUNT" | "PROSPECT";
             id: string;
             /** @enum {unknown} */
             role: "HOLDER" | "CO_HOLDER" | "GUARANTOR" | "PROXY" | "LEGAL_REPRESENTATIVE" | "OTHER";
@@ -944,19 +936,12 @@ export interface components {
         Document: {
             /** Format: uuid */
             id: string;
-            /** @deprecated */
-            documentType: components["schemas"]["TypeCode"];
-            documentTypeRef: {
+            documentType: {
                 code: components["schemas"]["TypeCode"];
                 label: string;
             };
             typeVersion: number;
             domain: string;
-            /**
-             * @deprecated
-             * @enum {unknown}
-             */
-            status: "ACTIVE" | "SOFT_DELETED";
             /** @enum {unknown} */
             lifecycleStatus: "ACTIVE" | "DELETED";
             /** @enum {unknown} */
@@ -1084,8 +1069,7 @@ export interface components {
         /** @description Document de la façade (`Document` de `vision360-api.yaml`). */
         SearchDocument: {
             id: string;
-            type: components["schemas"]["SearchTypeRef"];
-            documentType?: components["schemas"]["SearchTypeRef"];
+            documentType: components["schemas"]["SearchTypeRef"];
             title: string;
             level: components["schemas"]["Level"];
             parties: components["schemas"]["CompletenessParty"][];
@@ -1093,15 +1077,10 @@ export interface components {
             createdAt: string;
             /** Format: date */
             expiresAt?: string | null;
-            /**
-             * @deprecated
-             * @enum {string}
-             */
-            status: "VALID" | "EXPIRED" | "TO_VERIFY" | "REJECTED";
             /** @enum {string} */
-            lifecycleStatus?: "ACTIVE" | "DELETED";
+            lifecycleStatus: "ACTIVE" | "DELETED";
             /** @enum {string} */
-            validityStatus?: "VALID" | "EXPIRED" | "TO_VERIFY" | "REJECTED";
+            validityStatus: "VALID" | "EXPIRED" | "TO_VERIFY" | "REJECTED";
             /** @enum {string} */
             sensitivity: "STANDARD" | "SENSITIVE" | "RESTRICTED";
             content: {
@@ -1117,13 +1096,12 @@ export interface components {
             links: {
                 content: string;
             };
-            vip?: boolean;
+            vip: boolean;
         };
-        /** @description Partie de la façade (`Party` de `vision360-api.yaml`) ; `id` en sortie seulement. */
+        /** @description Partie de la façade (`Party` de `vision360-api.yaml`). */
         CompletenessParty: {
             kind: components["schemas"]["Level"];
-            externalId: string;
-            id?: string;
+            id: string;
             /** @enum {unknown} */
             role: "HOLDER" | "CO_HOLDER" | "GUARANTOR" | "PROXY" | "LEGAL_REPRESENTATIVE" | "OTHER";
         };

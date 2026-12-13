@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { CatalogueStub } from "@/mocks/catalogue-handlers";
-import { CIN, CONTRIBUTOR, deprecatedFieldsStillRelayed, initialDocuments } from "@/mocks/data";
+import { CIN, CONTRIBUTOR, initialDocuments } from "@/mocks/data";
 import type { Schemas } from "@/shared/api";
 import type { Session } from "@/shared/session";
 import type { DocumentView, Party } from "@/shared/types";
@@ -282,7 +282,7 @@ export class SijilStub extends CatalogueStub {
   }
 
   private create(body: { parties: Party[]; metadata: Record<string, unknown>; vip?: boolean }) {
-    if (body.parties.some((p) => !p.kind || !(p.kind in PARTY_KINDS) || "type" in p)) {
+    if (body.parties.some((p) => !(p.kind in PARTY_KINDS) || "type" in p)) {
       return problem(400, "Partie à nommer par sa nature (kind), sans l'ancien champ type.");
     }
     if (typeof body.metadata["documentNumber"] !== "string") {
@@ -293,8 +293,7 @@ export class SijilStub extends CatalogueStub {
     const id = crypto.randomUUID();
     this.documents.push({
       id,
-      ...deprecatedFieldsStillRelayed("CIN"),
-      documentTypeRef: { code: "CIN", label: "Carte d'identité nationale" },
+      documentType: { code: "CIN", label: "Carte d'identité nationale" },
       typeVersion: 2,
       domain: this.session.domains[0] ?? "eer",
       lifecycleStatus: "ACTIVE",
@@ -358,17 +357,13 @@ export class SijilStub extends CatalogueStub {
 }
 
 function searchDocument(d: DocumentView): Schemas["SearchDocument"] {
-  const deprecatedStatusStillRelayed = { status: d.validityStatus };
   return {
-    ...deprecatedStatusStillRelayed,
     id: `v360-${d.id}`,
-    type: d.documentTypeRef,
-    documentType: d.documentTypeRef,
-    title: d.documentTypeRef.label,
+    documentType: d.documentType,
+    title: d.documentType.label,
     level: "CUSTOMER",
     parties: d.parties.map((p) => ({
       kind: p.kind === "PERSON" || p.kind === "ACCOUNT" ? p.kind : "CUSTOMER",
-      externalId: p.id,
       id: p.id,
       role: p.role,
     })),
@@ -405,7 +400,7 @@ type CompletenessResult = import("@/shared/completeness/completeness").Completen
 function completeness(request: CompletenessRequest): CompletenessResult {
   const date = request.evaluationDate ?? "2026-11-22";
   const parties = request.parties.map((party) => {
-    const known = party.externalId === "P0012345";
+    const known = party.id === "P0012345";
     const state: CompletenessResult["requirements"][number]["parties"][number]["state"] = !known
       ? "MISSING"
       : date > "2031-03-10"

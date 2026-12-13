@@ -53,5 +53,5 @@ export function toContext(criteria: Criterion[]): Record<string, string> {
 
 export function partyLabel(party: CompletenessParty | null | undefined): string {
   if (!party) return "—";
-  return `${ROLE_LABELS[party.role]} · ${party.externalId}`;
+  return `${ROLE_LABELS[party.role]} · ${party.id}`;
 }

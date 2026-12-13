@@ -1,8 +1,19 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 3.0.0
+  version: 4.0.0
   description: |
+    4.0.0 (version majeure, ADR 0059) : les documents relayés de `sijil-api` (1.0.0) et de
+    `vision360-api` (3.0.0) ne parlent plus que le vocabulaire commun ; ce qui était déprécié est
+    retiré.
+    - `Party.type` est retiré : `kind` est obligatoire (dépôt, fiche, recherche) ;
+    - `Document` : la chaîne `documentType` et `status` sont retirés ; l'objet `documentTypeRef
+      {code, label}` prend le nom `documentType` ;
+    - `SearchDocument` : `type` et `status` sont retirés ; `documentType`, `lifecycleStatus`,
+      `validityStatus` et `vip` deviennent obligatoires ;
+    - `CompletenessParty.externalId` est retiré : `id` est obligatoire, en entrée (demande de
+      complétude) comme en sortie (recherche plein texte, résultat de complétude).
+
     3.0.0 (AUD-20261128-API-08, AUD-20261120-319, AUD-20261128-API-09) : le BFF appelle
     `sijil-api` et le catalogue par les interfaces de leur SDK, et chaque réponse a son vrai schéma,
     repris de `sijil-api.yaml`, `sijil-catalogue.yaml` et `vision360-api.yaml` (plus de
@@ -1533,15 +1544,12 @@ components:
         type: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,31}$' }
         id: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' }
     Party:
-      description: |
-        Partie d'un document (`Party` de `sijil-api.yaml`). En entrée, `kind` ou `type` (déprécié) ;
-        en sortie, les deux.
+      description: Partie d'un document (`Party` de `sijil-api.yaml`).
       type: object
-      required: [id, role]
+      required: [kind, id, role]
       additionalProperties: false
       properties:
         kind: { enum: [CUSTOMER, PERSON, ACCOUNT, PROSPECT] }
-        type: { enum: [CUSTOMER, PERSON, ACCOUNT, PROSPECT], deprecated: true }
         id: { type: string, pattern: '^[A-Za-z0-9_:-]{1,64}$' }
         role: { enum: [HOLDER, CO_HOLDER, GUARANTOR, PROXY, LEGAL_REPRESENTATIVE, OTHER] }
     DocumentRequest:
@@ -1574,12 +1582,11 @@ components:
     Document:
       description: Document de `sijil-api.yaml` (0.9.0), `vip` toujours rendu.
       type: object
-      required: [id, documentType, documentTypeRef, typeVersion, domain, status, lifecycleStatus, validityStatus, sensitivity, currentVersion, createdAt, parties, metadata, content, vip]
+      required: [id, documentType, typeVersion, domain, lifecycleStatus, validityStatus, sensitivity, currentVersion, createdAt, parties, metadata, content, vip]
       additionalProperties: false
       properties:
         id: { type: string, format: uuid }
-        documentType: { $ref: '#/components/schemas/TypeCode', deprecated: true }
-        documentTypeRef:
+        documentType:
           type: object
           required: [code, label]
           additionalProperties: false
@@ -1588,7 +1595,6 @@ components:
             label: { type: string }
         typeVersion: { type: integer, minimum: 1 }
         domain: { type: string }
-        status: { enum: [ACTIVE, SOFT_DELETED], deprecated: true }
         lifecycleStatus: { enum: [ACTIVE, DELETED] }
         validityStatus: { enum: [VALID, EXPIRED, TO_VERIFY, REJECTED] }
         sensitivity: { enum: [STANDARD, SENSITIVE, RESTRICTED] }
@@ -1759,11 +1765,10 @@ components:
     SearchDocument:
       description: Document de la façade (`Document` de `vision360-api.yaml`).
       type: object
-      required: [id, type, title, level, parties, createdAt, status, sensitivity, content, source, version, links]
+      required: [id, documentType, title, level, parties, createdAt, lifecycleStatus, validityStatus, sensitivity, content, source, version, links, vip]
       additionalProperties: false
       properties:
         id: { type: string }
-        type: { $ref: '#/components/schemas/SearchTypeRef' }
         documentType: { $ref: '#/components/schemas/SearchTypeRef' }
         title: { type: string }
         level: { $ref: '#/components/schemas/Level' }
@@ -1772,7 +1777,6 @@ components:
           items: { $ref: '#/components/schemas/CompletenessParty' }
         createdAt: { type: string, format: date-time }
         expiresAt: { type: [string, 'null'], format: date }
-        status: { type: string, enum: [VALID, EXPIRED, TO_VERIFY, REJECTED], deprecated: true }
         lifecycleStatus: { type: string, enum: [ACTIVE, DELETED] }
         validityStatus: { type: string, enum: [VALID, EXPIRED, TO_VERIFY, REJECTED] }
         sensitivity: { type: string, enum: [STANDARD, SENSITIVE, RESTRICTED] }
@@ -1799,14 +1803,13 @@ components:
             content: { type: string }
         vip: { type: boolean }
     CompletenessParty:
-      description: Partie de la façade (`Party` de `vision360-api.yaml`) ; `id` en sortie seulement.
+      description: Partie de la façade (`Party` de `vision360-api.yaml`).
       type: object
-      required: [kind, externalId, role]
+      required: [kind, id, role]
       additionalProperties: false
       properties:
         kind: { $ref: '#/components/schemas/Level' }
-        externalId: { type: string, pattern: '^[A-Za-z0-9_-]{1,32}$' }
-        id: { type: string }
+        id: { type: string, pattern: '^[A-Za-z0-9_-]{1,32}$' }
         role: { enum: [HOLDER, CO_HOLDER, GUARANTOR, PROXY, LEGAL_REPRESENTATIVE, OTHER] }
     CompletenessRequest:
       type: object

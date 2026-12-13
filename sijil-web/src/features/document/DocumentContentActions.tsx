@@ -39,7 +39,7 @@ export function EditMetadata({
   onDone: () => void;
   onCancel: () => void;
 }) {
-  const type = useType(document.documentTypeRef.code);
+  const type = useType(document.documentType.code);
   const [values, setValues] = useState(() => toValues(document.metadata));
   const [reason, setReason] = useState("");
   const [vip, setVip] = useState(document.vip);
@@ -134,7 +134,7 @@ export function NewVersion({
   onDone: () => void;
   onCancel: () => void;
 }) {
-  const type = useType(document.documentTypeRef.code);
+  const type = useType(document.documentType.code);
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState(0);
   const idempotencyKeyOfThisFile = useMemo(() => (file ? crypto.randomUUID() : ""), [file]);

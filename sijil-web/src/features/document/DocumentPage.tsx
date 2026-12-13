@@ -149,9 +149,9 @@ function Sheet({
   frame: "page" | "drawer";
 }) {
   const session = useSession();
-  const metadataLabel = useMetadataLabel(document.documentTypeRef.code);
+  const metadataLabel = useMetadataLabel(document.documentType.code);
   if (session.isPending) return <LoadingState />;
-  const heading = title ?? document.documentTypeRef.label;
+  const heading = title ?? document.documentType.label;
   const number = documentReference(document.metadata);
   const version = `version ${String(document.currentVersion)}`;
   const tags = (
@@ -175,8 +175,8 @@ function Sheet({
       {document.verification && (
         <Notice tone="warning" title="Type à vérifier" role="status">
           {document.verification.detectedType
-            ? `Les traitements ont détecté un document de type ${document.verification.detectedType}, et non ${document.documentTypeRef.code}.`
-            : `Les traitements n'ont reconnu aucun type de document dans ce contenu : rien ne confirme qu'il s'agit d'un document de type ${document.documentTypeRef.code}.`}{" "}
+            ? `Les traitements ont détecté un document de type ${document.verification.detectedType}, et non ${document.documentType.code}.`
+            : `Les traitements n'ont reconnu aucun type de document dans ce contenu : rien ne confirme qu'il s'agit d'un document de type ${document.documentType.code}.`}{" "}
           Le parcours doit vérifier le type, et le corriger s&apos;il le faut.
         </Notice>
       )}

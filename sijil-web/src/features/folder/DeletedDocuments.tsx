@@ -44,8 +44,8 @@ export function DeletedDocuments({
   useEffect(() => {
     if (restored) confirmation.current?.focus();
   }, [restored]);
-  const label = (d: DocumentView) => `${d.documentTypeRef.label} (${reference(d)})`;
-  const familyOf = (d: DocumentView) => types[d.documentTypeRef.code]?.family ?? "AUTRES";
+  const label = (d: DocumentView) => `${d.documentType.label} (${reference(d)})`;
+  const familyOf = (d: DocumentView) => types[d.documentType.code]?.family ?? "AUTRES";
   const restoreButton = (d: DocumentView) => (
     <Button
       variant="secondary"
@@ -60,10 +60,10 @@ export function DeletedDocuments({
   );
   const name = (d: DocumentView) => (
     <div className="flex items-center gap-3">
-      <Miniature code={d.documentTypeRef.code} family={familyOf(d)} />
+      <Miniature code={d.documentType.code} family={familyOf(d)} />
       <div className="flex min-w-0 flex-col gap-0.5">
         <span id={`deleted-${d.id}`} className="font-semibold text-gray-900">
-          {d.documentTypeRef.label}
+          {d.documentType.label}
         </span>
         <span className="text-xs text-gray-600">{reference(d)}</span>
       </div>
