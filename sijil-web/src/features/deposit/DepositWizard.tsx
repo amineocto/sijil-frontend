@@ -57,6 +57,7 @@ export function DepositWizard() {
             uploadSession: session,
             parties: [{ kind: input.partyType, id: input.partyId.trim(), role: "HOLDER" }],
             metadata: toMetadata(fieldsOf(type.definition.metadataSchema), input.values),
+            vip: input.vip,
           },
         }),
       ) as unknown as Promise<{ id: string }>;

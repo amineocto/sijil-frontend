@@ -8,6 +8,7 @@ export interface ProblemDetails {
   title?: string;
   status?: number;
   detail?: string;
+  code?: string;
   instance?: string;
   correlationId?: string;
   errors?: FieldError[];
@@ -19,6 +20,7 @@ const UNREACHABLE_SERVICE = "Le service est injoignable. Vérifiez votre connexi
 export class ApiError extends Error {
   readonly status: number;
   readonly type: string | undefined;
+  readonly code: string | undefined;
   readonly correlationId: string | undefined;
   readonly fieldErrors: readonly FieldError[];
 
@@ -27,6 +29,7 @@ export class ApiError extends Error {
     this.name = "ApiError";
     this.status = status;
     this.type = problem.type;
+    this.code = problem.code;
     this.correlationId = problem.correlationId ?? correlationId;
     this.fieldErrors = problem.errors ?? [];
   }

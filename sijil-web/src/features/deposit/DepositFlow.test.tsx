@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { CIN } from "@/mocks/data";
 import { navigation, redirectToLogin } from "@/shared/api";
-import { renderAt } from "@/test/render";
-import { server } from "@/test/setup";
+import { renderAt, seriousViolations } from "@/test/render";
+import { server, stub } from "@/test/setup";
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -172,6 +172,48 @@ describe("Parcours de dépôt", () => {
     renderAt("/depot");
     expect(await screen.findByRole("textbox", { name: /Numéro/ })).toHaveValue("EE123456");
     expect(screen.getByRole("textbox", { name: /Identifiant du titulaire/ })).toHaveValue("CLI-42");
+  });
+
+  it("dépose un document ordinaire par défaut : la case VIP est décochée", async () => {
+    receptionIs("ACTIVE");
+    renderAt("/depot");
+    const user = userEvent.setup();
+    await chooseCin(user);
+    await chooseFile(user);
+    expect(await screen.findByRole("checkbox", { name: "Document VIP" })).not.toBeChecked();
+    await user.type(screen.getByRole("textbox", { name: /Numéro/ }), "EE123456");
+    await user.type(screen.getByRole("textbox", { name: /Identifiant du titulaire/ }), "CLI-42");
+    await next(user);
+    await user.click(await screen.findByRole("button", { name: "Déposer" }));
+
+    expect(await screen.findByRole("link", { name: "Voir le dossier" })).toBeVisible();
+    expect(stub.documents.at(-1)?.vip).toBe(false);
+  });
+
+  it("dépose un document VIP quand la case est cochée, et le redit à la relecture", async () => {
+    receptionIs("ACTIVE");
+    const { container } = renderAt("/depot");
+    const user = userEvent.setup();
+    await chooseCin(user);
+    await chooseFile(user);
+    await user.click(await screen.findByRole("checkbox", { name: "Document VIP" }));
+    expect(screen.getByText(/lisible seulement par le domaine VIP/)).toBeVisible();
+    expect(await seriousViolations(container)).toEqual([]);
+    await user.type(screen.getByRole("textbox", { name: /Numéro/ }), "EE123456");
+    await user.type(screen.getByRole("textbox", { name: /Identifiant du titulaire/ }), "CLI-42");
+    await next(user);
+    await screen.findByRole("heading", { name: /Étape 4 sur 4/ });
+
+    const informations = screen.getByRole("heading", { name: "Informations" }).parentElement
+      ?.parentElement;
+    if (!informations) throw new Error("bloc Informations absent");
+    expect(within(informations).getByText("Document VIP").nextElementSibling).toHaveTextContent(
+      "Oui",
+    );
+    await user.click(screen.getByRole("button", { name: "Déposer" }));
+
+    expect(await screen.findByRole("link", { name: "Voir le dossier" })).toBeVisible();
+    expect(stub.documents.at(-1)?.vip).toBe(true);
   });
 
   it("parle de contrôle, sans jargon, et place le bouton d'envoi au début", async () => {

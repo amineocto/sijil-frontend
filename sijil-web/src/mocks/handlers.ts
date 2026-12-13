@@ -9,6 +9,7 @@ const CORRELATION = { "X-Correlation-Id": "demo-correlation-id" };
 const PDF = "%PDF-1.7 démonstration";
 
 export const UPLOAD_URL = "https://stockage.example.test/quarantine/objet";
+export const VIP_DOMAIN = "private-banking";
 
 const UPLOAD_CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -24,9 +25,21 @@ interface Revision {
   revisedAt: string;
 }
 
-function problem(status: number, detail: string, errors?: { field: string; code: string }[]) {
+function problem(
+  status: number,
+  detail: string,
+  errors?: { field: string; code: string }[],
+  code?: string,
+) {
   return HttpResponse.json(
-    { type: `https://errors.sijil/${String(status)}`, title: "Refus", status, detail, errors },
+    {
+      type: `https://errors.sijil/${String(status)}`,
+      title: "Refus",
+      status,
+      detail,
+      code,
+      errors,
+    },
     { status, headers: { "Content-Type": "application/problem+json", ...CORRELATION } },
   );
 }
@@ -145,7 +158,11 @@ export class SijilStub extends CatalogueStub {
       http.put(UPLOAD_URL, () => new HttpResponse(null, { status: 200, headers: UPLOAD_CORS })),
       http.post("/api/documents", async ({ request }) =>
         this.create(
-          (await request.json()) as { parties: Party[]; metadata: Record<string, unknown> },
+          (await request.json()) as {
+            parties: Party[];
+            metadata: Record<string, unknown>;
+            vip?: boolean;
+          },
         ),
       ),
       http.post("/api/documents/:id/versions", ({ params }) => {
@@ -280,7 +297,7 @@ export class SijilStub extends CatalogueStub {
     });
   }
 
-  private create(body: { parties: Party[]; metadata: Record<string, unknown> }) {
+  private create(body: { parties: Party[]; metadata: Record<string, unknown>; vip?: boolean }) {
     if (body.parties.some((party) => !(party.kind in PARTY_KINDS) || "type" in party)) {
       return problem(400, "Partie à nommer par sa nature (kind), sans l'ancien champ type.");
     }
@@ -303,6 +320,7 @@ export class SijilStub extends CatalogueStub {
       parties: body.parties,
       metadata: body.metadata,
       content: { mediaType: "application/pdf", size: 1024, sha256: "0".repeat(64) },
+      vip: body.vip === true,
     });
     this.pending[id] = 0;
     return HttpResponse.json(
@@ -315,7 +333,25 @@ export class SijilStub extends CatalogueStub {
     const d = this.find(id);
     if (!d) return problem(404, "Document inconnu.");
     if (ifMatch !== `"v${String(this.revision(id))}"`) return problem(412, "Révision périmée.");
-    const { metadata, reason } = body as { metadata: Record<string, unknown>; reason: string };
+    const { metadata, reason, vip } = body as {
+      metadata: Record<string, unknown>;
+      reason: string;
+      vip?: boolean;
+    };
+    if (vip !== undefined && vip !== d.vip) {
+      if (!this.session.domains.includes(VIP_DOMAIN)) {
+        return problem(403, "Refus.", undefined, "vip-change-forbidden");
+      }
+      if (!reason.trim()) {
+        return problem(
+          400,
+          "Motif.",
+          [{ field: "reason", code: "REQUIRED" }],
+          "vip-change-reason-required",
+        );
+      }
+      d.vip = vip;
+    }
     const revisions = this.revisionsOf(d);
     d.metadata = { ...d.metadata, ...metadata };
     this.revisions[id] = [

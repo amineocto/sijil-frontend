@@ -80,5 +80,6 @@ export function document(
     parties: [{ kind: "CUSTOMER", id: "CLI-42", role: "HOLDER" }],
     metadata,
     content: { mediaType: "application/pdf", size: 48_213, sha256: "0".repeat(64) },
+    vip: false,
   };
 }

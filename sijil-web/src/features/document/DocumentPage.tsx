@@ -163,6 +163,7 @@ function Sheet({
         <CodeIcon icons={SENSITIVITY_ICONS} code={document.sensitivity} />
         {SENSITIVITY_LABELS[document.sensitivity]}
       </Tag>
+      {document.vip && <Tag variant="warning">VIP</Tag>}
       {document.sharedInPortfolio && (
         <Tag variant="success">Partagé dans le portefeuille client</Tag>
       )}

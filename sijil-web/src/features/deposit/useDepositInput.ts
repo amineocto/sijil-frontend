@@ -36,6 +36,7 @@ export function useDepositInput() {
           : "CUSTOMER",
       partyId: textOf(draft.partyId) ?? params.get("partie") ?? "",
       channel: textOf(draft.channel) ?? "",
+      vip: draft.vip === true,
     };
   });
   useDraftKeeper(DRAFT, () => input);

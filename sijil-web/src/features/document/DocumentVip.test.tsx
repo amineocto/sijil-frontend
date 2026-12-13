@@ -1,0 +1,151 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { CONTRIBUTOR } from "@/mocks/data";
+import { VIP_DOMAIN } from "@/mocks/handlers";
+import { renderAt, seriousViolations } from "@/test/render";
+import { server, stub } from "@/test/setup";
+
+const OWN = "/documents/2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11";
+
+type User = ReturnType<typeof userEvent.setup>;
+
+beforeEach(() => {
+  URL.createObjectURL = vi.fn(() => "blob:apercu");
+  URL.revokeObjectURL = vi.fn();
+});
+
+function markFirstDocumentVip() {
+  const own = stub.documents[0];
+  if (!own) throw new Error("document de démonstration absent");
+  stub.documents[0] = { ...own, vip: true };
+}
+
+async function openMetadataForm(user: User) {
+  await user.click(await screen.findByRole("button", { name: "Modifier les métadonnées" }));
+  const form = await screen.findByRole("form", { name: "Modifier les métadonnées" });
+  await within(form).findByRole("textbox", { name: /Numéro/ });
+  return form;
+}
+
+function captureRevisions() {
+  const bodies: unknown[] = [];
+  server.events.on("request:start", ({ request }) => {
+    if (request.method === "POST" && request.url.endsWith("/metadata-revisions")) {
+      void request
+        .clone()
+        .json()
+        .then((body: unknown) => bodies.push(body));
+    }
+  });
+  return bodies;
+}
+
+describe("Documents VIP (ADR 0060)", () => {
+  afterEach(() => {
+    server.events.removeAllListeners();
+  });
+
+  it("porte l'étiquette VIP sur la fiche d'un document VIP, et seulement sur lui", async () => {
+    const first = renderAt(OWN);
+    expect(await screen.findByRole("table", { name: "Métadonnées" })).toBeInTheDocument();
+    expect(screen.queryByText("VIP", { exact: true })).not.toBeInTheDocument();
+    first.unmount();
+
+    markFirstDocumentVip();
+    const { container } = renderAt(OWN);
+    expect(await screen.findByText("VIP", { exact: true })).toBeVisible();
+    expect(await seriousViolations(container)).toEqual([]);
+  });
+
+  it("montre le marqueur dans la révision, et ne l'envoie pas s'il ne change pas", async () => {
+    const bodies = captureRevisions();
+    renderAt(OWN);
+    const user = userEvent.setup();
+    const form = await openMetadataForm(user);
+
+    expect(within(form).getByRole("checkbox", { name: "Document VIP" })).not.toBeChecked();
+    await user.type(within(form).getByRole("textbox", { name: /Motif/ }), "Correction de saisie");
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+
+    expect(await screen.findByText("Métadonnées enregistrées.")).toBeVisible();
+    await waitFor(() => {
+      expect(bodies).toHaveLength(1);
+    });
+    expect(bodies[0]).not.toHaveProperty("vip");
+  });
+
+  it("change le marqueur par une révision motivée, pour le domaine VIP", async () => {
+    stub.session = { ...CONTRIBUTOR, domains: ["eer", VIP_DOMAIN] };
+    const bodies = captureRevisions();
+    const { container } = renderAt(OWN);
+    const user = userEvent.setup();
+    const form = await openMetadataForm(user);
+
+    await user.click(within(form).getByRole("checkbox", { name: "Document VIP" }));
+    await user.type(
+      within(form).getByRole("textbox", { name: /Motif/ }),
+      "Client de la banque privée",
+    );
+    expect(await seriousViolations(container)).toEqual([]);
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+
+    expect(await screen.findByText("Métadonnées enregistrées.")).toBeVisible();
+    await waitFor(() => {
+      expect(bodies[0]).toMatchObject({ vip: true, reason: "Client de la banque privée" });
+    });
+    expect(await screen.findByText("VIP", { exact: true })).toBeVisible();
+  });
+
+  it("dit en clair que seul le domaine VIP change le marqueur (403 vip-change-forbidden)", async () => {
+    renderAt(OWN);
+    const user = userEvent.setup();
+    const form = await openMetadataForm(user);
+
+    await user.click(within(form).getByRole("checkbox", { name: "Document VIP" }));
+    await user.type(
+      within(form).getByRole("textbox", { name: /Motif/ }),
+      "Client de la banque privée",
+    );
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+
+    expect(
+      await within(form).findByText(
+        "Seul le domaine VIP peut changer le marqueur VIP d'un document.",
+      ),
+    ).toBeVisible();
+    expect(stub.documents[0]?.vip).toBe(false);
+  });
+
+  it("dit en clair qu'un motif est obligatoire pour changer le marqueur (400 vip-change-reason-required)", async () => {
+    server.use(
+      http.post("/api/documents/:id/metadata-revisions", () =>
+        HttpResponse.json(
+          {
+            type: "https://errors.sijil/validation",
+            title: "Requête invalide",
+            status: 400,
+            code: "vip-change-reason-required",
+            detail: "Reason required.",
+            errors: [{ field: "reason", code: "REQUIRED" }],
+          },
+          { status: 400, headers: { "Content-Type": "application/problem+json" } },
+        ),
+      ),
+    );
+    stub.session = { ...CONTRIBUTOR, domains: ["eer", VIP_DOMAIN] };
+    renderAt(OWN);
+    const user = userEvent.setup();
+    const form = await openMetadataForm(user);
+
+    await user.click(within(form).getByRole("checkbox", { name: "Document VIP" }));
+    await user.type(within(form).getByRole("textbox", { name: /Motif/ }), "Client privé");
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => {
+      expect(
+        within(form).getByText("Un motif est obligatoire pour changer le marqueur VIP."),
+      ).toBeVisible();
+    });
+  });
+});

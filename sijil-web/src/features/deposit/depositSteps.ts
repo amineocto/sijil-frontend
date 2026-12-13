@@ -26,6 +26,7 @@ export interface DepositInput {
   partyType: PartyType;
   partyId: string;
   channel: string;
+  vip: boolean;
 }
 
 const FILE_FIELDS = ["file", "channel"];

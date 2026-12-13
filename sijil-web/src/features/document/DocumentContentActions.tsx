@@ -5,7 +5,14 @@ import { channelsOf, sendFile } from "@/shared/deposit";
 import { fieldsOf, toMetadataPatch, toValues } from "@/shared/metadata";
 import { MetadataFields } from "@/shared/MetadataFields";
 import type { DocumentView } from "@/shared/types";
-import { Button, FileField, FormButtons, ProgressBar, TextAreaField } from "@/shared/ui";
+import {
+  Button,
+  CheckboxField,
+  FileField,
+  FormButtons,
+  ProgressBar,
+  TextAreaField,
+} from "@/shared/ui";
 import {
   at,
   fileProblem,
@@ -34,6 +41,7 @@ export function EditMetadata({
   const type = useType(document.documentTypeRef.code);
   const [values, setValues] = useState(() => toValues(document.metadata));
   const [reason, setReason] = useState("");
+  const [vip, setVip] = useState(document.vip);
   const fields = fieldsOf(type.data?.definition.metadataSchema);
   const [checked, setChecked] = useState(false);
   const local = {
@@ -45,7 +53,11 @@ export function EditMetadata({
     refuse,
     summary: problemSummary,
   } = useRefusedSubmit(Object.keys(local).length);
-  const revision = { metadata: toMetadataPatch(fields, values), reason };
+  const revision = {
+    metadata: toMetadataPatch(fields, values),
+    reason,
+    ...(vip === document.vip ? {} : { vip }),
+  };
   const idempotencyKey = useIdempotencyKey(revision);
   const save = useMutation({
     mutationFn: () =>
@@ -77,6 +89,13 @@ export function EditMetadata({
     >
       <div className="flex max-w-xl flex-col gap-4">
         <MetadataFields fields={fields} values={values} errors={errors} onChange={setValues} />
+        <CheckboxField
+          label="Document VIP"
+          checked={vip}
+          onChange={(e) => {
+            setVip(e.currentTarget.checked);
+          }}
+        />
         <TextAreaField
           label="Motif de la modification"
           required

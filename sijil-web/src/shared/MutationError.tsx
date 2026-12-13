@@ -6,6 +6,11 @@ import { Notice } from "@/shared/ui";
 export const STALE_DATA = "Les données ont changé depuis leur affichage : rechargez la page.";
 export const DOCUMENT_CHANGED = "Le document a changé depuis son affichage : rechargez la page.";
 
+const BUSINESS_MESSAGES: Record<string, string> = {
+  "vip-change-forbidden": "Seul le domaine VIP peut changer le marqueur VIP d'un document.",
+  "vip-change-reason-required": "Un motif est obligatoire pour changer le marqueur VIP.",
+};
+
 export function MutationError({
   error,
   title = "Échec",
@@ -24,7 +29,7 @@ export function MutationError({
   const message = apiError
     ? apiError.status === 412
       ? stale
-      : apiError.message
+      : (BUSINESS_MESSAGES[apiError.code ?? ""] ?? apiError.message)
     : "Une erreur inattendue est survenue.";
   const fieldErrors = describeField ? (apiError?.fieldErrors ?? []) : [];
   return (

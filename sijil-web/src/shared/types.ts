@@ -31,6 +31,7 @@ export interface DocumentView {
   content: { mediaType: string; size: number; sha256: string };
   verification?: { status: "TO_VERIFY"; detectedType?: string };
   sharedInPortfolio?: boolean;
+  vip: boolean;
 }
 
 export interface FullTextItem {

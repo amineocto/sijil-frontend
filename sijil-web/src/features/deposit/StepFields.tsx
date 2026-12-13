@@ -7,7 +7,7 @@ import { MetadataFields } from "@/shared/MetadataFields";
 import { QueryState } from "@/shared/QueryState";
 import { queryKeys } from "@/shared/queryKeys";
 import type { Items, PartyType, TypeSummary, TypeVersion } from "@/shared/types";
-import { Button, FileField, SelectField, TextField } from "@/shared/ui";
+import { Button, CheckboxField, FileField, SelectField, TextField } from "@/shared/ui";
 import { KeyValues } from "@/shared/ui/page";
 import { EmptyState } from "@/shared/ui/states";
 import { formatLabel } from "@/shared/validation";
@@ -162,6 +162,20 @@ export function InfoStep({
           }}
         />
       </fieldset>
+      <div className="flex flex-col gap-1">
+        <CheckboxField
+          label="Document VIP"
+          aria-describedby="vip-du-depot"
+          checked={input.vip}
+          onChange={(e) => {
+            change({ vip: e.currentTarget.checked });
+          }}
+        />
+        <p id="vip-du-depot" className="text-sm text-gray-600">
+          Un document VIP est lisible seulement par le domaine VIP, même pas par le parcours qui le
+          dépose.
+        </p>
+      </div>
     </div>
   );
 }
@@ -212,6 +226,7 @@ export function Review({
           "Titulaire",
           `${PARTY_TYPE_LABELS[input.partyType] ?? input.partyType} ${input.partyId.trim()}`,
         ],
+        ["Document VIP", input.vip ? "Oui" : "Non"],
       ])}
     </div>
   );
