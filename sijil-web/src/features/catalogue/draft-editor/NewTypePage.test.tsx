@@ -56,7 +56,7 @@ describe("Nouveau type", () => {
   it("place sous chaque champ le refus du serveur", async () => {
     const user = userEvent.setup();
     server.use(
-      http.post("/api/types", () =>
+      http.post("/api/document-types", () =>
         HttpResponse.json(
           {
             type: "about:blank",

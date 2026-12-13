@@ -30,6 +30,7 @@ export function useTerms() {
   return useQuery({
     queryKey: ["metadata-terms"],
     queryFn: () => call(api.GET("/api/metadata-terms")),
+    select: ({ items }) => items,
   });
 }
 

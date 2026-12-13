@@ -47,13 +47,27 @@ function mockedBy(operation: Operation): RegExp {
 describe("Opérations dépréciées du contrat du BFF", () => {
   const deprecated = deprecatedOperations(readFileSync(CONTRACT, "utf8"));
 
-  it("lit dans le contrat les opérations marquées dépréciées", () => {
-    expect(deprecated).toEqual(
-      expect.arrayContaining([
-        { method: "PATCH", path: "/api/documents/{id}" },
-        { method: "DELETE", path: "/api/documents/{id}" },
-      ]),
+  it("lit les opérations marquées dépréciées", () => {
+    const sample = [
+      "paths:",
+      "  /api/documents/{id}:",
+      "    get:",
+      "      operationId: getDocument",
+      "    patch:",
+      "      deprecated: true",
+    ].join("\n");
+    expect(deprecatedOperations(sample)).toEqual([
+      { method: "PATCH", path: "/api/documents/{id}" },
+    ]);
+  });
+
+  it("ne garde plus PATCH ni DELETE sur un document (3.0.0)", () => {
+    const contract = readFileSync(CONTRACT, "utf8");
+    const document = contract.slice(
+      contract.indexOf("  /api/documents/{id}:\n"),
+      contract.indexOf("  /api/documents/{id}/deletions:"),
     );
+    expect(document).not.toMatch(/^ {4}(patch|delete):/m);
   });
 
   it("n'appelle ni ne simule aucune opération dépréciée", () => {

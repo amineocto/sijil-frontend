@@ -5,6 +5,7 @@ export function useDomains() {
   return useQuery({
     queryKey: ["domains"],
     queryFn: ({ signal }) => call(api.GET("/api/domains", { signal })),
+    select: ({ items }) => items,
     staleTime: 300_000,
   });
 }

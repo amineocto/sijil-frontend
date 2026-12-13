@@ -7,6 +7,7 @@ export function useRequirementSets() {
   return useQuery({
     queryKey: REQUIREMENT_SETS_KEY,
     queryFn: ({ signal }) => call(api.GET("/api/requirement-sets", { signal })),
+    select: ({ items }) => items,
   });
 }
 

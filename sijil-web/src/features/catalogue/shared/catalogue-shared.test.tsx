@@ -39,7 +39,12 @@ describe("code partagé", () => {
   });
 
   it("réserve la contribution aux contributeurs du parcours", () => {
-    const session = { user: "u", roles: ["catalogue-contributor" as const], domains: ["eer"] };
+    const session = {
+      user: "u",
+      roles: ["catalogue-contributor" as const],
+      domains: ["eer"],
+      vipDomainMember: false,
+    };
     expect(canContributeToCatalogue(session)).toBe(true);
     expect(canContributeToCatalogue(session, "eer")).toBe(true);
     expect(canContributeToCatalogue(session, "home-loan")).toBe(false);

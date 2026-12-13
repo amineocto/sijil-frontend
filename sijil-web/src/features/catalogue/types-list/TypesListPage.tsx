@@ -14,6 +14,7 @@ import { useDomainLabel } from "@/shared/domains";
 import { FAMILY_ICONS, Labelled } from "@/shared/ui/icons";
 import { LoadMore } from "@/shared/ui";
 import { useDomains } from "@/shared/domains";
+import { nextCursorOf } from "@/shared/typeQueries";
 
 const STATUSES = Object.keys(STATUS_LABELS) as TypeStatus[];
 const TYPING_PAUSE_MS = 300;
@@ -34,7 +35,7 @@ export function TypesListPage() {
     queryKey: ["types", filters],
     queryFn: ({ pageParam }) =>
       call(
-        api.GET("/api/types", {
+        api.GET("/api/document-types", {
           params: {
             query: {
               ...(filters.domain && { domain: filters.domain }),
@@ -46,7 +47,7 @@ export function TypesListPage() {
         }),
       ),
     initialPageParam: "",
-    getNextPageParam: (last) => (last.hasMore ? (last.nextCursor ?? undefined) : undefined),
+    getNextPageParam: nextCursorOf,
   });
 
   const domainLabel = useDomainLabel();

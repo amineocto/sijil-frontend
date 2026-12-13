@@ -2,11 +2,15 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { CONTRIBUTOR } from "@/mocks/data";
-import { VIP_DOMAIN } from "@/mocks/handlers";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
 
 const OWN = "/documents/2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11";
+const OTHER = "/documents/7b0e9f3a-1c2d-4e5f-8a9b-0c1d2e3f4a5b";
+
+function joinVipDomain() {
+  stub.session = { ...CONTRIBUTOR, vipDomainMember: true };
+}
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -47,6 +51,7 @@ describe("Documents VIP (ADR 0060)", () => {
   });
 
   it("porte l'étiquette VIP sur la fiche d'un document VIP, et seulement sur lui", async () => {
+    joinVipDomain();
     const first = renderAt(OWN);
     expect(await screen.findByRole("table", { name: "Métadonnées" })).toBeInTheDocument();
     expect(screen.queryByText("VIP", { exact: true })).not.toBeInTheDocument();
@@ -58,7 +63,25 @@ describe("Documents VIP (ADR 0060)", () => {
     expect(await seriousViolations(container)).toEqual([]);
   });
 
-  it("montre le marqueur dans la révision, et ne l'envoie pas s'il ne change pas", async () => {
+  it("ne montre pas le marqueur à qui n'est pas du domaine VIP, et ne l'envoie pas", async () => {
+    const bodies = captureRevisions();
+    renderAt(OWN);
+    const user = userEvent.setup();
+    const form = await openMetadataForm(user);
+
+    expect(within(form).queryByRole("checkbox", { name: "Document VIP" })).not.toBeInTheDocument();
+    await user.type(within(form).getByRole("textbox", { name: /Motif/ }), "Correction de saisie");
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+
+    expect(await screen.findByText("Métadonnées enregistrées.")).toBeVisible();
+    await waitFor(() => {
+      expect(bodies).toHaveLength(1);
+    });
+    expect(bodies[0]).not.toHaveProperty("vip");
+  });
+
+  it("montre le marqueur au domaine VIP, et ne l'envoie pas s'il ne change pas", async () => {
+    joinVipDomain();
     const bodies = captureRevisions();
     renderAt(OWN);
     const user = userEvent.setup();
@@ -76,7 +99,7 @@ describe("Documents VIP (ADR 0060)", () => {
   });
 
   it("change le marqueur par une révision motivée, pour le domaine VIP", async () => {
-    stub.session = { ...CONTRIBUTOR, domains: ["eer", VIP_DOMAIN] };
+    joinVipDomain();
     const bodies = captureRevisions();
     const { container } = renderAt(OWN);
     const user = userEvent.setup();
@@ -98,6 +121,15 @@ describe("Documents VIP (ADR 0060)", () => {
   });
 
   it("dit en clair que seul le domaine VIP change le marqueur (403 vip-change-forbidden)", async () => {
+    joinVipDomain();
+    server.use(
+      http.post("/api/documents/:id/metadata-revisions", () =>
+        HttpResponse.json(
+          { title: "Refus", status: 403, code: "vip-change-forbidden" },
+          { status: 403, headers: { "Content-Type": "application/problem+json" } },
+        ),
+      ),
+    );
     renderAt(OWN);
     const user = userEvent.setup();
     const form = await openMetadataForm(user);
@@ -133,7 +165,7 @@ describe("Documents VIP (ADR 0060)", () => {
         ),
       ),
     );
-    stub.session = { ...CONTRIBUTOR, domains: ["eer", VIP_DOMAIN] };
+    joinVipDomain();
     renderAt(OWN);
     const user = userEvent.setup();
     const form = await openMetadataForm(user);
@@ -147,5 +179,58 @@ describe("Documents VIP (ADR 0060)", () => {
         within(form).getByText("Un motif est obligatoire pour changer le marqueur VIP."),
       ).toBeVisible();
     });
+  });
+
+  it("laisse le domaine VIP changer le seul marqueur d'un document d'un autre parcours", async () => {
+    joinVipDomain();
+    const bodies = captureRevisions();
+    const { container } = renderAt(OTHER);
+    const user = userEvent.setup();
+    await user.type(await screen.findByRole("textbox", { name: /Finalité/ }), "Banque privée");
+    await user.click(screen.getByRole("button", { name: "Consulter avec ce motif" }));
+    await screen.findByRole("table", { name: "Métadonnées" });
+
+    expect(screen.queryByRole("button", { name: "Modifier les métadonnées" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Supprimer" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Changer le marqueur VIP" }));
+    const form = screen.getByRole("form", { name: "Changer le marqueur VIP" });
+    expect(within(form).queryByRole("textbox", { name: /Numéro/ })).toBeNull();
+    await user.click(within(form).getByRole("checkbox", { name: "Document VIP" }));
+    await user.type(within(form).getByRole("textbox", { name: /Motif/ }), "Client privé");
+    expect(await seriousViolations(container)).toEqual([]);
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+
+    expect(await screen.findByText("Marqueur VIP enregistré.")).toBeVisible();
+    await waitFor(() => {
+      expect(bodies[0]).toEqual({ metadata: {}, vip: true, reason: "Client privé" });
+    });
+    expect(stub.documents[1]?.vip).toBe(true);
+  });
+
+  it("exige un motif avant de changer le seul marqueur", async () => {
+    joinVipDomain();
+    const bodies = captureRevisions();
+    renderAt(OTHER);
+    const user = userEvent.setup();
+    await user.type(await screen.findByRole("textbox", { name: /Finalité/ }), "Banque privée");
+    await user.click(screen.getByRole("button", { name: "Consulter avec ce motif" }));
+    await user.click(await screen.findByRole("button", { name: "Changer le marqueur VIP" }));
+    const form = screen.getByRole("form", { name: "Changer le marqueur VIP" });
+    await user.click(within(form).getByRole("checkbox", { name: "Document VIP" }));
+    await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
+
+    expect(within(form).getByRole("textbox", { name: /Motif/ })).toHaveAccessibleDescription(
+      /obligatoire|caractères/i,
+    );
+    expect(bodies).toHaveLength(0);
+  });
+
+  it("ne propose rien sur le document d'un autre parcours hors du domaine VIP", async () => {
+    renderAt(OTHER);
+    const user = userEvent.setup();
+    await user.type(await screen.findByRole("textbox", { name: /Finalité/ }), "Contrôle");
+    await user.click(screen.getByRole("button", { name: "Consulter avec ce motif" }));
+    await screen.findByRole("table", { name: "Métadonnées" });
+    expect(screen.queryByRole("button", { name: "Changer le marqueur VIP" })).toBeNull();
   });
 });

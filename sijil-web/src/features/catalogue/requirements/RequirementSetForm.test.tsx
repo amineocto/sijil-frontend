@@ -176,18 +176,20 @@ describe("Formulaire d'un jeu d'exigences", () => {
   it("propose les champs du contexte déjà employés par les autres jeux", async () => {
     server.use(
       http.get("/api/requirement-sets", () =>
-        HttpResponse.json([
-          {
-            code: "OTHER",
-            version: 1,
-            domain: "eer",
-            status: "PUBLISHED",
-            definition: {
-              label: "Autre jeu",
-              requirements: [{ ...IDENTITY, when: { product: "PEL", segment: "PRO" } }],
+        HttpResponse.json({
+          items: [
+            {
+              code: "OTHER",
+              version: 1,
+              domain: "eer",
+              status: "PUBLISHED",
+              definition: {
+                label: "Autre jeu",
+                requirements: [{ ...IDENTITY, when: { product: "PEL", segment: "PRO" } }],
+              },
             },
-          },
-        ]),
+          ],
+        }),
       ),
     );
     renderForm({ ...ONE, requirements: [{ ...IDENTITY, when: { segment: "PRO" } }] });

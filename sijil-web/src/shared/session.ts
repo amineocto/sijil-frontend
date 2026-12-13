@@ -22,6 +22,14 @@ export function canContribute(session: Session | undefined, domain?: string): bo
   return domain === undefined || session.domains.includes(domain);
 }
 
+export function isVipDomainMember(session: Session | undefined): boolean {
+  return session?.vipDomainMember === true;
+}
+
+export function canChangeVipMarker(session: Session | undefined): boolean {
+  return isVipDomainMember(session) && canContribute(session);
+}
+
 export function canBreakGlass(session: Session | undefined): boolean {
   return session?.roles.includes("sijil-break-glass") ?? false;
 }

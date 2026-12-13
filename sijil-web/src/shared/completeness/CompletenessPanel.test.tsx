@@ -74,7 +74,7 @@ describe("Panneau complétude (L7-05)", () => {
   });
 
   it("demande de choisir un jeu quand aucun n'est publié", async () => {
-    server.use(http.get("/api/requirement-sets", () => HttpResponse.json([])));
+    server.use(http.get("/api/requirement-sets", () => HttpResponse.json({ items: [] })));
     const user = userEvent.setup();
     renderAt("/");
     await user.click(await screen.findByRole("link", { name: /Complétude d.un dossier/ }));

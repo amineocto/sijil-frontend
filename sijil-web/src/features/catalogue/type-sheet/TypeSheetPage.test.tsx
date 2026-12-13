@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderAt, seriousViolations } from "@/test/render";
 import { stub } from "@/test/setup";
@@ -54,6 +54,18 @@ describe("Fiche d'un type", () => {
     renderAt("/catalogue/types/LOAN_OFFER");
     await screen.findByRole("heading", { name: "Versions" });
     expect(screen.queryByRole("button", { name: "Nouvelle version" })).not.toBeInTheDocument();
+  });
+
+  it("déduit le droit de modifier du rôle de contributeur et du parcours propriétaire", async () => {
+    stub.session = { ...stub.session, roles: ["catalogue-reader", "catalogue-domain-admin"] };
+    renderAt("/catalogue/types/CIN");
+    await screen.findByRole("heading", { name: "Versions" });
+    expect(screen.queryByRole("link", { name: "Modifier le brouillon" })).not.toBeInTheDocument();
+
+    cleanup();
+    stub.session = { ...stub.session, roles: ["catalogue-contributor"] };
+    renderAt("/catalogue/types/CIN");
+    expect(await screen.findByRole("link", { name: "Modifier le brouillon" })).toBeVisible();
   });
 
   it("signale un type inconnu", async () => {

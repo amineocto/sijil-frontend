@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Utilisateur connecté, profil, parcours et rôles (affichage seulement) */
+        /** Utilisateur connecté, profil, domaines, rôles et appartenance au domaine VIP (affichage seulement) */
         get: operations["getSession"];
         put?: never;
         post?: never;
@@ -28,10 +28,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Types publiés que l'utilisateur peut déposer (écran « Dépôt »), tous en une réponse */
+        /**
+         * Types du catalogue, page par page (liste, file de revue, dépôt)
+         * @description Relais de `GET /v1/document-types` du catalogue. La file de revue demande `status=IN_REVIEW` ;
+         *     le dépôt demande `status=PUBLISHED` et suit `page.nextCursor` tant que `page.hasMore`.
+         */
         get: operations["listDocumentTypes"];
         put?: never;
-        post?: never;
+        /** Créer un type (version 1 en brouillon) */
+        post: operations["createDocumentType"];
         delete?: never;
         options?: never;
         head?: never;
@@ -49,6 +54,111 @@ export interface paths {
         get: operations["getDocumentType"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/document-types/{code}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versions d'un type, de la plus récente à la plus ancienne, avec leur définition (fiche du type) */
+        get: operations["listDocumentTypeVersions"];
+        put?: never;
+        /** Ouvrir une nouvelle version en brouillon, copie de la dernière */
+        post: operations["createDocumentTypeVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/document-types/{code}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Une version et son `etag` (éditeur d'un brouillon, revue) */
+        get: operations["getDocumentTypeVersion"];
+        /** Enregistrer un brouillon, à la révision lue */
+        put: operations["updateDocumentTypeDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/document-types/{code}/versions/{version}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Contrôles automatiques puis soumission du brouillon */
+        post: operations["submitDocumentTypeVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/document-types/{code}/versions/{version}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approuver avec une date d'effet, ou demander des modifications avec un motif */
+        post: operations["reviewDocumentTypeVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/document-types/{code}/versions/{version}/deprecations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Déprécier une version publiée */
+        post: operations["deprecateDocumentTypeVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/document-types/{code}/reuses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Domaines qui réutilisent le type, par date de déclaration */
+        get: operations["listDocumentTypeReuses"];
+        put?: never;
+        /** Le domaine de l'utilisateur réutilise le type, avec la finalité */
+        post: operations["declareDocumentTypeReuse"];
         delete?: never;
         options?: never;
         head?: never;
@@ -97,27 +207,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Écran « Fiche document » ; ETag repris de `sijil-api` ; `vip` toujours rendu (2.10.0) */
+        /** Écran « Fiche document » ; ETag repris de `sijil-api` */
         get: operations["getDocument"];
         put?: never;
         post?: never;
-        /**
-         * Suppression logique avec motif, dépréciée au profit de `POST …/deletions`
-         * @deprecated
-         * @description Dépréciée depuis 2.6.0 : relayée vers `POST /v1/documents/{id}/deletions` de `sijil-api`
-         *     avec une clé d'idempotence neuve à chaque appel ; la réponse porte `Deprecation: true`.
-         */
-        delete: operations["deleteDocument"];
+        delete?: never;
         options?: never;
         head?: never;
-        /**
-         * Modifier les métadonnées, déprécié au profit de `POST …/metadata-revisions`
-         * @deprecated
-         * @description Dépréciée depuis 2.7.0 : relayée vers `POST /v1/documents/{id}/metadata-revisions` de
-         *     `sijil-api` avec une clé d'idempotence neuve à chaque appel ; la réponse porte
-         *     `Deprecation: true`.
-         */
-        patch: operations["updateMetadata"];
+        patch?: never;
         trace?: never;
     };
     "/api/documents/{id}/deletions": {
@@ -132,9 +229,8 @@ export interface paths {
         /**
          * Suppression logique avec motif (AUD-20261128-API-05)
          * @description Relais de `POST /v1/documents/{id}/deletions` de `sijil-api`. La même `Idempotency-Key` et
-         *     le même motif rendent la même réponse sans nouvel effet. Réponse :
-         *     `{documentId, status: SOFT_DELETED, revision}` et l'`ETag` du document supprimé, à
-         *     reprendre en `If-Match` de `POST …/restorations`.
+         *     le même motif rendent la même réponse sans nouvel effet. L'`ETag` rendu est celui du document
+         *     supprimé, à reprendre en `If-Match` de `POST …/restorations`.
          */
         post: operations["createDocumentDeletion"];
         delete?: never;
@@ -168,13 +264,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Documents supprimés d'une partie, pour le contributeur du parcours propriétaire (F09)
-         * @description Relais de `GET /v1/documents?lifecycleStatus=DELETED` de `sijil-api` : seuls les documents
-         *     supprimés logiquement du parcours de l'utilisateur sont rendus, du plus récent au plus
-         *     ancien, page par page (`page.nextCursor`). Rôle contributeur exigé (403 sinon) ; `sijil-api`
-         *     refuse aussi (403) un utilisateur qui n'écrit pas pour un parcours. Même forme de page que
-         *     `GET /api/documents` ; chaque élément porte `status: SOFT_DELETED` et `revision` n'y figure
-         *     pas : lire la fiche pour obtenir l'`ETag`.
+         * Documents supprimés d'une partie, pour le contributeur du domaine propriétaire (F09)
+         * @description Relais de `GET /v1/documents?lifecycleStatus=DELETED` de `sijil-api`. Rôle contributeur exigé
+         *     (403 sinon). Chaque élément porte `lifecycleStatus: DELETED` ; lire la fiche pour obtenir l'`ETag`.
          */
         get: operations["searchDeletedDocuments"];
         put?: never;
@@ -192,13 +284,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Fiche d'un document supprimé, avec son ETag, pour le restaurer (F09)
-         * @description Relais de `GET /v1/documents/{id}?lifecycleStatus=DELETED` de `sijil-api`. Rôle
-         *     contributeur exigé (403 sinon) ; 404 si le document n'est pas supprimé ou n'est pas du
-         *     parcours de l'utilisateur. L'`ETag` rendu sert d'`If-Match` à
-         *     `POST /api/documents/{id}/restorations`.
-         */
+        /** Fiche d'un document supprimé, avec son ETag, pour le restaurer (F09) */
         get: operations["getDeletedDocument"];
         put?: never;
         post?: never;
@@ -215,7 +301,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Suivi de la quarantaine d'un document déposé par le parcours de l'utilisateur */
+        /** Suivi de la quarantaine d'un document déposé par le domaine de l'utilisateur */
         get: operations["getReception"];
         put?: never;
         post?: never;
@@ -251,9 +337,8 @@ export interface paths {
         };
         /**
          * Recherche plein texte des documents Sijil (L5-08, via la façade)
-         * @description Sans partie, la recherche couvre tous les dossiers que l'utilisateur peut lire : le texte est
-         *     cherché dans le contenu et les métadonnées, et comme identifiant de client, de personne ou de
-         *     compte. `partyType` et `partyId` vont ensemble (400 si un seul est donné).
+         * @description Sans partie, la recherche couvre tous les dossiers que l'utilisateur peut lire. `partyType` et
+         *     `partyId` vont ensemble (400 si un seul est donné).
          */
         get: operations["searchFullText"];
         put?: never;
@@ -288,7 +373,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Versions du document */
+        /** Versions du document, de la plus récente à la plus ancienne */
         get: operations["listVersions"];
         put?: never;
         /** Nouvelle version à partir d'une session de dépôt */
@@ -311,10 +396,9 @@ export interface paths {
         put?: never;
         /**
          * Nouvelle révision des métadonnées (AUD-20261128-API-06)
-         * @description Relais de `POST /v1/documents/{id}/metadata-revisions` de `sijil-api`. Corps
-         *     `{metadata, reason, vip}` : `metadata` porte les changements (JSON Merge Patch, `null` retire un
-         *     champ), `reason` est facultatif, sauf pour changer `vip` (domaine VIP seulement). Réponse `{documentId, metadataRevision, revision}` et
-         *     l'`ETag` du document. Les erreurs de validation (422) sont rendues champ par champ.
+         * @description Relais de `POST /v1/documents/{id}/metadata-revisions` de `sijil-api`. `metadata` porte les
+         *     changements (JSON Merge Patch, `null` retire un champ), `reason` est facultatif, sauf pour changer
+         *     `vip` (domaine VIP seulement). Les erreurs de validation (422) sont rendues champ par champ.
          */
         post: operations["createMetadataRevision"];
         delete?: never;
@@ -330,7 +414,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Usages du document par parcours */
+        /** Usages du document par domaine */
         get: operations["listUsages"];
         put?: never;
         post?: never;
@@ -350,7 +434,7 @@ export interface paths {
         /** Jeux d'exigences documentaires, dernière version de chacun (lot 7) */
         get: operations["listRequirementSets"];
         put?: never;
-        /** Nouvelle version en brouillon (contributeur du parcours propriétaire) */
+        /** Nouvelle version en brouillon (contributeur du domaine propriétaire) */
         post: operations["createRequirementSet"];
         delete?: never;
         options?: never;
@@ -376,7 +460,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/requirement-sets/{code}/versions/{version}/publication": {
+    "/api/requirement-sets/{code}/versions/{version}/publications": {
         parameters: {
             query?: never;
             header?: never;
@@ -401,9 +485,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Écran « Partage 360 » (ADR 0025, ajout 2.2.0) ; types éligibles au portefeuille client et leur partage par ce parcours
-         * @description Réservé au rôle `catalogue-domain-admin`, pour un parcours de l'utilisateur (403 sinon) ;
-         *     le catalogue vérifie de nouveau le rôle et le parcours sur le jeton échangé.
+         * Écran « Partage 360 » (ADR 0025) ; types éligibles au portefeuille client et leur partage par ce domaine
+         * @description Réservé au rôle `catalogue-domain-admin`, pour un domaine de l'utilisateur (403 sinon) ; le
+         *     catalogue vérifie de nouveau le rôle et le domaine sur le jeton échangé.
          */
         get: operations["listTypeSharing"];
         put?: never;
@@ -422,11 +506,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /**
-         * Partage d'un type par le parcours, ou retrait du partage (ADR 0025, ajout 2.2.0)
-         * @description Mêmes droits que la liste. Seul un type éligible peut être partagé (422) ; la décision est
-         *     tracée par le catalogue et émet `document-type.sharing-changed.v1`.
-         */
+        /** Partage d'un type par le domaine, ou retrait du partage (ADR 0025) */
         put: operations["setTypeSharing"];
         post?: never;
         delete?: never;
@@ -463,182 +543,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Parcours du référentiel */
+        /** Domaines du référentiel */
         get: operations["listDomains"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Écran « Liste des types » */
-        get: operations["listTypes"];
-        put?: never;
-        /** Créer un type (version 1 en brouillon) */
-        post: operations["createType"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/types/{code}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Écran « Fiche d'un type » (versions et définitions) */
-        get: operations["getTypeSheet"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/types/{code}/editor": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Écran « Éditeur » : brouillon en cours du type */
-        get: operations["getEditor"];
-        /** Enregistrer le brouillon */
-        put: operations["saveDraft"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/types/{code}/new-version": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Ouvrir une nouvelle version en brouillon, copie de la dernière */
-        post: operations["createVersion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/types/{code}/submission": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Écran « Soumission » : contrôles automatiques puis soumission */
-        post: operations["submitDraft"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/types/{code}/reuses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Écran « Réutilisation » : le parcours de l'utilisateur réutilise le type, avec la finalité */
-        post: operations["declareReuse"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Écran « File de revue » : types dont une version est IN_REVIEW */
-        get: operations["listReviews"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/types/{code}/versions/{version}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Écran « Revue » : une version et son `etag` */
-        get: operations["getVersion"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/types/{code}/versions/{version}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approuver avec une date d'effet, ou demander des modifications avec un motif */
-        post: operations["reviewVersion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/types/{code}/versions/{version}/deprecation": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Déprécier une version publiée */
-        post: operations["deprecateVersion"];
         delete?: never;
         options?: never;
         head?: never;
@@ -685,6 +593,68 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Session: {
+            user: string;
+            /** @description Nom affiché de l'utilisateur, lu dans le jeton d'identité (revendication `name`). */
+            name?: string | null;
+            profileCode?: string | null;
+            /** @description Parcours pour lesquels l'utilisateur contribue. */
+            domains: string[];
+            /** @description Rôles des écrans, documents et catalogue (ADR 0032). */
+            roles: ("sijil-reader" | "sijil-contributor" | "sijil-admin" | "sijil-break-glass" | "catalogue-reader" | "catalogue-contributor" | "catalogue-reviewer" | "catalogue-domain-admin" | "catalogue-data-office")[];
+            /**
+             * @description L'utilisateur appartient au domaine VIP de la banque (`sijil.vip.domain`, ADR 0060), seul
+             *     à lire un document VIP : le dépôt ne propose « Document VIP » qu'à ses membres.
+             */
+            vipDomainMember: boolean;
+        };
+        /** @enum {string} */
+        TypeStatus: "DRAFT" | "SUBMITTED" | "IN_REVIEW" | "PUBLISHED" | "DEPRECATED" | "WITHDRAWN";
+        Domain: {
+            code: string;
+            label: string;
+            team: string;
+            active: boolean;
+        };
+        TypeSummary: {
+            code: string;
+            label?: string | null;
+            family?: string | null;
+            ownerDomain: string;
+            referentDomain: string;
+            latest: components["schemas"]["VersionSummary"];
+        };
+        VersionSummary: {
+            version: number;
+            status: components["schemas"]["TypeStatus"];
+            /** Format: date */
+            effectiveFrom?: string | null;
+            submittedBy?: string | null;
+            reviewedBy?: string | null;
+        };
+        Reuse: {
+            domain: string;
+            purpose: string;
+            declaredBy: string;
+            /** Format: date-time */
+            declaredAt: string;
+        };
+        NewReuse: {
+            purpose: string;
+        };
+        Review: {
+            /** @enum {string} */
+            decision: "APPROVE" | "REQUEST_CHANGES";
+            /** Format: date */
+            effectiveFrom?: string;
+            reason?: string;
+            comment?: string;
+        };
+        DraftUpdate: {
+            definition: {
+                [key: string]: unknown;
+            };
+        };
         MetadataTerm: {
             code: string;
             labelFr: string;
@@ -704,7 +674,7 @@ export interface components {
             updatedBy: string;
             /** Format: date-time */
             updatedAt: string;
-            /** @description À renvoyer dans If-Match (lecture d'un terme) */
+            /** @description À renvoyer dans If-Match ; présent sur la lecture, la création et la modification d'un terme. */
             etag?: string | null;
         };
         /** @enum {unknown} */
@@ -754,126 +724,6 @@ export interface components {
             shared: boolean;
             reason?: string;
         };
-        /** @description Forme reprise de l'API appelée (`sijil-api.yaml` ou `sijil-catalogue.yaml`). */
-        JsonObject: {
-            [key: string]: unknown;
-        };
-        Reason: {
-            reason: string;
-        };
-        Session: {
-            user: string;
-            /** @description Nom affiché de l'utilisateur, lu dans le jeton d'identité (revendication `name`). */
-            name?: string | null;
-            profileCode?: string | null;
-            /** @description Parcours pour lesquels l'utilisateur contribue. */
-            domains: string[];
-            /** @description Rôles des écrans, documents et catalogue (ADR 0032). */
-            roles: ("sijil-reader" | "sijil-contributor" | "sijil-admin" | "sijil-break-glass" | "catalogue-reader" | "catalogue-contributor" | "catalogue-reviewer" | "catalogue-domain-admin" | "catalogue-data-office")[];
-        };
-        /** @enum {string} */
-        TypeStatus: "DRAFT" | "SUBMITTED" | "IN_REVIEW" | "PUBLISHED" | "DEPRECATED" | "WITHDRAWN";
-        Domain: {
-            code: string;
-            label: string;
-            team: string;
-            active: boolean;
-        };
-        TypePage: {
-            items: components["schemas"]["TypeSummary"][];
-            nextCursor?: string | null;
-            hasMore: boolean;
-        };
-        TypeSummary: {
-            code: string;
-            label?: string | null;
-            family?: string | null;
-            ownerDomain: string;
-            referentDomain: string;
-            latest: components["schemas"]["VersionSummary"];
-        };
-        VersionSummary: {
-            version: number;
-            status: components["schemas"]["TypeStatus"];
-            /** Format: date */
-            effectiveFrom?: string | null;
-            submittedBy?: string | null;
-            reviewedBy?: string | null;
-        };
-        TypeVersion: {
-            version: number;
-            status: components["schemas"]["TypeStatus"];
-            /** Format: date */
-            effectiveFrom?: string | null;
-            submittedBy?: string | null;
-            reviewedBy?: string | null;
-            reviewReason?: string | null;
-            definition: {
-                [key: string]: unknown;
-            };
-        };
-        TypeSheet: {
-            code: string;
-            family?: string | null;
-            ownerDomain: string;
-            referentDomain: string;
-            /** @description Versions, de la plus récente à la plus ancienne. */
-            versions: components["schemas"]["TypeVersion"][];
-            /** @description Parcours qui réutilisent le type, par date de déclaration. */
-            reuses: components["schemas"]["Reuse"][];
-            /** @description L'utilisateur contribue pour le parcours propriétaire (le serveur refuse sinon). */
-            canEdit: boolean;
-        };
-        Editor: {
-            code: string;
-            version: number;
-            status: components["schemas"]["TypeStatus"];
-            etag: string;
-            reviewReason?: string | null;
-            definition: {
-                [key: string]: unknown;
-            };
-            /**
-             * @description Contrôles de soumission en échec d'un brouillon, recalculés à chaque lecture et à chaque
-             *     enregistrement par l'éditeur : ce qui reste à compléter. Vide pour une version qui n'est
-             *     pas un brouillon, et dans les réponses de la revue.
-             */
-            pendingChecks: {
-                /** @description Pointeur dans la définition, préfixé par definition/ */
-                field: string;
-                code: string;
-            }[];
-        };
-        NewType: {
-            code: string;
-            referentDomain?: string;
-            definition: {
-                [key: string]: unknown;
-            };
-        };
-        Reuse: {
-            domain: string;
-            purpose: string;
-            declaredBy: string;
-            /** Format: date-time */
-            declaredAt: string;
-        };
-        NewReuse: {
-            purpose: string;
-        };
-        Review: {
-            /** @enum {string} */
-            decision: "APPROVE" | "REQUEST_CHANGES";
-            /** Format: date */
-            effectiveFrom?: string;
-            reason?: string;
-            comment?: string;
-        };
-        DraftUpdate: {
-            definition: {
-                [key: string]: unknown;
-            };
-        };
         /** @description Voir `schemas/requirement-set-definition.schema.json` (vérifiée par le catalogue). */
         RequirementSetDefinition: {
             label: string;
@@ -910,15 +760,375 @@ export interface components {
             /** @description À renvoyer dans If-Match (lecture d'une version) */
             etag?: string | null;
         };
-        CompletenessParty: {
+        /** @enum {string} */
+        CompletenessState: "SATISFIED" | "MISSING" | "EXPIRED" | "INSUFFICIENT" | "NOT_APPLICABLE";
+        /** @description Liste dans une enveloppe `{items}`, jamais nue. */
+        DomainList: {
+            items: components["schemas"]["Domain"][];
+        };
+        /** @description Liste dans une enveloppe `{items}`, jamais nue. */
+        MetadataTermList: {
+            items: components["schemas"]["MetadataTerm"][];
+        };
+        /** @description Liste dans une enveloppe `{items}`, jamais nue. */
+        RequirementSetList: {
+            items: components["schemas"]["RequirementSet"][];
+        };
+        /** @description Liste dans une enveloppe `{items}`, jamais nue. */
+        TypeSharingList: {
+            items: components["schemas"]["TypeSharing"][];
+        };
+        /** @description Liste dans une enveloppe `{items}`, jamais nue. */
+        TypeVersionList: {
+            items: components["schemas"]["TypeVersion"][];
+        };
+        /** @description Liste dans une enveloppe `{items}`, jamais nue. */
+        ReuseList: {
+            items: components["schemas"]["Reuse"][];
+        };
+        /** @description Liste dans une enveloppe `{items}`, jamais nue. */
+        VersionList: {
+            items: components["schemas"]["Version"][];
+        };
+        /** @description Liste dans une enveloppe `{items}`, jamais nue. */
+        MetadataRevisionList: {
+            items: components["schemas"]["MetadataRevision"][];
+        };
+        PageInfo: {
+            size: number;
+            nextCursor?: string | null;
+            hasMore: boolean;
+        };
+        /** @description Page du catalogue (`TypePage` de `sijil-catalogue.yaml`). */
+        TypePage: {
+            items: components["schemas"]["TypeSummary"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @description Version d'un type (`TypeVersion` de `sijil-catalogue.yaml`). */
+        TypeVersion: {
+            code: components["schemas"]["TypeCode"];
+            version: number;
+            status: components["schemas"]["TypeStatus"];
+            family?: string | null;
+            ownerDomain: string;
+            referentDomain: string;
+            /** Format: date */
+            effectiveFrom?: string | null;
+            submittedBy?: string | null;
+            reviewedBy?: string | null;
+            reviewReason?: string | null;
+            definition: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * @description Une version (`TypeVersion`), son `etag` à renvoyer dans `If-Match`, et les contrôles de
+         *     soumission en échec d'un brouillon.
+         */
+        EditableTypeVersion: {
+            code: components["schemas"]["TypeCode"];
+            version: number;
+            status: components["schemas"]["TypeStatus"];
+            family?: string | null;
+            ownerDomain: string;
+            referentDomain: string;
+            /** Format: date */
+            effectiveFrom?: string | null;
+            submittedBy?: string | null;
+            reviewedBy?: string | null;
+            reviewReason?: string | null;
+            definition: {
+                [key: string]: unknown;
+            };
+            etag: string | null;
+            /**
+             * @description Contrôles de soumission en échec d'un brouillon, recalculés à chaque lecture et à chaque
+             *     enregistrement : ce qui reste à compléter. Vide pour une version qui n'est pas un
+             *     brouillon, et dans les réponses de la soumission et de la revue.
+             */
+            pendingChecks: {
+                /** @description Pointeur dans la définition, préfixé par definition/ */
+                field: string;
+                code: string;
+            }[];
+        };
+        NewType: {
+            code: components["schemas"]["TypeCode"];
+            referentDomain?: string | null;
+            definition: {
+                [key: string]: unknown;
+            };
+        };
+        NewRequirementSet: {
+            code: components["schemas"]["TypeCode"];
+            definition: components["schemas"]["RequirementSetDefinition"];
+        };
+        RequirementSetUpdate: {
+            definition: components["schemas"]["RequirementSetDefinition"];
+        };
+        TypeCode: string;
+        Sha256: string;
+        Reason: {
+            reason: string;
+        };
+        /** @description Repris de `sijil-api.yaml`. */
+        UploadSessionRequest: {
+            documentType: components["schemas"]["TypeCode"];
+            channel: string;
+            mediaType: string;
+            /** Format: int64 */
+            size: number;
+            sha256: components["schemas"]["Sha256"];
+        };
+        /** @description Repris de `sijil-api.yaml` ; `upload.url` est secrète, à ne jamais journaliser. */
+        UploadSession: {
+            /** Format: uuid */
+            id: string;
+            documentType: components["schemas"]["TypeCode"];
+            typeVersion: number;
+            /** Format: date-time */
+            expiresAt: string;
+            upload?: {
+                /** @constant */
+                method: "PUT";
+                /** Format: uri */
+                url: string;
+                headers: {
+                    [key: string]: string;
+                };
+                /** Format: date-time */
+                expiresAt: string;
+            };
+        };
+        Folder: {
+            type: string;
+            id: string;
+        };
+        /**
+         * @description Partie d'un document (`Party` de `sijil-api.yaml`). En entrée, `kind` ou `type` (déprécié) ;
+         *     en sortie, les deux.
+         */
+        Party: {
             /** @enum {unknown} */
-            kind: "CUSTOMER" | "PERSON" | "ACCOUNT";
+            kind?: "CUSTOMER" | "PERSON" | "ACCOUNT" | "PROSPECT";
+            /**
+             * @deprecated
+             * @enum {unknown}
+             */
+            type?: "CUSTOMER" | "PERSON" | "ACCOUNT" | "PROSPECT";
+            id: string;
+            /** @enum {unknown} */
+            role: "HOLDER" | "CO_HOLDER" | "GUARANTOR" | "PROXY" | "LEGAL_REPRESENTATIVE" | "OTHER";
+        };
+        /** @description Finalisation d'un dépôt (`DocumentRequest` de `sijil-api.yaml`). */
+        DocumentRequest: {
+            /** Format: uuid */
+            uploadSession: string;
+            parties: components["schemas"]["Party"][];
+            metadata: Record<string, unknown>;
+            folder?: components["schemas"]["Folder"];
+            /** @description Document VIP (ADR 0060), faux par défaut ; tout déposant peut le marquer. */
+            vip?: boolean;
+        };
+        AcceptedDocument: {
+            /** Format: uuid */
+            id: string;
+            /** @constant */
+            status: "QUARANTINED";
+            documentType: components["schemas"]["TypeCode"];
+            typeVersion: number;
+            /** @constant */
+            version: 1;
+        };
+        /** @description Document de `sijil-api.yaml` (0.9.0), `vip` toujours rendu. */
+        Document: {
+            /** Format: uuid */
+            id: string;
+            /** @deprecated */
+            documentType: components["schemas"]["TypeCode"];
+            documentTypeRef: {
+                code: components["schemas"]["TypeCode"];
+                label: string;
+            };
+            typeVersion: number;
+            domain: string;
+            /**
+             * @deprecated
+             * @enum {unknown}
+             */
+            status: "ACTIVE" | "SOFT_DELETED";
+            /** @enum {unknown} */
+            lifecycleStatus: "ACTIVE" | "DELETED";
+            /** @enum {unknown} */
+            validityStatus: "VALID" | "EXPIRED" | "TO_VERIFY" | "REJECTED";
+            /** @enum {unknown} */
+            sensitivity: "STANDARD" | "SENSITIVE" | "RESTRICTED";
+            currentVersion: number;
+            /** Format: date-time */
+            createdAt: string;
+            parties: components["schemas"]["Party"][];
+            metadata: Record<string, unknown>;
+            content: {
+                mediaType: string;
+                /** Format: int64 */
+                size: number;
+                sha256: components["schemas"]["Sha256"];
+            };
+            verification?: {
+                /** @constant */
+                status: "TO_VERIFY";
+                detectedType?: components["schemas"]["TypeCode"];
+            };
+            folder?: components["schemas"]["Folder"];
+            sharedInPortfolio?: boolean;
+            vip: boolean;
+        };
+        DocumentPage: {
+            items: components["schemas"]["Document"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        Reception: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {unknown} */
+            status: "QUARANTINED" | "ACTIVE" | "TECHNICALLY_REJECTED" | "SOFT_DELETED" | "COLD_ARCHIVED" | "RESTORING" | "TEMPORARILY_ACTIVE" | "RETENTION_EXPIRED" | "PURGE";
+            lastVersion: number;
+            pendingVersion: boolean;
+            revision: number;
+        };
+        Version: {
+            number: number;
+            /** Format: date-time */
+            receivedAt: string;
+            /** @enum {unknown} */
+            status: "QUARANTINED" | "ACTIVE" | "TECHNICALLY_REJECTED";
+            current: boolean;
+            mediaType: string;
+            /** Format: int64 */
+            size: number;
+            sha256: components["schemas"]["Sha256"];
+        };
+        VersionRequest: {
+            /** Format: uuid */
+            uploadSession: string;
+        };
+        VersionAccepted: {
+            /** Format: uuid */
+            documentId: string;
+            version: number;
+            /** @constant */
+            status: "QUARANTINED";
+        };
+        LifecycleOutcome: {
+            /** Format: uuid */
+            documentId: string;
+            /** @enum {unknown} */
+            status: "ACTIVE" | "SOFT_DELETED";
+            revision: number;
+        };
+        MetadataRevisionRequest: {
+            /** @description Changements, appliqués en JSON Merge Patch aux métadonnées en vigueur. */
+            metadata: Record<string, unknown>;
+            reason?: string;
+            /** @description Nouvelle valeur du marqueur VIP, réservée au domaine VIP, avec un `reason`. */
+            vip?: boolean;
+        };
+        MetadataRevised: {
+            /** Format: uuid */
+            documentId: string;
+            metadataRevision: number;
+            revision: number;
+        };
+        MetadataRevision: {
+            number: number;
+            metadata: Record<string, unknown>;
+            reason?: string | null;
+            author: string;
+            /** Format: date-time */
+            revisedAt: string;
+        };
+        UsagePage: {
+            items: {
+                domain: string;
+                purpose: string;
+                /** Format: date */
+                day: string;
+                clientId: string;
+                /** Format: date-time */
+                firstAt: string;
+            }[];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** @enum {string} */
+        Level: "CUSTOMER" | "PERSON" | "ACCOUNT";
+        /** @description Page de la façade (`SearchResponse` de `vision360-api.yaml`). */
+        SearchResponse: {
+            items: components["schemas"]["SearchDocument"][];
+            page: {
+                size: number;
+                nextCursor?: string | null;
+                hasMore: boolean;
+                total?: number;
+            };
+            partial: boolean;
+            warnings: {
+                /** @enum {string} */
+                code: "SOURCE_TIMEOUT" | "SOURCE_ERROR" | "SOURCE_DISABLED" | "SOURCE_TRUNCATED" | "REFERENTIAL_UNAVAILABLE";
+                source?: string | null;
+            }[];
+        };
+        SearchTypeRef: {
+            code: components["schemas"]["TypeCode"];
+            label: string;
+        };
+        /** @description Document de la façade (`Document` de `vision360-api.yaml`). */
+        SearchDocument: {
+            id: string;
+            type: components["schemas"]["SearchTypeRef"];
+            documentType?: components["schemas"]["SearchTypeRef"];
+            title: string;
+            level: components["schemas"]["Level"];
+            parties: components["schemas"]["CompletenessParty"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            expiresAt?: string | null;
+            /**
+             * @deprecated
+             * @enum {string}
+             */
+            status: "VALID" | "EXPIRED" | "TO_VERIFY" | "REJECTED";
+            /** @enum {string} */
+            lifecycleStatus?: "ACTIVE" | "DELETED";
+            /** @enum {string} */
+            validityStatus?: "VALID" | "EXPIRED" | "TO_VERIFY" | "REJECTED";
+            /** @enum {string} */
+            sensitivity: "STANDARD" | "SENSITIVE" | "RESTRICTED";
+            content: {
+                mediaType: string;
+                size?: number | null;
+            };
+            source: {
+                /** @enum {string} */
+                system: "FILENET" | "CMOD" | "CREDIT" | "SIJIL";
+                sijilId?: string;
+            };
+            version: number;
+            links: {
+                content: string;
+            };
+            vip?: boolean;
+        };
+        /** @description Partie de la façade (`Party` de `vision360-api.yaml`) ; `id` en sortie seulement. */
+        CompletenessParty: {
+            kind: components["schemas"]["Level"];
             externalId: string;
+            id?: string;
             /** @enum {unknown} */
             role: "HOLDER" | "CO_HOLDER" | "GUARANTOR" | "PROXY" | "LEGAL_REPRESENTATIVE" | "OTHER";
         };
         CompletenessRequest: {
-            requirementSet?: string;
+            requirementSet?: components["schemas"]["TypeCode"];
             definition?: components["schemas"]["RequirementSetDefinition"];
             context?: {
                 [key: string]: string;
@@ -928,9 +1138,18 @@ export interface components {
             parties: components["schemas"]["CompletenessParty"][];
             collectedDocumentIds?: string[];
         };
-        /** @enum {string} */
-        CompletenessState: "SATISFIED" | "MISSING" | "EXPIRED" | "INSUFFICIENT" | "NOT_APPLICABLE";
-        /** @description Forme reprise de `vision360-api.yaml` (CompletenessResult). */
+        CompletenessCandidate: {
+            id: string;
+            type: string;
+            source: string;
+            /** @enum {string} */
+            status: "VALID" | "EXPIRED" | "TO_VERIFY" | "REJECTED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            expiresAt?: string | null;
+        };
+        /** @description Repris de `vision360-api.yaml` (CompletenessResult). */
         CompletenessResult: {
             requirementSet: string;
             version: number;
@@ -947,16 +1166,7 @@ export interface components {
                     party?: components["schemas"]["CompletenessParty"] | null;
                     state: components["schemas"]["CompletenessState"];
                     required: number;
-                    candidates: {
-                        id: string;
-                        type: string;
-                        source: string;
-                        status: string;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date */
-                        expiresAt?: string | null;
-                    }[];
+                    candidates: components["schemas"]["CompletenessCandidate"][];
                 }[];
             }[];
             toRequest: {
@@ -996,7 +1206,7 @@ export interface components {
         DocumentId: string;
         TermCode: string;
         Code: string;
-        /** @description Clé de rejeu d'un même envoi ; le BFF en crée une à défaut. */
+        /** @description Clé de rejeu d'un même envoi, tirée par l'écran ; le BFF n'en invente jamais. */
         IdempotencyKey: string;
         IfMatch: string;
         DomainPath: string;
@@ -1041,7 +1251,12 @@ export interface operations {
     listDocumentTypes: {
         parameters: {
             query?: {
+                domain?: string;
+                family?: string;
+                status?: components["schemas"]["TypeStatus"];
                 q?: string;
+                size?: number;
+                cursor?: string;
             };
             header?: never;
             path?: never;
@@ -1049,16 +1264,52 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Types publiés */
+            /** @description Page de types */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["TypePage"];
                 };
             };
+            400: components["responses"]["Problem"];
             401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    createDocumentType: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Clé de rejeu d'une même intention, tirée par l'écran ; obligatoire, le BFF n'en invente jamais (04-conventions-api, AUD-20261120-240, AUD-20261120-345). */
+                "Idempotency-Key": components["parameters"]["RequiredIdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewType"];
+            };
+        };
+        responses: {
+            /** @description Brouillon créé ; `pendingChecks` liste ce qui reste à compléter */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableTypeVersion"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            413: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
     };
@@ -1076,14 +1327,338 @@ export interface operations {
             /** @description Version en vigueur */
             200: {
                 headers: {
+                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["TypeVersion"];
                 };
             };
+            400: components["responses"]["Problem"];
             401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    listDocumentTypeVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: components["parameters"]["Code"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Versions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypeVersionList"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    createDocumentTypeVersion: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Clé de rejeu d'une même intention, tirée par l'écran ; obligatoire, le BFF n'en invente jamais (04-conventions-api, AUD-20261120-240, AUD-20261120-345). */
+                "Idempotency-Key": components["parameters"]["RequiredIdempotencyKey"];
+            };
+            path: {
+                code: components["parameters"]["Code"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Brouillon créé */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableTypeVersion"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    getDocumentTypeVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: components["parameters"]["Code"];
+                version: components["parameters"]["Version"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Version ; `etag` à renvoyer dans `If-Match` ; `pendingChecks` pour un brouillon */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableTypeVersion"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    updateDocumentTypeDraft: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                code: components["parameters"]["Code"];
+                version: components["parameters"]["Version"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftUpdate"];
+            };
+        };
+        responses: {
+            /** @description Brouillon enregistré */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableTypeVersion"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            413: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    submitDocumentTypeVersion: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                code: components["parameters"]["Code"];
+                version: components["parameters"]["Version"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Version soumise */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableTypeVersion"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            /** @description Contrôles en échec ; errors[].field vaut `definition` suivi du pointeur JSON dans la définition */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            502: components["responses"]["Problem"];
+        };
+    };
+    reviewDocumentTypeVersion: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                code: components["parameters"]["Code"];
+                version: components["parameters"]["Version"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Review"];
+            };
+        };
+        responses: {
+            /** @description Version après la revue */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableTypeVersion"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            /** @description Pas réviseur, ou réviseur auteur de la version (quatre yeux) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            413: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    deprecateDocumentTypeVersion: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                code: components["parameters"]["Code"];
+                version: components["parameters"]["Version"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Version dépréciée */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EditableTypeVersion"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    listDocumentTypeReuses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: components["parameters"]["Code"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Réutilisations */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReuseList"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    declareDocumentTypeReuse: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Clé de rejeu d'une même intention, tirée par l'écran ; obligatoire, le BFF n'en invente jamais (04-conventions-api, AUD-20261120-240, AUD-20261120-345). */
+                "Idempotency-Key": components["parameters"]["RequiredIdempotencyKey"];
+            };
+            path: {
+                code: components["parameters"]["Code"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewReuse"];
+            };
+        };
+        responses: {
+            /** @description Réutilisation déclarée (journalisée, sans approbation) */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reuse"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            /** @description Le domaine réutilise déjà ce type */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            413: components["responses"]["Problem"];
+            /** @description Type du domaine de l'utilisateur */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             502: components["responses"]["Problem"];
         };
     };
@@ -1109,33 +1684,34 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Page de documents (`DocumentPage` de `sijil-api`, `vip` sur chaque document) */
+            /** @description Page de documents */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["DocumentPage"];
                 };
             };
             400: components["responses"]["Problem"];
             401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
     };
     createDocument: {
         parameters: {
             query?: never;
-            header?: {
-                /** @description Clé de rejeu d'un même envoi ; le BFF en crée une à défaut. */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            header: {
+                /** @description Clé de rejeu d'un même envoi, tirée par l'écran ; le BFF n'en invente jamais. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["JsonObject"];
+                "application/json": components["schemas"]["DocumentRequest"];
             };
         };
         responses: {
@@ -1145,7 +1721,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["AcceptedDocument"];
                 };
             };
             400: components["responses"]["Problem"];
@@ -1160,16 +1736,16 @@ export interface operations {
     createUploadSession: {
         parameters: {
             query?: never;
-            header?: {
-                /** @description Clé de rejeu d'un même envoi ; le BFF en crée une à défaut. */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            header: {
+                /** @description Clé de rejeu d'un même envoi, tirée par l'écran ; le BFF n'en invente jamais. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["JsonObject"];
+                "application/json": components["schemas"]["UploadSessionRequest"];
             };
         };
         responses: {
@@ -1179,7 +1755,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["UploadSession"];
                 };
             };
             400: components["responses"]["Problem"];
@@ -1216,86 +1792,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["Document"];
                 };
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
-            502: components["responses"]["Problem"];
-        };
-    };
-    deleteDocument: {
-        parameters: {
-            query?: never;
-            header: {
-                "If-Match": components["parameters"]["IfMatch"];
-            };
-            path: {
-                id: components["parameters"]["DocumentId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Reason"];
-            };
-        };
-        responses: {
-            /** @description Document supprimé logiquement (`LifecycleOutcome` de `sijil-api`) */
-            200: {
-                headers: {
-                    ETag?: string;
-                    Deprecation?: "true";
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JsonObject"];
-                };
-            };
-            401: components["responses"]["Problem"];
-            403: components["responses"]["Problem"];
-            404: components["responses"]["Problem"];
-            409: components["responses"]["Problem"];
-            412: components["responses"]["Problem"];
-            413: components["responses"]["Problem"];
-            502: components["responses"]["Problem"];
-        };
-    };
-    updateMetadata: {
-        parameters: {
-            query?: never;
-            header: {
-                "If-Match": components["parameters"]["IfMatch"];
-            };
-            path: {
-                id: components["parameters"]["DocumentId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["JsonObject"];
-            };
-        };
-        responses: {
-            /** @description Document modifié */
-            200: {
-                headers: {
-                    ETag?: string;
-                    Deprecation?: "true";
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JsonObject"];
-                };
-            };
-            401: components["responses"]["Problem"];
-            403: components["responses"]["Problem"];
-            404: components["responses"]["Problem"];
-            412: components["responses"]["Problem"];
-            413: components["responses"]["Problem"];
-            422: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
     };
@@ -1304,7 +1806,8 @@ export interface operations {
             query?: never;
             header: {
                 "If-Match": components["parameters"]["IfMatch"];
-                "Idempotency-Key": string;
+                /** @description Clé de rejeu d'un même envoi, tirée par l'écran ; le BFF n'en invente jamais. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["parameters"]["DocumentId"];
@@ -1317,14 +1820,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Document supprimé logiquement (`LifecycleOutcome` de `sijil-api`) */
+            /** @description Document supprimé logiquement */
             200: {
                 headers: {
                     ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["LifecycleOutcome"];
                 };
             };
             400: components["responses"]["Problem"];
@@ -1359,12 +1862,14 @@ export interface operations {
             /** @description Document restauré */
             200: {
                 headers: {
+                    ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["LifecycleOutcome"];
                 };
             };
+            400: components["responses"]["Problem"];
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
@@ -1388,13 +1893,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Page de documents supprimés (`DocumentPage` de `sijil-api`) */
+            /** @description Page de documents supprimés */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["DocumentPage"];
                 };
             };
             400: components["responses"]["Problem"];
@@ -1414,14 +1919,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Document supprimé (`Document` de `sijil-api`, `status: SOFT_DELETED`) */
+            /** @description Document supprimé (`lifecycleStatus: DELETED`) */
             200: {
                 headers: {
                     ETag?: string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["Document"];
                 };
             };
             401: components["responses"]["Problem"];
@@ -1447,10 +1952,11 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["Reception"];
                 };
             };
             401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
@@ -1535,13 +2041,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Page de documents (forme `SearchResponse` de `vision360-api.yaml`) */
+            /** @description Page de documents de la façade */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["SearchResponse"];
                 };
             };
             400: components["responses"]["Problem"];
@@ -1605,7 +2111,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["VersionList"];
                 };
             };
             401: components["responses"]["Problem"];
@@ -1619,8 +2125,8 @@ export interface operations {
             query?: never;
             header: {
                 "If-Match": components["parameters"]["IfMatch"];
-                /** @description Clé de rejeu d'un même envoi ; le BFF en crée une à défaut. */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+                /** @description Clé de rejeu d'un même envoi, tirée par l'écran ; le BFF n'en invente jamais. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["parameters"]["DocumentId"];
@@ -1629,7 +2135,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["JsonObject"];
+                "application/json": components["schemas"]["VersionRequest"];
             };
         };
         responses: {
@@ -1639,9 +2145,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["VersionAccepted"];
                 };
             };
+            400: components["responses"]["Problem"];
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
@@ -1677,7 +2184,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["MetadataRevisionList"];
                 };
             };
             401: components["responses"]["Problem"];
@@ -1691,7 +2198,8 @@ export interface operations {
             query?: never;
             header: {
                 "If-Match": components["parameters"]["IfMatch"];
-                "Idempotency-Key": string;
+                /** @description Clé de rejeu d'un même envoi, tirée par l'écran ; le BFF n'en invente jamais. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
             };
             path: {
                 id: components["parameters"]["DocumentId"];
@@ -1700,7 +2208,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["JsonObject"];
+                "application/json": components["schemas"]["MetadataRevisionRequest"];
             };
         };
         responses: {
@@ -1711,7 +2219,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["MetadataRevised"];
                 };
             };
             400: components["responses"]["Problem"];
@@ -1751,7 +2259,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JsonObject"];
+                    "application/json": components["schemas"]["UsagePage"];
                 };
             };
             401: components["responses"]["Problem"];
@@ -1777,11 +2285,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RequirementSet"][];
+                    "application/json": components["schemas"]["RequirementSetList"];
                 };
             };
             400: components["responses"]["Problem"];
             401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
     };
@@ -1797,10 +2306,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    code: string;
-                    definition: components["schemas"]["RequirementSetDefinition"];
-                };
+                "application/json": components["schemas"]["NewRequirementSet"];
             };
         };
         responses: {
@@ -1845,6 +2351,7 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
@@ -1863,9 +2370,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    definition: components["schemas"]["RequirementSetDefinition"];
-                };
+                "application/json": components["schemas"]["RequirementSetUpdate"];
             };
         };
         responses: {
@@ -1940,9 +2445,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        items: components["schemas"]["TypeSharing"][];
-                    };
+                    "application/json": components["schemas"]["TypeSharingList"];
                 };
             };
             400: components["responses"]["Problem"];
@@ -2026,409 +2529,17 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Parcours */
+            /** @description Domaines */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Domain"][];
-                };
-            };
-            401: components["responses"]["Problem"];
-            502: components["responses"]["Problem"];
-        };
-    };
-    listTypes: {
-        parameters: {
-            query?: {
-                domain?: string;
-                family?: string;
-                status?: components["schemas"]["TypeStatus"];
-                q?: string;
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Page de types */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TypePage"];
-                };
-            };
-            400: components["responses"]["Problem"];
-            401: components["responses"]["Problem"];
-            502: components["responses"]["Problem"];
-        };
-    };
-    createType: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Clé de rejeu d'une même intention, tirée par l'écran ; obligatoire, le BFF n'en invente jamais (04-conventions-api, AUD-20261120-240, AUD-20261120-345). */
-                "Idempotency-Key": components["parameters"]["RequiredIdempotencyKey"];
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewType"];
-            };
-        };
-        responses: {
-            /** @description Brouillon créé */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Editor"];
+                    "application/json": components["schemas"]["DomainList"];
                 };
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
-            409: components["responses"]["Problem"];
-            413: components["responses"]["Problem"];
-            422: components["responses"]["Problem"];
-            502: components["responses"]["Problem"];
-        };
-    };
-    getTypeSheet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                code: components["parameters"]["Code"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Fiche */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TypeSheet"];
-                };
-            };
-            401: components["responses"]["Problem"];
-            404: components["responses"]["Problem"];
-            502: components["responses"]["Problem"];
-        };
-    };
-    getEditor: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                code: components["parameters"]["Code"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Brouillon ; `etag` à renvoyer dans `If-Match` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Editor"];
-                };
-            };
-            401: components["responses"]["Problem"];
-            404: components["responses"]["Problem"];
-            502: components["responses"]["Problem"];
-        };
-    };
-    saveDraft: {
-        parameters: {
-            query?: never;
-            header: {
-                "If-Match": components["parameters"]["IfMatch"];
-            };
-            path: {
-                code: components["parameters"]["Code"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DraftUpdate"];
-            };
-        };
-        responses: {
-            /** @description Brouillon enregistré */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Editor"];
-                };
-            };
-            401: components["responses"]["Problem"];
-            403: components["responses"]["Problem"];
-            409: components["responses"]["Problem"];
-            412: components["responses"]["Problem"];
-            413: components["responses"]["Problem"];
-            422: components["responses"]["Problem"];
-            502: components["responses"]["Problem"];
-        };
-    };
-    createVersion: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Clé de rejeu d'une même intention, tirée par l'écran ; obligatoire, le BFF n'en invente jamais (04-conventions-api, AUD-20261120-240, AUD-20261120-345). */
-                "Idempotency-Key": components["parameters"]["RequiredIdempotencyKey"];
-            };
-            path: {
-                code: components["parameters"]["Code"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Brouillon créé */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Editor"];
-                };
-            };
-            401: components["responses"]["Problem"];
-            403: components["responses"]["Problem"];
-            409: components["responses"]["Problem"];
-            502: components["responses"]["Problem"];
-        };
-    };
-    submitDraft: {
-        parameters: {
-            query?: never;
-            header: {
-                "If-Match": components["parameters"]["IfMatch"];
-            };
-            path: {
-                code: components["parameters"]["Code"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Version soumise */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Editor"];
-                };
-            };
-            401: components["responses"]["Problem"];
-            403: components["responses"]["Problem"];
-            404: components["responses"]["Problem"];
-            409: components["responses"]["Problem"];
-            412: components["responses"]["Problem"];
-            /** @description Contrôles en échec ; errors[].field vaut `definition` suivi du pointeur JSON dans la définition */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            502: components["responses"]["Problem"];
-        };
-    };
-    declareReuse: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Clé de rejeu d'une même intention, tirée par l'écran ; obligatoire, le BFF n'en invente jamais (04-conventions-api, AUD-20261120-240, AUD-20261120-345). */
-                "Idempotency-Key": components["parameters"]["RequiredIdempotencyKey"];
-            };
-            path: {
-                code: components["parameters"]["Code"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewReuse"];
-            };
-        };
-        responses: {
-            /** @description Réutilisation déclarée (journalisée, sans approbation) */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Reuse"];
-                };
-            };
-            400: components["responses"]["Problem"];
-            401: components["responses"]["Problem"];
-            403: components["responses"]["Problem"];
-            404: components["responses"]["Problem"];
-            /** @description Le parcours réutilise déjà ce type */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            413: components["responses"]["Problem"];
-            /** @description Type du parcours de l'utilisateur */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            502: components["responses"]["Problem"];
-        };
-    };
-    listReviews: {
-        parameters: {
-            query?: {
-                cursor?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Page de types */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TypePage"];
-                };
-            };
-            400: components["responses"]["Problem"];
-            401: components["responses"]["Problem"];
-            502: components["responses"]["Problem"];
-        };
-    };
-    getVersion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                code: components["parameters"]["Code"];
-                version: components["parameters"]["Version"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Version ; `etag` à renvoyer dans `If-Match` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Editor"];
-                };
-            };
-            401: components["responses"]["Problem"];
-            404: components["responses"]["Problem"];
-            502: components["responses"]["Problem"];
-        };
-    };
-    reviewVersion: {
-        parameters: {
-            query?: never;
-            header: {
-                "If-Match": components["parameters"]["IfMatch"];
-            };
-            path: {
-                code: components["parameters"]["Code"];
-                version: components["parameters"]["Version"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Review"];
-            };
-        };
-        responses: {
-            /** @description Version après la revue */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Editor"];
-                };
-            };
-            401: components["responses"]["Problem"];
-            /** @description Pas réviseur, ou réviseur auteur de la version (quatre yeux) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            409: components["responses"]["Problem"];
-            412: components["responses"]["Problem"];
-            413: components["responses"]["Problem"];
-            422: components["responses"]["Problem"];
-            502: components["responses"]["Problem"];
-        };
-    };
-    deprecateVersion: {
-        parameters: {
-            query?: never;
-            header: {
-                "If-Match": components["parameters"]["IfMatch"];
-            };
-            path: {
-                code: components["parameters"]["Code"];
-                version: components["parameters"]["Version"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Version dépréciée */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Editor"];
-                };
-            };
-            401: components["responses"]["Problem"];
-            403: components["responses"]["Problem"];
-            409: components["responses"]["Problem"];
-            412: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
     };
@@ -2447,10 +2558,11 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MetadataTerm"][];
+                    "application/json": components["schemas"]["MetadataTermList"];
                 };
             };
             401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
     };
@@ -2470,7 +2582,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Terme créé */
+            /** @description Terme créé, avec son `etag` */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -2510,6 +2622,7 @@ export interface operations {
             };
             400: components["responses"]["Problem"];
             401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };

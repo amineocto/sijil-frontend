@@ -53,7 +53,7 @@ describe("Éditeur de brouillon, saisie protégée", () => {
   it("ouvre la rubrique de la première erreur renvoyée", async () => {
     const user = userEvent.setup();
     server.use(
-      http.put("/api/types/:code/editor", () =>
+      http.put("/api/document-types/:code/versions/:version", () =>
         HttpResponse.json(
           {
             title: "Définition invalide",
@@ -95,7 +95,7 @@ describe("Éditeur de brouillon, saisie protégée", () => {
   it("place l'erreur d'une durée sous son champ, reliée à la saisie", async () => {
     const user = userEvent.setup();
     server.use(
-      http.put("/api/types/:code/editor", () =>
+      http.put("/api/document-types/:code/versions/:version", () =>
         HttpResponse.json(
           {
             title: "Définition invalide",

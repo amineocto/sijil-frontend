@@ -1,8 +1,31 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 2.10.0
+  version: 3.0.0
   description: |
+    3.0.0 (AUD-20261128-API-08, AUD-20261120-319, AUD-20261128-API-09) : le BFF appelle
+    `sijil-api` et le catalogue par les interfaces de leur SDK, et chaque réponse a son vrai schéma,
+    repris de `sijil-api.yaml`, `sijil-catalogue.yaml` et `vision360-api.yaml` (plus de
+    `JsonObject`). Les routes changent, sans période de dépréciation :
+    - un seul nom pour les types, `/api/document-types` : liste paginée du catalogue (`{items,
+      page}`, filtres `domain`, `family`, `status`, `q`, `size`, `cursor`), qui remplace
+      `/api/types`, `/api/reviews` (`status=IN_REVIEW`) et la liste du dépôt (`status=PUBLISHED`,
+      page après page) ;
+    - plus aucun segment d'écran ni de verbe : la version est dans le chemin
+      (`/api/document-types/{code}/versions/{version}` remplace `/editor`), une nouvelle version
+      se crée par `POST /api/document-types/{code}/versions` (au lieu de `/new-version`) ;
+    - actions au pluriel, comme le catalogue : `submissions`, `reviews`, `deprecations`,
+      `publications` ;
+    - aucune liste nue : `/api/domains`, `/api/metadata-terms` et `/api/requirement-sets` rendent
+      `{items}` ;
+    - la fiche d'un type se lit en deux appels (`/versions` puis `/reuses`) ; `canEdit` disparaît,
+      l'écran le déduit de la session (rôle `catalogue-contributor` et domaine propriétaire) ;
+    - `PATCH /api/documents/{id}` et `DELETE /api/documents/{id}`, dépréciés, sont retirés ;
+    - les corps des écritures sont vérifiés par le BFF (400 champ par champ) avant l'appel.
+
+    2.11.0 : la session dit si l'utilisateur appartient au domaine VIP (`vipDomainMember`,
+    ADR 0060), calculé par le BFF depuis ses domaines et `sijil.vip.domain`.
+
     2.10.0 : documents VIP (ADR 0060). Chaque document relayé de `sijil-api` (0.9.0 : fiche,
     recherche, documents supprimés) et de `vision360-api` (2.2.0 : recherche plein texte) porte
     `vip`, toujours rendu. Le dépôt (`POST /api/documents`) accepte `vip` (faux par défaut) ; la
@@ -72,14 +95,15 @@ info:
     - Le contenu d'un document n'est jamais donné par URL présignée : l'aperçu est relayé par le
       BFF. Seule l'URL d'envoi vers la quarantaine (un objet, 5 minutes) est rendue au front.
 
-    Formes reprises de `sijil-api.yaml` et `sijil-catalogue.yaml`. Une panne d'une API donne 502.
+    Formes reprises de `sijil-api.yaml`, `sijil-catalogue.yaml` et `vision360-api.yaml`. Une panne
+    d'une API donne 502.
 servers:
   - url: /
 paths:
   /api/session:
     get:
       operationId: getSession
-      summary: Utilisateur connecté, profil, parcours et rôles (affichage seulement)
+      summary: Utilisateur connecté, profil, domaines, rôles et appartenance au domaine VIP (affichage seulement)
       responses:
         '200':
           description: Session
@@ -90,16 +114,49 @@ paths:
   /api/document-types:
     get:
       operationId: listDocumentTypes
-      summary: Types publiés que l'utilisateur peut déposer (écran « Dépôt »), tous en une réponse
+      summary: Types du catalogue, page par page (liste, file de revue, dépôt)
+      description: |
+        Relais de `GET /v1/document-types` du catalogue. La file de revue demande `status=IN_REVIEW` ;
+        le dépôt demande `status=PUBLISHED` et suit `page.nextCursor` tant que `page.hasMore`.
       parameters:
+        - { name: domain, in: query, schema: { type: string, pattern: '^[a-z][a-z0-9-]{1,31}$' } }
+        - { name: family, in: query, schema: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,31}$' } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/TypeStatus' } }
         - { name: q, in: query, schema: { type: string, minLength: 2, maxLength: 100 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 2048 } }
       responses:
         '200':
-          description: Types publiés
+          description: Page de types
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/TypePage' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createDocumentType
+      summary: Créer un type (version 1 en brouillon)
+      parameters:
+        - $ref: '#/components/parameters/RequiredIdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewType' }
+      responses:
+        '201':
+          description: Brouillon créé ; `pendingChecks` liste ce qui reste à compléter
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EditableTypeVersion' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
   /api/document-types/{code}:
     get:
@@ -110,11 +167,222 @@ paths:
       responses:
         '200':
           description: Version en vigueur
+          headers:
+            ETag: { schema: { type: string } }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/TypeVersion' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/document-types/{code}/versions:
+    get:
+      operationId: listDocumentTypeVersions
+      summary: Versions d'un type, de la plus récente à la plus ancienne, avec leur définition (fiche du type)
+      parameters:
+        - $ref: '#/components/parameters/Code'
+      responses:
+        '200':
+          description: Versions
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TypeVersionList' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: createDocumentTypeVersion
+      summary: Ouvrir une nouvelle version en brouillon, copie de la dernière
+      parameters:
+        - $ref: '#/components/parameters/Code'
+        - $ref: '#/components/parameters/RequiredIdempotencyKey'
+      responses:
+        '201':
+          description: Brouillon créé
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EditableTypeVersion' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/document-types/{code}/versions/{version}:
+    get:
+      operationId: getDocumentTypeVersion
+      summary: Une version et son `etag` (éditeur d'un brouillon, revue)
+      parameters:
+        - $ref: '#/components/parameters/Code'
+        - $ref: '#/components/parameters/Version'
+      responses:
+        '200':
+          description: Version ; `etag` à renvoyer dans `If-Match` ; `pendingChecks` pour un brouillon
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EditableTypeVersion' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: updateDocumentTypeDraft
+      summary: Enregistrer un brouillon, à la révision lue
+      parameters:
+        - $ref: '#/components/parameters/Code'
+        - $ref: '#/components/parameters/Version'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DraftUpdate' }
+      responses:
+        '200':
+          description: Brouillon enregistré
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EditableTypeVersion' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '412': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/document-types/{code}/versions/{version}/submissions:
+    post:
+      operationId: submitDocumentTypeVersion
+      summary: Contrôles automatiques puis soumission du brouillon
+      parameters:
+        - $ref: '#/components/parameters/Code'
+        - $ref: '#/components/parameters/Version'
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Version soumise
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EditableTypeVersion' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '412': { $ref: '#/components/responses/Problem' }
+        '422':
+          description: Contrôles en échec ; errors[].field vaut `definition` suivi du pointeur JSON dans la définition
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/document-types/{code}/versions/{version}/reviews:
+    post:
+      operationId: reviewDocumentTypeVersion
+      summary: Approuver avec une date d'effet, ou demander des modifications avec un motif
+      parameters:
+        - $ref: '#/components/parameters/Code'
+        - $ref: '#/components/parameters/Version'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Review' }
+      responses:
+        '200':
+          description: Version après la revue
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EditableTypeVersion' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403':
+          description: Pas réviseur, ou réviseur auteur de la version (quatre yeux)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '412': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/document-types/{code}/versions/{version}/deprecations:
+    post:
+      operationId: deprecateDocumentTypeVersion
+      summary: Déprécier une version publiée
+      parameters:
+        - $ref: '#/components/parameters/Code'
+        - $ref: '#/components/parameters/Version'
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Version dépréciée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EditableTypeVersion' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '412': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/document-types/{code}/reuses:
+    get:
+      operationId: listDocumentTypeReuses
+      summary: Domaines qui réutilisent le type, par date de déclaration
+      parameters:
+        - $ref: '#/components/parameters/Code'
+      responses:
+        '200':
+          description: Réutilisations
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReuseList' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: declareDocumentTypeReuse
+      summary: Le domaine de l'utilisateur réutilise le type, avec la finalité
+      parameters:
+        - $ref: '#/components/parameters/Code'
+        - $ref: '#/components/parameters/RequiredIdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewReuse' }
+      responses:
+        '201':
+          description: Réutilisation déclarée (journalisée, sans approbation)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reuse' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409':
+          description: Le domaine réutilise déjà ce type
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Type du domaine de l'utilisateur
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
   /api/documents:
     get:
@@ -129,12 +397,13 @@ paths:
         - $ref: '#/components/parameters/BreakGlassReason'
       responses:
         '200':
-          description: Page de documents (`DocumentPage` de `sijil-api`, `vip` sur chaque document)
+          description: Page de documents
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/DocumentPage' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
     post:
       operationId: createDocument
@@ -145,20 +414,20 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/JsonObject' }
+            schema: { $ref: '#/components/schemas/DocumentRequest' }
       responses:
         '202':
           description: Document reçu, en quarantaine
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/AcceptedDocument' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
   /api/upload-sessions:
     post:
       operationId: createUploadSession
@@ -169,23 +438,23 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/JsonObject' }
+            schema: { $ref: '#/components/schemas/UploadSessionRequest' }
       responses:
         '201':
           description: Session ouverte
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/UploadSession' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}:
     get:
       operationId: getDocument
-      summary: Écran « Fiche document » ; ETag repris de `sijil-api` ; `vip` toujours rendu (2.10.0)
+      summary: Écran « Fiche document » ; ETag repris de `sijil-api`
       parameters:
         - $ref: '#/components/parameters/DocumentId'
         - $ref: '#/components/parameters/AccessPurpose'
@@ -197,90 +466,23 @@ paths:
             ETag: { schema: { type: string } }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/Document' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-    patch:
-      operationId: updateMetadata
-      deprecated: true
-      summary: Modifier les métadonnées, déprécié au profit de `POST …/metadata-revisions`
-      description: |
-        Dépréciée depuis 2.7.0 : relayée vers `POST /v1/documents/{id}/metadata-revisions` de
-        `sijil-api` avec une clé d'idempotence neuve à chaque appel ; la réponse porte
-        `Deprecation: true`.
-      parameters:
-        - $ref: '#/components/parameters/DocumentId'
-        - $ref: '#/components/parameters/IfMatch'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/JsonObject' }
-      responses:
-        '200':
-          description: Document modifié
-          headers:
-            ETag: { schema: { type: string } }
-            Deprecation: { schema: { type: string, const: 'true' } }
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '403': { $ref: '#/components/responses/Problem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '412': { $ref: '#/components/responses/Problem' }
-        '422': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
-    delete:
-      operationId: deleteDocument
-      deprecated: true
-      summary: Suppression logique avec motif, dépréciée au profit de `POST …/deletions`
-      description: |
-        Dépréciée depuis 2.6.0 : relayée vers `POST /v1/documents/{id}/deletions` de `sijil-api`
-        avec une clé d'idempotence neuve à chaque appel ; la réponse porte `Deprecation: true`.
-      parameters:
-        - $ref: '#/components/parameters/DocumentId'
-        - $ref: '#/components/parameters/IfMatch'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/Reason' }
-      responses:
-        '200':
-          description: Document supprimé logiquement (`LifecycleOutcome` de `sijil-api`)
-          headers:
-            ETag: { schema: { type: string } }
-            Deprecation: { schema: { type: string, const: 'true' } }
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '403': { $ref: '#/components/responses/Problem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-        '412': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}/deletions:
     post:
       operationId: createDocumentDeletion
       summary: Suppression logique avec motif (AUD-20261128-API-05)
       description: |
         Relais de `POST /v1/documents/{id}/deletions` de `sijil-api`. La même `Idempotency-Key` et
-        le même motif rendent la même réponse sans nouvel effet. Réponse :
-        `{documentId, status: SOFT_DELETED, revision}` et l'`ETag` du document supprimé, à
-        reprendre en `If-Match` de `POST …/restorations`.
+        le même motif rendent la même réponse sans nouvel effet. L'`ETag` rendu est celui du document
+        supprimé, à reprendre en `If-Match` de `POST …/restorations`.
       parameters:
         - $ref: '#/components/parameters/DocumentId'
         - $ref: '#/components/parameters/IfMatch'
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema: { type: string, minLength: 1, maxLength: 128 }
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -288,22 +490,22 @@ paths:
             schema: { $ref: '#/components/schemas/Reason' }
       responses:
         '200':
-          description: Document supprimé logiquement (`LifecycleOutcome` de `sijil-api`)
+          description: Document supprimé logiquement
           headers:
             ETag: { schema: { type: string } }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/LifecycleOutcome' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '412': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '428': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}/restorations:
     post:
       operationId: restoreDocument
@@ -319,27 +521,26 @@ paths:
       responses:
         '200':
           description: Document restauré
+          headers:
+            ETag: { schema: { type: string } }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/LifecycleOutcome' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '412': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
         '413': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
   /api/deleted-documents:
     get:
       operationId: searchDeletedDocuments
-      summary: Documents supprimés d'une partie, pour le contributeur du parcours propriétaire (F09)
+      summary: Documents supprimés d'une partie, pour le contributeur du domaine propriétaire (F09)
       description: |
-        Relais de `GET /v1/documents?lifecycleStatus=DELETED` de `sijil-api` : seuls les documents
-        supprimés logiquement du parcours de l'utilisateur sont rendus, du plus récent au plus
-        ancien, page par page (`page.nextCursor`). Rôle contributeur exigé (403 sinon) ; `sijil-api`
-        refuse aussi (403) un utilisateur qui n'écrit pas pour un parcours. Même forme de page que
-        `GET /api/documents` ; chaque élément porte `status: SOFT_DELETED` et `revision` n'y figure
-        pas : lire la fiche pour obtenir l'`ETag`.
+        Relais de `GET /v1/documents?lifecycleStatus=DELETED` de `sijil-api`. Rôle contributeur exigé
+        (403 sinon). Chaque élément porte `lifecycleStatus: DELETED` ; lire la fiche pour obtenir l'`ETag`.
       parameters:
         - { name: partyType, in: query, required: true, schema: { type: string, enum: [CUSTOMER, PERSON, ACCOUNT] } }
         - { name: partyId, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 64 } }
@@ -347,10 +548,10 @@ paths:
         - { name: cursor, in: query, schema: { type: string, maxLength: 2048 } }
       responses:
         '200':
-          description: Page de documents supprimés (`DocumentPage` de `sijil-api`)
+          description: Page de documents supprimés
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/DocumentPage' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
@@ -359,21 +560,16 @@ paths:
     get:
       operationId: getDeletedDocument
       summary: Fiche d'un document supprimé, avec son ETag, pour le restaurer (F09)
-      description: |
-        Relais de `GET /v1/documents/{id}?lifecycleStatus=DELETED` de `sijil-api`. Rôle
-        contributeur exigé (403 sinon) ; 404 si le document n'est pas supprimé ou n'est pas du
-        parcours de l'utilisateur. L'`ETag` rendu sert d'`If-Match` à
-        `POST /api/documents/{id}/restorations`.
       parameters:
         - $ref: '#/components/parameters/DocumentId'
       responses:
         '200':
-          description: "Document supprimé (`Document` de `sijil-api`, `status: SOFT_DELETED`)"
+          description: "Document supprimé (`lifecycleStatus: DELETED`)"
           headers:
             ETag: { schema: { type: string } }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/Document' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
@@ -381,7 +577,7 @@ paths:
   /api/documents/{id}/reception:
     get:
       operationId: getReception
-      summary: Suivi de la quarantaine d'un document déposé par le parcours de l'utilisateur
+      summary: Suivi de la quarantaine d'un document déposé par le domaine de l'utilisateur
       parameters:
         - $ref: '#/components/parameters/DocumentId'
       responses:
@@ -389,8 +585,9 @@ paths:
           description: État de la réception
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/Reception' }
         '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}/preview:
@@ -443,9 +640,8 @@ paths:
       operationId: searchFullText
       summary: Recherche plein texte des documents Sijil (L5-08, via la façade)
       description: |
-        Sans partie, la recherche couvre tous les dossiers que l'utilisateur peut lire : le texte est
-        cherché dans le contenu et les métadonnées, et comme identifiant de client, de personne ou de
-        compte. `partyType` et `partyId` vont ensemble (400 si un seul est donné).
+        Sans partie, la recherche couvre tous les dossiers que l'utilisateur peut lire. `partyType` et
+        `partyId` vont ensemble (400 si un seul est donné).
       parameters:
         - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 200 } }
         - { name: partyType, in: query, required: false, schema: { type: string, enum: [CUSTOMER, PERSON, ACCOUNT] } }
@@ -453,10 +649,10 @@ paths:
         - { name: cursor, in: query, schema: { type: string, maxLength: 2048 } }
       responses:
         '200':
-          description: Page de documents (forme `SearchResponse` de `vision360-api.yaml`)
+          description: Page de documents de la façade
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/SearchResponse' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
@@ -481,7 +677,7 @@ paths:
   /api/documents/{id}/versions:
     get:
       operationId: listVersions
-      summary: Versions du document
+      summary: Versions du document, de la plus récente à la plus ancienne
       parameters:
         - $ref: '#/components/parameters/DocumentId'
         - $ref: '#/components/parameters/AccessPurpose'
@@ -491,7 +687,7 @@ paths:
           description: Versions
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/VersionList' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
@@ -507,21 +703,22 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/JsonObject' }
+            schema: { $ref: '#/components/schemas/VersionRequest' }
       responses:
         '202':
           description: Version reçue, en quarantaine
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/VersionAccepted' }
+        '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '412': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}/metadata-revisions:
     get:
       operationId: listMetadataRevisions
@@ -535,7 +732,7 @@ paths:
           description: Révisions
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/MetadataRevisionList' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
@@ -544,22 +741,18 @@ paths:
       operationId: createMetadataRevision
       summary: Nouvelle révision des métadonnées (AUD-20261128-API-06)
       description: |
-        Relais de `POST /v1/documents/{id}/metadata-revisions` de `sijil-api`. Corps
-        `{metadata, reason, vip}` : `metadata` porte les changements (JSON Merge Patch, `null` retire un
-        champ), `reason` est facultatif, sauf pour changer `vip` (domaine VIP seulement). Réponse `{documentId, metadataRevision, revision}` et
-        l'`ETag` du document. Les erreurs de validation (422) sont rendues champ par champ.
+        Relais de `POST /v1/documents/{id}/metadata-revisions` de `sijil-api`. `metadata` porte les
+        changements (JSON Merge Patch, `null` retire un champ), `reason` est facultatif, sauf pour changer
+        `vip` (domaine VIP seulement). Les erreurs de validation (422) sont rendues champ par champ.
       parameters:
         - $ref: '#/components/parameters/DocumentId'
         - $ref: '#/components/parameters/IfMatch'
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema: { type: string, minLength: 1, maxLength: 128 }
+        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/JsonObject' }
+            schema: { $ref: '#/components/schemas/MetadataRevisionRequest' }
       responses:
         '200':
           description: Révision créée, ou révision en vigueur si le changement est sans effet
@@ -567,21 +760,21 @@ paths:
             ETag: { schema: { type: string } }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/MetadataRevised' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '412': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '428': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}/usages:
     get:
       operationId: listUsages
-      summary: Usages du document par parcours
+      summary: Usages du document par domaine
       parameters:
         - $ref: '#/components/parameters/DocumentId'
         - $ref: '#/components/parameters/AccessPurpose'
@@ -591,7 +784,7 @@ paths:
           description: Usages
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/JsonObject' }
+              schema: { $ref: '#/components/schemas/UsagePage' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
@@ -601,36 +794,27 @@ paths:
       operationId: listRequirementSets
       summary: Jeux d'exigences documentaires, dernière version de chacun (lot 7)
       parameters:
-        - name: domain
-          in: query
-          schema: { type: string, pattern: '^[a-z][a-z0-9-]{1,31}$' }
+        - { name: domain, in: query, schema: { type: string, pattern: '^[a-z][a-z0-9-]{1,31}$' } }
       responses:
         '200':
           description: Jeux d'exigences
           content:
             application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/RequirementSet' }
+              schema: { $ref: '#/components/schemas/RequirementSetList' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
     post:
       operationId: createRequirementSet
-      summary: Nouvelle version en brouillon (contributeur du parcours propriétaire)
+      summary: Nouvelle version en brouillon (contributeur du domaine propriétaire)
       parameters:
         - $ref: '#/components/parameters/RequiredIdempotencyKey'
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [code, definition]
-              additionalProperties: false
-              properties:
-                code: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,63}$' }
-                definition: { $ref: '#/components/schemas/RequirementSetDefinition' }
+            schema: { $ref: '#/components/schemas/NewRequirementSet' }
       responses:
         '201':
           description: Brouillon créé
@@ -641,9 +825,9 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
   /api/requirement-sets/{code}/versions/{version}:
     get:
       operationId: getRequirementSetVersion
@@ -659,6 +843,7 @@ paths:
               schema: { $ref: '#/components/schemas/RequirementSet' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
     put:
@@ -672,12 +857,7 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [definition]
-              additionalProperties: false
-              properties:
-                definition: { $ref: '#/components/schemas/RequirementSetDefinition' }
+            schema: { $ref: '#/components/schemas/RequirementSetUpdate' }
       responses:
         '200':
           description: Brouillon modifié
@@ -690,11 +870,11 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '412': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '428': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
-  /api/requirement-sets/{code}/versions/{version}/publication:
+  /api/requirement-sets/{code}/versions/{version}/publications:
     post:
       operationId: publishRequirementSet
       summary: Publication par un réviseur du catalogue qui n'a pas rédigé la version (quatre yeux)
@@ -719,10 +899,10 @@ paths:
   /api/domains/{domain}/sharing:
     get:
       operationId: listTypeSharing
-      summary: Écran « Partage 360 » (ADR 0025, ajout 2.2.0) ; types éligibles au portefeuille client et leur partage par ce parcours
+      summary: Écran « Partage 360 » (ADR 0025) ; types éligibles au portefeuille client et leur partage par ce domaine
       description: |
-        Réservé au rôle `catalogue-domain-admin`, pour un parcours de l'utilisateur (403 sinon) ;
-        le catalogue vérifie de nouveau le rôle et le parcours sur le jeton échangé.
+        Réservé au rôle `catalogue-domain-admin`, pour un domaine de l'utilisateur (403 sinon) ; le
+        catalogue vérifie de nouveau le rôle et le domaine sur le jeton échangé.
       parameters:
         - $ref: '#/components/parameters/DomainPath'
       responses:
@@ -730,14 +910,7 @@ paths:
           description: Partage des types éligibles, triés par code
           content:
             application/json:
-              schema:
-                type: object
-                required: [items]
-                additionalProperties: false
-                properties:
-                  items:
-                    type: array
-                    items: { $ref: '#/components/schemas/TypeSharing' }
+              schema: { $ref: '#/components/schemas/TypeSharingList' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
@@ -746,10 +919,7 @@ paths:
   /api/domains/{domain}/sharing/{code}:
     put:
       operationId: setTypeSharing
-      summary: Partage d'un type par le parcours, ou retrait du partage (ADR 0025, ajout 2.2.0)
-      description: |
-        Mêmes droits que la liste. Seul un type éligible peut être partagé (422) ; la décision est
-        tracée par le catalogue et émet `document-type.sharing-changed.v1`.
+      summary: Partage d'un type par le domaine, ou retrait du partage (ADR 0025)
       parameters:
         - $ref: '#/components/parameters/DomainPath'
         - $ref: '#/components/parameters/Code'
@@ -768,9 +938,9 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
   /api/completeness-evaluations:
     post:
       operationId: evaluateCompleteness
@@ -793,272 +963,21 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
         '503': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
   /api/domains:
     get:
       operationId: listDomains
-      summary: Parcours du référentiel
+      summary: Domaines du référentiel
       responses:
         '200':
-          description: Parcours
+          description: Domaines
           content:
             application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/Domain' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-  /api/types:
-    get:
-      operationId: listTypes
-      summary: Écran « Liste des types »
-      parameters:
-        - { name: domain, in: query, schema: { type: string } }
-        - { name: family, in: query, schema: { type: string } }
-        - { name: status, in: query, schema: { $ref: '#/components/schemas/TypeStatus' } }
-        - { name: q, in: query, schema: { type: string, minLength: 2, maxLength: 100 } }
-        - { name: cursor, in: query, schema: { type: string, maxLength: 2048 } }
-      responses:
-        '200':
-          description: Page de types
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/TypePage' }
-        '400': { $ref: '#/components/responses/Problem' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-    post:
-      operationId: createType
-      summary: Créer un type (version 1 en brouillon)
-      parameters:
-        - $ref: '#/components/parameters/RequiredIdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NewType' }
-      responses:
-        '201':
-          description: Brouillon créé
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Editor' }
-        '403': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-        '422': { $ref: '#/components/responses/Problem' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
-  /api/types/{code}:
-    get:
-      operationId: getTypeSheet
-      summary: Écran « Fiche d'un type » (versions et définitions)
-      parameters:
-        - $ref: '#/components/parameters/Code'
-      responses:
-        '200':
-          description: Fiche
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/TypeSheet' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-  /api/types/{code}/editor:
-    get:
-      operationId: getEditor
-      summary: "Écran « Éditeur » : brouillon en cours du type"
-      parameters:
-        - $ref: '#/components/parameters/Code'
-      responses:
-        '200':
-          description: Brouillon ; `etag` à renvoyer dans `If-Match`
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Editor' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-    put:
-      operationId: saveDraft
-      summary: Enregistrer le brouillon
-      parameters:
-        - $ref: '#/components/parameters/Code'
-        - $ref: '#/components/parameters/IfMatch'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/DraftUpdate' }
-      responses:
-        '200':
-          description: Brouillon enregistré
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Editor' }
-        '403': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-        '412': { $ref: '#/components/responses/Problem' }
-        '422': { $ref: '#/components/responses/Problem' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
-  /api/types/{code}/new-version:
-    post:
-      operationId: createVersion
-      summary: Ouvrir une nouvelle version en brouillon, copie de la dernière
-      parameters:
-        - $ref: '#/components/parameters/Code'
-        - $ref: '#/components/parameters/RequiredIdempotencyKey'
-      responses:
-        '201':
-          description: Brouillon créé
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Editor' }
-        '403': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-  /api/types/{code}/submission:
-    post:
-      operationId: submitDraft
-      summary: "Écran « Soumission » : contrôles automatiques puis soumission"
-      parameters:
-        - $ref: '#/components/parameters/Code'
-        - $ref: '#/components/parameters/IfMatch'
-      responses:
-        '200':
-          description: Version soumise
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Editor' }
-        '403': { $ref: '#/components/responses/Problem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-        '412': { $ref: '#/components/responses/Problem' }
-        '422':
-          description: Contrôles en échec ; errors[].field vaut `definition` suivi du pointeur JSON dans la définition
-          content:
-            application/problem+json:
-              schema: { $ref: '#/components/schemas/Problem' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-  /api/types/{code}/reuses:
-    post:
-      operationId: declareReuse
-      summary: "Écran « Réutilisation » : le parcours de l'utilisateur réutilise le type, avec la finalité"
-      parameters:
-        - $ref: '#/components/parameters/Code'
-        - $ref: '#/components/parameters/RequiredIdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NewReuse' }
-      responses:
-        '201':
-          description: Réutilisation déclarée (journalisée, sans approbation)
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Reuse' }
-        '400': { $ref: '#/components/responses/Problem' }
+              schema: { $ref: '#/components/schemas/DomainList' }
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '409':
-          description: Le parcours réutilise déjà ce type
-          content:
-            application/problem+json:
-              schema: { $ref: '#/components/schemas/Problem' }
-        '422':
-          description: Type du parcours de l'utilisateur
-          content:
-            application/problem+json:
-              schema: { $ref: '#/components/schemas/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
-  /api/reviews:
-    get:
-      operationId: listReviews
-      summary: "Écran « File de revue » : types dont une version est IN_REVIEW"
-      parameters:
-        - { name: cursor, in: query, schema: { type: string, maxLength: 2048 } }
-      responses:
-        '200':
-          description: Page de types
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/TypePage' }
-        '400': { $ref: '#/components/responses/Problem' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-  /api/types/{code}/versions/{version}:
-    get:
-      operationId: getVersion
-      summary: "Écran « Revue » : une version et son `etag`"
-      parameters:
-        - $ref: '#/components/parameters/Code'
-        - $ref: '#/components/parameters/Version'
-      responses:
-        '200':
-          description: Version ; `etag` à renvoyer dans `If-Match`
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Editor' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '404': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-  /api/types/{code}/versions/{version}/review:
-    post:
-      operationId: reviewVersion
-      summary: Approuver avec une date d'effet, ou demander des modifications avec un motif
-      parameters:
-        - $ref: '#/components/parameters/Code'
-        - $ref: '#/components/parameters/Version'
-        - $ref: '#/components/parameters/IfMatch'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/Review' }
-      responses:
-        '200':
-          description: Version après la revue
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Editor' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '403':
-          description: Pas réviseur, ou réviseur auteur de la version (quatre yeux)
-          content:
-            application/problem+json:
-              schema: { $ref: '#/components/schemas/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-        '412': { $ref: '#/components/responses/Problem' }
-        '422': { $ref: '#/components/responses/Problem' }
-        '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
-  /api/types/{code}/versions/{version}/deprecation:
-    post:
-      operationId: deprecateVersion
-      summary: Déprécier une version publiée
-      parameters:
-        - $ref: '#/components/parameters/Code'
-        - $ref: '#/components/parameters/Version'
-        - $ref: '#/components/parameters/IfMatch'
-      responses:
-        '200':
-          description: Version dépréciée
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Editor' }
-        '401': { $ref: '#/components/responses/Problem' }
-        '403': { $ref: '#/components/responses/Problem' }
-        '409': { $ref: '#/components/responses/Problem' }
-        '412': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
   /api/metadata-terms:
     get:
@@ -1069,10 +988,9 @@ paths:
           description: Termes, actifs, dépréciés et retirés
           content:
             application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/MetadataTerm' }
+              schema: { $ref: '#/components/schemas/MetadataTermList' }
         '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
     post:
       operationId: createMetadataTerm
@@ -1086,7 +1004,7 @@ paths:
             schema: { $ref: '#/components/schemas/NewMetadataTerm' }
       responses:
         '201':
-          description: Terme créé
+          description: Terme créé, avec son `etag`
           content:
             application/json:
               schema: { $ref: '#/components/schemas/MetadataTerm' }
@@ -1094,9 +1012,9 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
   /api/metadata-terms/{code}:
     get:
       operationId: getMetadataTerm
@@ -1111,6 +1029,7 @@ paths:
               schema: { $ref: '#/components/schemas/MetadataTerm' }
         '400': { $ref: '#/components/responses/Problem' }
         '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
     put:
@@ -1136,10 +1055,10 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '412': { $ref: '#/components/responses/Problem' }
+        '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
         '428': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
-        '413': { $ref: '#/components/responses/Problem' }
 components:
   parameters:
     DocumentId:
@@ -1160,9 +1079,9 @@ components:
     IdempotencyKey:
       name: Idempotency-Key
       in: header
-      required: false
-      description: Clé de rejeu d'un même envoi ; le BFF en crée une à défaut.
-      schema: { type: string, maxLength: 128 }
+      required: true
+      description: Clé de rejeu d'un même envoi, tirée par l'écran ; le BFF n'en invente jamais.
+      schema: { type: string, minLength: 1, maxLength: 128 }
     IfMatch:
       name: If-Match
       in: header
@@ -1205,6 +1124,94 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
   schemas:
+    Session:
+      type: object
+      required: [user, roles, domains, vipDomainMember]
+      additionalProperties: false
+      properties:
+        user: { type: string }
+        name:
+          description: Nom affiché de l'utilisateur, lu dans le jeton d'identité (revendication `name`).
+          type: [string, 'null']
+        profileCode: { type: [string, 'null'] }
+        domains:
+          description: Parcours pour lesquels l'utilisateur contribue.
+          type: array
+          items: { type: string }
+        roles:
+          description: Rôles des écrans, documents et catalogue (ADR 0032).
+          type: array
+          items:
+            type: string
+            enum: [sijil-reader, sijil-contributor, sijil-admin, sijil-break-glass, catalogue-reader, catalogue-contributor, catalogue-reviewer, catalogue-domain-admin, catalogue-data-office]
+        vipDomainMember:
+          description: |
+            L'utilisateur appartient au domaine VIP de la banque (`sijil.vip.domain`, ADR 0060), seul
+            à lire un document VIP : le dépôt ne propose « Document VIP » qu'à ses membres.
+          type: boolean
+    TypeStatus:
+      type: string
+      enum: [DRAFT, SUBMITTED, IN_REVIEW, PUBLISHED, DEPRECATED, WITHDRAWN]
+    Domain:
+      type: object
+      required: [code, label, team, active]
+      additionalProperties: false
+      properties:
+        code: { type: string }
+        label: { type: string }
+        team: { type: string }
+        active: { type: boolean }
+    TypeSummary:
+      type: object
+      required: [code, ownerDomain, referentDomain, latest]
+      additionalProperties: false
+      properties:
+        code: { type: string }
+        label: { type: [string, 'null'] }
+        family: { type: [string, 'null'] }
+        ownerDomain: { type: string }
+        referentDomain: { type: string }
+        latest: { $ref: '#/components/schemas/VersionSummary' }
+    VersionSummary:
+      type: object
+      required: [version, status]
+      additionalProperties: false
+      properties:
+        version: { type: integer, minimum: 1 }
+        status: { $ref: '#/components/schemas/TypeStatus' }
+        effectiveFrom: { type: [string, 'null'], format: date }
+        submittedBy: { type: [string, 'null'] }
+        reviewedBy: { type: [string, 'null'] }
+    Reuse:
+      type: object
+      required: [domain, purpose, declaredBy, declaredAt]
+      additionalProperties: false
+      properties:
+        domain: { type: string }
+        purpose: { type: string, maxLength: 500 }
+        declaredBy: { type: string }
+        declaredAt: { type: string, format: date-time }
+    NewReuse:
+      type: object
+      required: [purpose]
+      additionalProperties: false
+      properties:
+        purpose: { type: string, minLength: 1, maxLength: 500 }
+    Review:
+      type: object
+      required: [decision]
+      additionalProperties: false
+      properties:
+        decision: { type: string, enum: [APPROVE, REQUEST_CHANGES] }
+        effectiveFrom: { type: string, format: date }
+        reason: { type: string, maxLength: 1000 }
+        comment: { type: string, maxLength: 4000 }
+    DraftUpdate:
+      type: object
+      required: [definition]
+      additionalProperties: false
+      properties:
+        definition: { type: object, additionalProperties: true }
     MetadataTerm:
       type: object
       additionalProperties: false
@@ -1227,7 +1234,9 @@ components:
         revision: { type: integer }
         updatedBy: { type: string }
         updatedAt: { type: string, format: date-time }
-        etag: { type: [string, 'null'], description: "À renvoyer dans If-Match (lecture d'un terme)" }
+        etag:
+          description: À renvoyer dans If-Match ; présent sur la lecture, la création et la modification d'un terme.
+          type: [string, 'null']
     MetadataFormat:
       enum: [TEXT, DATE, INTEGER, NUMBER, BOOLEAN, ENUM]
     MetadataTermStatus:
@@ -1286,173 +1295,6 @@ components:
       properties:
         shared: { type: boolean }
         reason: { type: string, maxLength: 500 }
-    JsonObject:
-      description: Forme reprise de l'API appelée (`sijil-api.yaml` ou `sijil-catalogue.yaml`).
-      type: object
-      additionalProperties: true
-    Reason:
-      type: object
-      required: [reason]
-      additionalProperties: false
-      properties:
-        reason: { type: string, minLength: 1, maxLength: 500 }
-    Session:
-      type: object
-      required: [user, roles, domains]
-      additionalProperties: false
-      properties:
-        user: { type: string }
-        name:
-          description: Nom affiché de l'utilisateur, lu dans le jeton d'identité (revendication `name`).
-          type: [string, 'null']
-        profileCode: { type: [string, 'null'] }
-        domains:
-          description: Parcours pour lesquels l'utilisateur contribue.
-          type: array
-          items: { type: string }
-        roles:
-          description: Rôles des écrans, documents et catalogue (ADR 0032).
-          type: array
-          items:
-            type: string
-            enum: [sijil-reader, sijil-contributor, sijil-admin, sijil-break-glass, catalogue-reader, catalogue-contributor, catalogue-reviewer, catalogue-domain-admin, catalogue-data-office]
-    TypeStatus:
-      type: string
-      enum: [DRAFT, SUBMITTED, IN_REVIEW, PUBLISHED, DEPRECATED, WITHDRAWN]
-    Domain:
-      type: object
-      required: [code, label, team, active]
-      additionalProperties: false
-      properties:
-        code: { type: string }
-        label: { type: string }
-        team: { type: string }
-        active: { type: boolean }
-    TypePage:
-      type: object
-      required: [items, hasMore]
-      additionalProperties: false
-      properties:
-        items:
-          type: array
-          items: { $ref: '#/components/schemas/TypeSummary' }
-        nextCursor: { type: [string, 'null'] }
-        hasMore: { type: boolean }
-    TypeSummary:
-      type: object
-      required: [code, ownerDomain, referentDomain, latest]
-      additionalProperties: false
-      properties:
-        code: { type: string }
-        label: { type: [string, 'null'] }
-        family: { type: [string, 'null'] }
-        ownerDomain: { type: string }
-        referentDomain: { type: string }
-        latest: { $ref: '#/components/schemas/VersionSummary' }
-    VersionSummary:
-      type: object
-      required: [version, status]
-      additionalProperties: false
-      properties:
-        version: { type: integer, minimum: 1 }
-        status: { $ref: '#/components/schemas/TypeStatus' }
-        effectiveFrom: { type: [string, 'null'], format: date }
-        submittedBy: { type: [string, 'null'] }
-        reviewedBy: { type: [string, 'null'] }
-    TypeVersion:
-      type: object
-      required: [version, status, definition]
-      additionalProperties: false
-      properties:
-        version: { type: integer, minimum: 1 }
-        status: { $ref: '#/components/schemas/TypeStatus' }
-        effectiveFrom: { type: [string, 'null'], format: date }
-        submittedBy: { type: [string, 'null'] }
-        reviewedBy: { type: [string, 'null'] }
-        reviewReason: { type: [string, 'null'] }
-        definition: { type: object, additionalProperties: true }
-    TypeSheet:
-      type: object
-      required: [code, ownerDomain, referentDomain, versions, reuses, canEdit]
-      additionalProperties: false
-      properties:
-        code: { type: string }
-        family: { type: [string, 'null'] }
-        ownerDomain: { type: string }
-        referentDomain: { type: string }
-        versions:
-          description: Versions, de la plus récente à la plus ancienne.
-          type: array
-          items: { $ref: '#/components/schemas/TypeVersion' }
-        reuses:
-          description: Parcours qui réutilisent le type, par date de déclaration.
-          type: array
-          items: { $ref: '#/components/schemas/Reuse' }
-        canEdit:
-          description: L'utilisateur contribue pour le parcours propriétaire (le serveur refuse sinon).
-          type: boolean
-    Editor:
-      type: object
-      required: [code, version, status, etag, definition, pendingChecks]
-      additionalProperties: false
-      properties:
-        code: { type: string }
-        version: { type: integer, minimum: 1 }
-        status: { $ref: '#/components/schemas/TypeStatus' }
-        etag: { type: string }
-        reviewReason: { type: [string, 'null'] }
-        definition: { type: object, additionalProperties: true }
-        pendingChecks:
-          description: |
-            Contrôles de soumission en échec d'un brouillon, recalculés à chaque lecture et à chaque
-            enregistrement par l'éditeur : ce qui reste à compléter. Vide pour une version qui n'est
-            pas un brouillon, et dans les réponses de la revue.
-          type: array
-          items:
-            type: object
-            required: [field, code]
-            additionalProperties: false
-            properties:
-              field: { type: string, description: "Pointeur dans la définition, préfixé par definition/" }
-              code: { type: string }
-    NewType:
-      type: object
-      required: [code, definition]
-      additionalProperties: false
-      properties:
-        code: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,63}$' }
-        referentDomain: { type: string }
-        definition: { type: object, additionalProperties: true }
-    Reuse:
-      type: object
-      required: [domain, purpose, declaredBy, declaredAt]
-      additionalProperties: false
-      properties:
-        domain: { type: string }
-        purpose: { type: string, maxLength: 500 }
-        declaredBy: { type: string }
-        declaredAt: { type: string, format: date-time }
-    NewReuse:
-      type: object
-      required: [purpose]
-      additionalProperties: false
-      properties:
-        purpose: { type: string, minLength: 1, maxLength: 500 }
-    Review:
-      type: object
-      required: [decision]
-      additionalProperties: false
-      properties:
-        decision: { type: string, enum: [APPROVE, REQUEST_CHANGES] }
-        effectiveFrom: { type: string, format: date }
-        reason: { type: string, maxLength: 1000 }
-        comment: { type: string, maxLength: 4000 }
-    DraftUpdate:
-      type: object
-      required: [definition]
-      additionalProperties: false
-      properties:
-        definition: { type: object, additionalProperties: true }
     RequirementSetDefinition:
       description: Voir `schemas/requirement-set-definition.schema.json` (vérifiée par le catalogue).
       type: object
@@ -1493,48 +1335,523 @@ components:
         publishedBy: { type: [string, 'null'] }
         publishedAt: { type: [string, 'null'], format: date-time }
         etag: { type: [string, 'null'], description: "À renvoyer dans If-Match (lecture d'une version)" }
+    CompletenessState:
+      type: string
+      enum: [SATISFIED, MISSING, EXPIRED, INSUFFICIENT, NOT_APPLICABLE]
+    DomainList:
+      description: Liste dans une enveloppe `{items}`, jamais nue.
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Domain' } }
+    MetadataTermList:
+      description: Liste dans une enveloppe `{items}`, jamais nue.
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/MetadataTerm' } }
+    RequirementSetList:
+      description: Liste dans une enveloppe `{items}`, jamais nue.
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/RequirementSet' } }
+    TypeSharingList:
+      description: Liste dans une enveloppe `{items}`, jamais nue.
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/TypeSharing' } }
+    TypeVersionList:
+      description: Liste dans une enveloppe `{items}`, jamais nue.
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/TypeVersion' } }
+    ReuseList:
+      description: Liste dans une enveloppe `{items}`, jamais nue.
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Reuse' } }
+    VersionList:
+      description: Liste dans une enveloppe `{items}`, jamais nue.
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Version' } }
+    MetadataRevisionList:
+      description: Liste dans une enveloppe `{items}`, jamais nue.
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/MetadataRevision' } }
+    PageInfo:
+      type: object
+      required: [size, hasMore]
+      additionalProperties: false
+      properties:
+        size: { type: integer }
+        nextCursor: { type: [string, 'null'] }
+        hasMore: { type: boolean }
+    TypePage:
+      description: Page du catalogue (`TypePage` de `sijil-catalogue.yaml`).
+      type: object
+      required: [items, page]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/TypeSummary' }
+        page: { $ref: '#/components/schemas/PageInfo' }
+    TypeVersion:
+      description: Version d'un type (`TypeVersion` de `sijil-catalogue.yaml`).
+      type: object
+      required: [code, version, status, ownerDomain, referentDomain, definition]
+      additionalProperties: false
+      properties:
+        code: { $ref: '#/components/schemas/TypeCode' }
+        version: { type: integer, minimum: 1 }
+        status: { $ref: '#/components/schemas/TypeStatus' }
+        family: { type: [string, 'null'] }
+        ownerDomain: { type: string }
+        referentDomain: { type: string }
+        effectiveFrom: { type: [string, 'null'], format: date }
+        submittedBy: { type: [string, 'null'] }
+        reviewedBy: { type: [string, 'null'] }
+        reviewReason: { type: [string, 'null'] }
+        definition: { type: object, additionalProperties: true }
+    EditableTypeVersion:
+      description: |
+        Une version (`TypeVersion`), son `etag` à renvoyer dans `If-Match`, et les contrôles de
+        soumission en échec d'un brouillon.
+      type: object
+      required: [code, version, status, ownerDomain, referentDomain, definition, etag, pendingChecks]
+      additionalProperties: false
+      properties:
+        code: { $ref: '#/components/schemas/TypeCode' }
+        version: { type: integer, minimum: 1 }
+        status: { $ref: '#/components/schemas/TypeStatus' }
+        family: { type: [string, 'null'] }
+        ownerDomain: { type: string }
+        referentDomain: { type: string }
+        effectiveFrom: { type: [string, 'null'], format: date }
+        submittedBy: { type: [string, 'null'] }
+        reviewedBy: { type: [string, 'null'] }
+        reviewReason: { type: [string, 'null'] }
+        definition: { type: object, additionalProperties: true }
+        etag: { type: [string, 'null'] }
+        pendingChecks:
+          description: |
+            Contrôles de soumission en échec d'un brouillon, recalculés à chaque lecture et à chaque
+            enregistrement : ce qui reste à compléter. Vide pour une version qui n'est pas un
+            brouillon, et dans les réponses de la soumission et de la revue.
+          type: array
+          items:
+            type: object
+            required: [field, code]
+            additionalProperties: false
+            properties:
+              field: { type: string, description: "Pointeur dans la définition, préfixé par definition/" }
+              code: { type: string }
+    NewType:
+      type: object
+      required: [code, definition]
+      additionalProperties: false
+      properties:
+        code: { $ref: '#/components/schemas/TypeCode' }
+        referentDomain: { type: [string, 'null'], pattern: '^[a-z][a-z0-9-]{1,31}$' }
+        definition: { type: object, additionalProperties: true }
+    NewRequirementSet:
+      type: object
+      required: [code, definition]
+      additionalProperties: false
+      properties:
+        code: { $ref: '#/components/schemas/TypeCode' }
+        definition: { $ref: '#/components/schemas/RequirementSetDefinition' }
+    RequirementSetUpdate:
+      type: object
+      required: [definition]
+      additionalProperties: false
+      properties:
+        definition: { $ref: '#/components/schemas/RequirementSetDefinition' }
+    TypeCode:
+      type: string
+      pattern: '^[A-Z][A-Z0-9_]{1,63}$'
+    Sha256:
+      type: string
+      pattern: '^[0-9a-f]{64}$'
+    Reason:
+      type: object
+      required: [reason]
+      additionalProperties: false
+      properties:
+        reason: { type: string, minLength: 3, maxLength: 500 }
+    UploadSessionRequest:
+      description: Repris de `sijil-api.yaml`.
+      type: object
+      required: [documentType, channel, mediaType, size, sha256]
+      additionalProperties: false
+      properties:
+        documentType: { $ref: '#/components/schemas/TypeCode' }
+        channel: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,31}$' }
+        mediaType: { type: string, pattern: '^(application|image|text)/[a-z0-9][a-z0-9.+-]{0,63}$' }
+        size: { type: integer, format: int64, minimum: 1 }
+        sha256: { $ref: '#/components/schemas/Sha256' }
+    UploadSession:
+      description: Repris de `sijil-api.yaml` ; `upload.url` est secrète, à ne jamais journaliser.
+      type: object
+      required: [id, documentType, typeVersion, expiresAt]
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        documentType: { $ref: '#/components/schemas/TypeCode' }
+        typeVersion: { type: integer, minimum: 1 }
+        expiresAt: { type: string, format: date-time }
+        upload:
+          type: object
+          required: [method, url, headers, expiresAt]
+          additionalProperties: false
+          properties:
+            method: { const: PUT }
+            url: { type: string, format: uri }
+            headers: { type: object, additionalProperties: { type: string } }
+            expiresAt: { type: string, format: date-time }
+    Folder:
+      type: object
+      required: [type, id]
+      additionalProperties: false
+      properties:
+        type: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,31}$' }
+        id: { type: string, pattern: '^[A-Za-z0-9_-]{1,64}$' }
+    Party:
+      description: |
+        Partie d'un document (`Party` de `sijil-api.yaml`). En entrée, `kind` ou `type` (déprécié) ;
+        en sortie, les deux.
+      type: object
+      required: [id, role]
+      additionalProperties: false
+      properties:
+        kind: { enum: [CUSTOMER, PERSON, ACCOUNT, PROSPECT] }
+        type: { enum: [CUSTOMER, PERSON, ACCOUNT, PROSPECT], deprecated: true }
+        id: { type: string, pattern: '^[A-Za-z0-9_:-]{1,64}$' }
+        role: { enum: [HOLDER, CO_HOLDER, GUARANTOR, PROXY, LEGAL_REPRESENTATIVE, OTHER] }
+    DocumentRequest:
+      description: Finalisation d'un dépôt (`DocumentRequest` de `sijil-api.yaml`).
+      type: object
+      required: [uploadSession, parties, metadata]
+      additionalProperties: false
+      properties:
+        uploadSession: { type: string, format: uuid }
+        parties:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { $ref: '#/components/schemas/Party' }
+        metadata: { type: object }
+        folder: { $ref: '#/components/schemas/Folder' }
+        vip:
+          description: Document VIP (ADR 0060), faux par défaut ; tout déposant peut le marquer.
+          type: boolean
+    AcceptedDocument:
+      type: object
+      required: [id, status, documentType, typeVersion, version]
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        status: { const: QUARANTINED }
+        documentType: { $ref: '#/components/schemas/TypeCode' }
+        typeVersion: { type: integer, minimum: 1 }
+        version: { const: 1 }
+    Document:
+      description: Document de `sijil-api.yaml` (0.9.0), `vip` toujours rendu.
+      type: object
+      required: [id, documentType, documentTypeRef, typeVersion, domain, status, lifecycleStatus, validityStatus, sensitivity, currentVersion, createdAt, parties, metadata, content, vip]
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        documentType: { $ref: '#/components/schemas/TypeCode', deprecated: true }
+        documentTypeRef:
+          type: object
+          required: [code, label]
+          additionalProperties: false
+          properties:
+            code: { $ref: '#/components/schemas/TypeCode' }
+            label: { type: string }
+        typeVersion: { type: integer, minimum: 1 }
+        domain: { type: string }
+        status: { enum: [ACTIVE, SOFT_DELETED], deprecated: true }
+        lifecycleStatus: { enum: [ACTIVE, DELETED] }
+        validityStatus: { enum: [VALID, EXPIRED, TO_VERIFY, REJECTED] }
+        sensitivity: { enum: [STANDARD, SENSITIVE, RESTRICTED] }
+        currentVersion: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+        parties:
+          type: array
+          items: { $ref: '#/components/schemas/Party' }
+        metadata: { type: object }
+        content:
+          type: object
+          required: [mediaType, size, sha256]
+          additionalProperties: false
+          properties:
+            mediaType: { type: string }
+            size: { type: integer, format: int64 }
+            sha256: { $ref: '#/components/schemas/Sha256' }
+        verification:
+          type: object
+          required: [status]
+          additionalProperties: false
+          properties:
+            status: { const: TO_VERIFY }
+            detectedType: { $ref: '#/components/schemas/TypeCode' }
+        folder: { $ref: '#/components/schemas/Folder' }
+        sharedInPortfolio: { type: boolean }
+        vip: { type: boolean }
+    DocumentPage:
+      type: object
+      required: [items, page]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Document' }
+        page: { $ref: '#/components/schemas/PageInfo' }
+    Reception:
+      type: object
+      required: [id, status, lastVersion, pendingVersion, revision]
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        status:
+          enum: [QUARANTINED, ACTIVE, TECHNICALLY_REJECTED, SOFT_DELETED, COLD_ARCHIVED, RESTORING, TEMPORARILY_ACTIVE, RETENTION_EXPIRED, PURGE]
+        lastVersion: { type: integer, minimum: 1 }
+        pendingVersion: { type: boolean }
+        revision: { type: integer, minimum: 1 }
+    Version:
+      type: object
+      required: [number, receivedAt, status, current, mediaType, size, sha256]
+      additionalProperties: false
+      properties:
+        number: { type: integer, minimum: 1 }
+        receivedAt: { type: string, format: date-time }
+        status: { enum: [QUARANTINED, ACTIVE, TECHNICALLY_REJECTED] }
+        current: { type: boolean }
+        mediaType: { type: string }
+        size: { type: integer, format: int64 }
+        sha256: { $ref: '#/components/schemas/Sha256' }
+    VersionRequest:
+      type: object
+      required: [uploadSession]
+      additionalProperties: false
+      properties:
+        uploadSession: { type: string, format: uuid }
+    VersionAccepted:
+      type: object
+      required: [documentId, version, status]
+      additionalProperties: false
+      properties:
+        documentId: { type: string, format: uuid }
+        version: { type: integer, minimum: 2 }
+        status: { const: QUARANTINED }
+    LifecycleOutcome:
+      type: object
+      required: [documentId, status, revision]
+      additionalProperties: false
+      properties:
+        documentId: { type: string, format: uuid }
+        status: { enum: [ACTIVE, SOFT_DELETED] }
+        revision: { type: integer, minimum: 1 }
+    MetadataRevisionRequest:
+      type: object
+      required: [metadata]
+      additionalProperties: false
+      properties:
+        metadata:
+          description: Changements, appliqués en JSON Merge Patch aux métadonnées en vigueur.
+          type: object
+        reason: { type: string, maxLength: 500 }
+        vip:
+          description: Nouvelle valeur du marqueur VIP, réservée au domaine VIP, avec un `reason`.
+          type: boolean
+    MetadataRevised:
+      type: object
+      required: [documentId, metadataRevision, revision]
+      additionalProperties: false
+      properties:
+        documentId: { type: string, format: uuid }
+        metadataRevision: { type: integer, minimum: 1 }
+        revision: { type: integer, minimum: 1 }
+    MetadataRevision:
+      type: object
+      required: [number, metadata, author, revisedAt]
+      additionalProperties: false
+      properties:
+        number: { type: integer, minimum: 1 }
+        metadata: { type: object }
+        reason: { type: [string, 'null'] }
+        author: { type: string }
+        revisedAt: { type: string, format: date-time }
+    UsagePage:
+      type: object
+      required: [items, page]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [domain, purpose, day, clientId, firstAt]
+            additionalProperties: false
+            properties:
+              domain: { type: string }
+              purpose: { type: string, maxLength: 500 }
+              day: { type: string, format: date }
+              clientId: { type: string }
+              firstAt: { type: string, format: date-time }
+        page: { $ref: '#/components/schemas/PageInfo' }
+    Level:
+      type: string
+      enum: [CUSTOMER, PERSON, ACCOUNT]
+    SearchResponse:
+      description: Page de la façade (`SearchResponse` de `vision360-api.yaml`).
+      type: object
+      required: [items, page, partial, warnings]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/SearchDocument' }
+        page:
+          type: object
+          required: [size, hasMore]
+          additionalProperties: false
+          properties:
+            size: { type: integer }
+            nextCursor: { type: [string, 'null'] }
+            hasMore: { type: boolean }
+            total: { type: integer, minimum: 0 }
+        partial: { type: boolean }
+        warnings:
+          type: array
+          items:
+            type: object
+            required: [code]
+            additionalProperties: false
+            properties:
+              code: { type: string, enum: [SOURCE_TIMEOUT, SOURCE_ERROR, SOURCE_DISABLED, SOURCE_TRUNCATED, REFERENTIAL_UNAVAILABLE] }
+              source: { type: [string, 'null'] }
+    SearchTypeRef:
+      type: object
+      required: [code, label]
+      additionalProperties: false
+      properties:
+        code: { $ref: '#/components/schemas/TypeCode' }
+        label: { type: string }
+    SearchDocument:
+      description: Document de la façade (`Document` de `vision360-api.yaml`).
+      type: object
+      required: [id, type, title, level, parties, createdAt, status, sensitivity, content, source, version, links]
+      additionalProperties: false
+      properties:
+        id: { type: string }
+        type: { $ref: '#/components/schemas/SearchTypeRef' }
+        documentType: { $ref: '#/components/schemas/SearchTypeRef' }
+        title: { type: string }
+        level: { $ref: '#/components/schemas/Level' }
+        parties:
+          type: array
+          items: { $ref: '#/components/schemas/CompletenessParty' }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: [string, 'null'], format: date }
+        status: { type: string, enum: [VALID, EXPIRED, TO_VERIFY, REJECTED], deprecated: true }
+        lifecycleStatus: { type: string, enum: [ACTIVE, DELETED] }
+        validityStatus: { type: string, enum: [VALID, EXPIRED, TO_VERIFY, REJECTED] }
+        sensitivity: { type: string, enum: [STANDARD, SENSITIVE, RESTRICTED] }
+        content:
+          type: object
+          required: [mediaType]
+          additionalProperties: false
+          properties:
+            mediaType: { type: string }
+            size: { type: [integer, 'null'], minimum: 0 }
+        source:
+          type: object
+          required: [system]
+          additionalProperties: false
+          properties:
+            system: { type: string, enum: [FILENET, CMOD, CREDIT, SIJIL] }
+            sijilId: { type: string }
+        version: { type: integer, minimum: 1 }
+        links:
+          type: object
+          required: [content]
+          additionalProperties: false
+          properties:
+            content: { type: string }
+        vip: { type: boolean }
     CompletenessParty:
+      description: Partie de la façade (`Party` de `vision360-api.yaml`) ; `id` en sortie seulement.
       type: object
       required: [kind, externalId, role]
       additionalProperties: false
       properties:
-        kind: { enum: [CUSTOMER, PERSON, ACCOUNT] }
+        kind: { $ref: '#/components/schemas/Level' }
         externalId: { type: string, pattern: '^[A-Za-z0-9_-]{1,32}$' }
+        id: { type: string }
         role: { enum: [HOLDER, CO_HOLDER, GUARANTOR, PROXY, LEGAL_REPRESENTATIVE, OTHER] }
     CompletenessRequest:
       type: object
       required: [parties]
       additionalProperties: false
       properties:
-        requirementSet: { type: string }
+        requirementSet: { $ref: '#/components/schemas/TypeCode' }
         definition: { $ref: '#/components/schemas/RequirementSetDefinition' }
-        context: { type: object, additionalProperties: { type: string } }
+        context: { type: object, maxProperties: 20, additionalProperties: { type: string, maxLength: 100 } }
         evaluationDate: { type: string, format: date }
         parties:
           type: array
           minItems: 1
           maxItems: 10
           items: { $ref: '#/components/schemas/CompletenessParty' }
-        collectedDocumentIds: { type: array, items: { type: string } }
-    CompletenessState:
-      type: string
-      enum: [SATISFIED, MISSING, EXPIRED, INSUFFICIENT, NOT_APPLICABLE]
+        collectedDocumentIds: { type: array, maxItems: 100, items: { type: string } }
+    CompletenessCandidate:
+      type: object
+      required: [id, type, source, status, createdAt]
+      additionalProperties: false
+      properties:
+        id: { type: string }
+        type: { type: string }
+        source: { type: string }
+        status: { type: string, enum: [VALID, EXPIRED, TO_VERIFY, REJECTED] }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: [string, 'null'], format: date }
     CompletenessResult:
-      description: Forme reprise de `vision360-api.yaml` (CompletenessResult).
+      description: Repris de `vision360-api.yaml` (CompletenessResult).
       type: object
       required: [requirementSet, version, evaluationDate, complete, partial, hiddenByAccessPolicy, requirements, toRequest]
+      additionalProperties: false
       properties:
         requirementSet: { type: string }
-        version: { type: integer }
+        version: { type: integer, minimum: 0 }
         evaluationDate: { type: string, format: date }
         complete: { type: boolean }
         partial: { type: boolean }
-        hiddenByAccessPolicy: { type: integer }
+        hiddenByAccessPolicy: { type: integer, minimum: 0 }
         requirements:
           type: array
           items:
             type: object
             required: [id, anyOf, parties]
+            additionalProperties: false
             properties:
               id: { type: string }
               label: { type: [string, 'null'] }
@@ -1544,30 +1861,23 @@ components:
                 items:
                   type: object
                   required: [state, required, candidates]
+                  additionalProperties: false
                   properties:
                     party:
                       oneOf:
                         - { $ref: '#/components/schemas/CompletenessParty' }
                         - { type: 'null' }
                     state: { $ref: '#/components/schemas/CompletenessState' }
-                    required: { type: integer }
+                    required: { type: integer, minimum: 1 }
                     candidates:
                       type: array
-                      items:
-                        type: object
-                        required: [id, type, source, status, createdAt]
-                        properties:
-                          id: { type: string }
-                          type: { type: string }
-                          source: { type: string }
-                          status: { type: string }
-                          createdAt: { type: string, format: date-time }
-                          expiresAt: { type: [string, 'null'], format: date }
+                      items: { $ref: '#/components/schemas/CompletenessCandidate' }
         toRequest:
           type: array
           items:
             type: object
             required: [requirementId, anyOf, state]
+            additionalProperties: false
             properties:
               requirementId: { type: string }
               party:

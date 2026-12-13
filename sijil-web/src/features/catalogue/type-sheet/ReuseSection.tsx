@@ -5,27 +5,40 @@ import { api, call, isApiError, type Schemas } from "@/shared/api";
 import { canContributeToCatalogue, useSession } from "@/shared/session";
 import { Button, Heading, Notice, Panel, TextAreaField } from "@/shared/ui";
 import { queryKeys } from "@/shared/queryKeys";
+import { QueryState } from "@/shared/QueryState";
+import { useTypeReuses, type TypeSheet } from "@/shared/typeQueries";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
 
-export function ReuseSection({ sheet }: { sheet: Schemas["TypeSheet"] }) {
+export function ReuseSection({ sheet }: { sheet: TypeSheet }) {
+  const reuses = useTypeReuses(sheet.code);
+  return (
+    <Panel className="flex flex-col gap-4">
+      <Heading level={3}>Réutilisation</Heading>
+      <QueryState query={reuses}>
+        {({ items }) => <Reuses sheet={sheet} reuses={items} />}
+      </QueryState>
+    </Panel>
+  );
+}
+
+function Reuses({ sheet, reuses }: { sheet: TypeSheet; reuses: Schemas["Reuse"][] }) {
   const session = useSession();
   const mine = session.data?.domains[0];
   const canDeclare =
     canContributeToCatalogue(session.data) &&
     mine !== undefined &&
     mine !== sheet.ownerDomain &&
-    !sheet.reuses.some((r) => r.domain === mine);
+    !reuses.some((r) => r.domain === mine);
   return (
-    <Panel className="flex flex-col gap-4">
-      <Heading level={3}>Réutilisation</Heading>
-      {sheet.reuses.length === 0 ? (
+    <>
+      {reuses.length === 0 ? (
         <p className="text-sm text-gray-900">Aucun autre parcours ne réutilise ce type.</p>
       ) : (
         <ul
           aria-label="Parcours qui réutilisent le type"
           className="list-disc ps-5 text-sm text-gray-900"
         >
-          {sheet.reuses.map((r) => (
+          {reuses.map((r) => (
             <li key={r.domain}>
               <strong>{r.domain}</strong> : {r.purpose} (déclaré par {r.declaredBy}, le{" "}
               {r.declaredAt.slice(0, 10)})
@@ -34,7 +47,7 @@ export function ReuseSection({ sheet }: { sheet: Schemas["TypeSheet"] }) {
         </ul>
       )}
       {canDeclare && <ReuseForm code={sheet.code} domain={mine} />}
-    </Panel>
+    </>
   );
 }
 
@@ -47,13 +60,12 @@ function ReuseForm({ code, domain }: { code: string; domain: string }) {
   const declare = useMutation({
     mutationFn: (body: Schemas["NewReuse"]) =>
       call(
-        api.POST("/api/types/{code}/reuses", {
+        api.POST("/api/document-types/{code}/reuses", {
           params: { path: { code }, header: { "Idempotency-Key": idempotencyKey } },
           body,
         }),
       ),
-    onSuccess: () =>
-      void queryClient.invalidateQueries({ queryKey: queryKeys.catalogueType(code) }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: queryKeys.typeReuses(code) }),
   });
   if (declare.isSuccess) {
     return (

@@ -4,28 +4,56 @@ import { accessHeaders, type Access } from "@/shared/access";
 import { api, call } from "@/shared/api";
 import { formatDate, formatSize, statusLabel } from "@/shared/labels";
 import { QueryState } from "@/shared/QueryState";
-import type { Items, MetadataRevision, Usage, Version } from "@/shared/types";
 import { Heading, Table, Tag, Td, Th } from "@/shared/ui";
 import { formatLabel } from "@/shared/validation";
 
-type Part = "versions" | "metadata-revisions" | "usages";
+function historyQuery(id: string, part: string, access: Access) {
+  return { queryKey: ["document", id, part, access] } as const;
+}
 
-function usePart<T>(id: string, part: Part, access: Access) {
+function useVersions(id: string, access: Access) {
   return useQuery({
-    queryKey: ["document", id, part, access],
-    queryFn: () =>
+    ...historyQuery(id, "versions", access),
+    queryFn: ({ signal }) =>
       call(
-        api.GET(`/api/documents/{id}/${part}` as "/api/documents/{id}/versions", {
+        api.GET("/api/documents/{id}/versions", {
           params: { path: { id }, header: accessHeaders(access) },
+          signal,
         }),
-      ) as unknown as Promise<Items<T>>,
+      ),
+  });
+}
+
+function useRevisions(id: string, access: Access) {
+  return useQuery({
+    ...historyQuery(id, "metadata-revisions", access),
+    queryFn: ({ signal }) =>
+      call(
+        api.GET("/api/documents/{id}/metadata-revisions", {
+          params: { path: { id }, header: accessHeaders(access) },
+          signal,
+        }),
+      ),
+  });
+}
+
+function useUsages(id: string, access: Access) {
+  return useQuery({
+    ...historyQuery(id, "usages", access),
+    queryFn: ({ signal }) =>
+      call(
+        api.GET("/api/documents/{id}/usages", {
+          params: { path: { id }, header: accessHeaders(access) },
+          signal,
+        }),
+      ),
   });
 }
 
 export function DocumentHistory({ id, access }: { id: string; access: Access }) {
-  const versions = usePart<Version>(id, "versions", access);
-  const revisions = usePart<MetadataRevision>(id, "metadata-revisions", access);
-  const usages = usePart<Usage>(id, "usages", access);
+  const versions = useVersions(id, access);
+  const revisions = useRevisions(id, access);
+  const usages = useUsages(id, access);
   return (
     <div className="flex flex-col gap-4">
       <Heading level={3}>Versions</Heading>

@@ -6,6 +6,10 @@ const SEGMENTS: Record<PartyType, string> = {
   ACCOUNT: "compte",
 };
 
+export function isFolderKind(kind: string): kind is PartyType {
+  return kind in SEGMENTS;
+}
+
 export function folderPath(type: PartyType, id: string): string {
   return `/dossiers/${SEGMENTS[type]}/${encodeURIComponent(id)}`;
 }

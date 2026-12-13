@@ -9,9 +9,10 @@ import { displayValue } from "@/shared/metadata";
 import { SENSITIVITY_LABELS } from "@/shared/labels";
 import { documentReference } from "@/shared/reference";
 import { QueryState } from "@/shared/QueryState";
-import { canBreakGlass, canContribute, useSession } from "@/shared/session";
+import { canBreakGlass, canChangeVipMarker, canContribute, useSession } from "@/shared/session";
 import type { DocumentView } from "@/shared/types";
 import { DocumentActions } from "@/features/document/DocumentActions";
+import { VipMarkerAction } from "@/features/document/VipMarkerAction";
 import {
   DocumentParties,
   DocumentRecord,
@@ -215,10 +216,16 @@ function Sheet({
           </Section>
           <DocumentParties document={document} />
           <DocumentRecord document={document} />
-          {canContribute(session.data, document.domain) && (
+          {canContribute(session.data, document.domain) ? (
             <Panel>
               <DocumentActions document={document} etag={etag} />
             </Panel>
+          ) : (
+            canChangeVipMarker(session.data) && (
+              <Panel>
+                <VipMarkerAction document={document} etag={etag} />
+              </Panel>
+            )
           )}
         </div>
       </div>

@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { api, call } from "@/shared/api";
 import { CHANNEL_LABELS, formatSize, PARTY_OPTIONS, PARTY_TYPE_LABELS } from "@/shared/labels";
 import type { MetadataField } from "@/shared/metadata";
 import { MetadataFields } from "@/shared/MetadataFields";
 import { QueryState } from "@/shared/QueryState";
-import { queryKeys } from "@/shared/queryKeys";
-import type { Items, PartyType, TypeSummary, TypeVersion } from "@/shared/types";
+import type { PartyType, PublishedType } from "@/shared/types";
+import { usePublishedTypes } from "@/shared/typeQueries";
+import { isVipDomainMember, useSession } from "@/shared/session";
 import { Button, CheckboxField, FileField, SelectField, TextField } from "@/shared/ui";
 import { KeyValues } from "@/shared/ui/page";
 import { EmptyState } from "@/shared/ui/states";
@@ -27,13 +26,10 @@ export function TypeStep({
   errors: Errors;
 }) {
   const [search, setSearch] = useState("");
-  const types = useQuery({
-    queryKey: queryKeys.publishedTypes,
-    queryFn: () => call(api.GET("/api/document-types")) as unknown as Promise<Items<TypeSummary>>,
-  });
+  const types = usePublishedTypes();
   return (
     <QueryState query={types}>
-      {({ items }) =>
+      {(items) =>
         items.length === 0 ? (
           <EmptyState
             title="Aucun type de document disponible"
@@ -83,7 +79,7 @@ export function FileStep({
   onFile,
   errors,
 }: {
-  type: TypeVersion;
+  type: PublishedType;
   channels: string[];
   channel: string;
   change: Change;
@@ -132,6 +128,7 @@ export function InfoStep({
   change: Change;
   errors: Errors;
 }) {
+  const vipMember = isVipDomainMember(useSession().data);
   return (
     <div className="flex flex-col gap-6">
       <MetadataFields
@@ -162,20 +159,22 @@ export function InfoStep({
           }}
         />
       </fieldset>
-      <div className="flex flex-col gap-1">
-        <CheckboxField
-          label="Document VIP"
-          aria-describedby="vip-du-depot"
-          checked={input.vip}
-          onChange={(e) => {
-            change({ vip: e.currentTarget.checked });
-          }}
-        />
-        <p id="vip-du-depot" className="text-sm text-gray-600">
-          Un document VIP est lisible seulement par le domaine VIP, même pas par le parcours qui le
-          dépose.
-        </p>
-      </div>
+      {vipMember && (
+        <div className="flex flex-col gap-1">
+          <CheckboxField
+            label="Document VIP"
+            aria-describedby="vip-du-depot"
+            checked={input.vip}
+            onChange={(e) => {
+              change({ vip: e.currentTarget.checked });
+            }}
+          />
+          <p id="vip-du-depot" className="text-sm text-gray-600">
+            Un document VIP est lisible seulement par le domaine VIP, même pas par le parcours qui
+            le dépose.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
@@ -188,13 +187,14 @@ export function Review({
   file,
   onEdit,
 }: {
-  type: TypeVersion;
+  type: PublishedType;
   fields: MetadataField[];
   input: DepositInput;
   channel: string;
   file: File | null;
   onEdit: (step: StepId) => void;
 }) {
+  const vipMember = isVipDomainMember(useSession().data);
   const filled = fields.filter((f) => (input.values[f.name] ?? "").trim() !== "");
   const block = (step: StepId, title: string, items: [string, string][]) => (
     <div className="flex flex-col gap-3 border-b border-gray-100 pb-4">
@@ -226,7 +226,7 @@ export function Review({
           "Titulaire",
           `${PARTY_TYPE_LABELS[input.partyType] ?? input.partyType} ${input.partyId.trim()}`,
         ],
-        ["Document VIP", input.vip ? "Oui" : "Non"],
+        ...(vipMember ? [["Document VIP", input.vip ? "Oui" : "Non"] as [string, string]] : []),
       ])}
     </div>
   );

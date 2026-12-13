@@ -6,15 +6,21 @@ import { QueryState } from "@/shared/QueryState";
 import { TextLink } from "@/shared/ui";
 import { useDomainLabel } from "@/shared/domains";
 import { LoadMore } from "@/shared/ui";
+import { nextCursorOf } from "@/shared/typeQueries";
 
 export function ReviewQueuePage() {
   const domainLabel = useDomainLabel();
   const queue = useInfiniteQuery({
-    queryKey: ["reviews"],
-    queryFn: ({ pageParam }) =>
-      call(api.GET("/api/reviews", { params: { query: pageParam ? { cursor: pageParam } : {} } })),
+    queryKey: ["types", { status: "IN_REVIEW" }],
+    queryFn: ({ pageParam, signal }) =>
+      call(
+        api.GET("/api/document-types", {
+          params: { query: { status: "IN_REVIEW", ...(pageParam && { cursor: pageParam }) } },
+          signal,
+        }),
+      ),
     initialPageParam: "",
-    getNextPageParam: (last) => (last.hasMore ? (last.nextCursor ?? undefined) : undefined),
+    getNextPageParam: nextCursorOf,
   });
   return (
     <Page

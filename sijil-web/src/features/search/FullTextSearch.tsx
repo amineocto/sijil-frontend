@@ -43,5 +43,5 @@ function search(q: string, cursor: string | undefined): Promise<FullTextPage> {
     api.GET("/api/search", {
       params: { query: { q, ...(cursor ? { cursor } : {}) } },
     }),
-  ) as unknown as Promise<FullTextPage>;
+  );
 }

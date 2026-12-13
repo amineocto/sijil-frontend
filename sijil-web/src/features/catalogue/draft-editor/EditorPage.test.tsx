@@ -13,7 +13,7 @@ describe("Éditeur de brouillon", () => {
   it("contrôle la forme de la définition avant d'enregistrer", async () => {
     let puts = 0;
     server.use(
-      http.put("/api/types/:code/editor", () => {
+      http.put("/api/document-types/:code/versions/:version", () => {
         puts++;
         return HttpResponse.json({}, { status: 500 });
       }),
@@ -77,14 +77,8 @@ describe("Éditeur de brouillon", () => {
   });
 
   it("dit qu'il n'y a pas de brouillon, au brouillon comme à la soumission", async () => {
-    server.use(
-      http.get("/api/types/:code/editor", () =>
-        HttpResponse.json(
-          { title: "Introuvable", status: 404, detail: "Aucun brouillon" },
-          { status: 404, headers: { "Content-Type": "application/problem+json" } },
-        ),
-      ),
-    );
+    const draft = draftOf("RIB");
+    if (draft) draft.status = "PUBLISHED";
     renderAt("/catalogue/types/RIB/brouillon");
     expect(await screen.findByText("Aucun brouillon en cours")).toBeVisible();
     expect(screen.getByRole("link", { name: "sa fiche" })).toHaveAttribute(
@@ -237,7 +231,7 @@ describe("Éditeur de brouillon", () => {
   it("affiche les erreurs du serveur sur le champ ou, à défaut, en liste", async () => {
     const user = userEvent.setup();
     server.use(
-      http.put("/api/types/:code/editor", () =>
+      http.put("/api/document-types/:code/versions/:version", () =>
         HttpResponse.json(
           {
             type: "about:blank",
@@ -282,11 +276,23 @@ describe("Éditeur de brouillon", () => {
     expect(screen.getByText("Préciser la base légale de la rétention.")).toBeVisible();
   });
 
-  it("présente une version soumise en lecture seule", async () => {
+  it("ouvre le dernier brouillon du type par le numéro de sa version", async () => {
+    const read: string[] = [];
+    server.events.on("request:start", ({ request }) => {
+      read.push(`${request.method} ${new URL(request.url).pathname}`);
+    });
+    renderAt("/catalogue/types/CIN/brouillon");
+    expect(await screen.findByText("Version 2")).toBeVisible();
+    expect(read).toContain("GET /api/document-types/CIN/versions");
+    expect(read).toContain("GET /api/document-types/CIN/versions/2");
+    server.events.removeAllListeners();
+  });
+
+  it("ne rouvre pas une version soumise : elle n'est plus un brouillon", async () => {
     const draft = draftOf("RIB");
     if (draft) draft.status = "SUBMITTED";
     renderAt("/catalogue/types/RIB/brouillon");
-    expect(await screen.findByText("Version non modifiable")).toBeVisible();
+    expect(await screen.findByText("Aucun brouillon en cours")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Enregistrer" })).not.toBeInTheDocument();
   });
 

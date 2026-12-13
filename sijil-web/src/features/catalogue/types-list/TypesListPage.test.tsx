@@ -33,8 +33,9 @@ describe("Liste des types", () => {
     const user = userEvent.setup();
     const { router } = renderAt("/catalogue?status=PUBLISHED");
     await screen.findByRole("link", { name: "Offre de prêt" });
+    expect(screen.getByRole("link", { name: "Carte d'identité nationale" })).toBeVisible();
     expect(
-      screen.queryByRole("link", { name: "Carte d'identité nationale" }),
+      screen.queryByRole("link", { name: "Relevé d'identité bancaire" }),
     ).not.toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText("Statut"), "");
@@ -79,7 +80,7 @@ describe("Liste des types", () => {
   it("affiche l'erreur avec sa référence et permet de réessayer", async () => {
     const user = userEvent.setup();
     server.use(
-      http.get("/api/types", () =>
+      http.get("/api/document-types", () =>
         HttpResponse.json(
           { type: "about:blank", title: "Erreur", status: 503, detail: "Catalogue indisponible" },
           { status: 503, headers: { "X-Correlation-Id": "corr-42" } },
@@ -97,7 +98,12 @@ describe("Liste des types", () => {
   });
 
   it("ne propose la création qu'aux contributeurs", async () => {
-    stub.session = { user: "reader", roles: ["catalogue-reader"], domains: [] };
+    stub.session = {
+      user: "reader",
+      roles: ["catalogue-reader"],
+      domains: [],
+      vipDomainMember: false,
+    };
     renderAt("/catalogue");
     await screen.findByRole("table");
     await waitFor(() => {

@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { READER } from "@/mocks/data";
+import { typePage } from "@/test/typePage";
 import { renderAt, seriousViolations } from "@/test/render";
 import { receptionFollow } from "./ReceptionFollow";
 import { server, stub } from "@/test/setup";
@@ -55,17 +56,37 @@ function refusal(errors: { field: string; code: string }[]) {
 }
 
 describe("Dépôt", () => {
+  it("propose les types publiés du catalogue, page après page", async () => {
+    const asked: URLSearchParams[] = [];
+    server.use(
+      http.get("/api/document-types", ({ request }) => {
+        const query = new URL(request.url).searchParams;
+        asked.push(query);
+        return HttpResponse.json(
+          query.get("cursor") === "page-2"
+            ? typePage([{ code: "RIB", label: "Relevé d'identité bancaire", family: "ACCOUNT" }])
+            : typePage([{ code: "PASSPORT", label: "Passeport", family: "IDENTITY" }], "page-2"),
+        );
+      }),
+    );
+    renderAt("/depot");
+    expect(await screen.findByRole("option", { name: "Relevé d'identité bancaire" })).toBeVisible();
+    expect(screen.getByRole("option", { name: "Passeport" })).toBeVisible();
+    expect(asked.map((query) => query.get("status"))).toEqual(["PUBLISHED", "PUBLISHED"]);
+    expect(asked.map((query) => query.get("cursor"))).toEqual([null, "page-2"]);
+  });
+
   it("regroupe les types par famille, triés par libellé, sans jargon", async () => {
     server.use(
       http.get("/api/document-types", () =>
-        HttpResponse.json({
-          items: [
+        HttpResponse.json(
+          typePage([
             { code: "RIB", label: "Relevé d'identité bancaire", family: "ACCOUNT" },
             { code: "PASSPORT", label: "Passeport", family: "IDENTITY" },
             { code: "CIN", label: "Carte d'identité nationale", family: "IDENTITY" },
             { code: "NOTE", label: "Note libre", family: null },
-          ],
-        }),
+          ]),
+        ),
       ),
     );
     renderAt("/depot");

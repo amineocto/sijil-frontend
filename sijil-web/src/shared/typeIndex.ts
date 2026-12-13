@@ -1,25 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import type { TypeInfo } from "@/shared/documentTypes";
-import { api, call } from "@/shared/api";
-
-const MAX_PAGES = 10;
+import { allTypes } from "@/shared/typeQueries";
 
 export function useTypeIndex(): Record<string, TypeInfo> {
   const types = useQuery({
     queryKey: ["type-index"],
     staleTime: 5 * 60_000,
     retry: false,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const index: Record<string, TypeInfo> = {};
-      let cursor: string | undefined;
-      for (let i = 0; i < MAX_PAGES; i++) {
-        const page = await call(
-          api.GET("/api/types", { params: { query: cursor ? { cursor } : {} } }),
-        );
-        for (const t of page.items) index[t.code] = { label: t.label, family: t.family };
-        if (!page.hasMore || !page.nextCursor) break;
-        cursor = page.nextCursor;
-      }
+      for (const t of await allTypes({}, signal))
+        index[t.code] = { label: t.label, family: t.family };
       return index;
     },
   });

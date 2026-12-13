@@ -34,7 +34,7 @@ describe("Réutilisation", () => {
 
   it("rend le refus du catalogue", async () => {
     server.use(
-      http.post("/api/types/:code/reuses", () =>
+      http.post("/api/document-types/:code/reuses", () =>
         HttpResponse.json(
           { type: "x", title: "Ce parcours réutilise déjà ce type", status: 409 },
           { status: 409, headers: { "Content-Type": "application/problem+json" } },
@@ -49,7 +49,12 @@ describe("Réutilisation", () => {
   });
 
   it("dit qu'aucun parcours ne réutilise un type et ne propose rien à un lecteur", async () => {
-    stub.session = { user: "reader", roles: ["catalogue-reader"], domains: [] };
+    stub.session = {
+      user: "reader",
+      roles: ["catalogue-reader"],
+      domains: [],
+      vipDomainMember: false,
+    };
     renderAt("/catalogue/types/LOAN_OFFER");
     expect(await screen.findByText("Aucun autre parcours ne réutilise ce type.")).toBeVisible();
     expect(

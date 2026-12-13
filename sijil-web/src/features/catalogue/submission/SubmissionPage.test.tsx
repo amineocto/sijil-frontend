@@ -27,7 +27,7 @@ describe("Soumission", () => {
 
   it("range les contrôles refusés par le serveur dans leur rubrique", async () => {
     server.use(
-      http.post("/api/types/:code/submission", () =>
+      http.post("/api/document-types/:code/versions/:version/submissions", () =>
         HttpResponse.json(
           {
             type: "about:blank",
@@ -64,9 +64,9 @@ describe("Soumission", () => {
     expect(stub.types.find((t) => t.code === "CIN")?.versions[0]?.status).toBe("IN_REVIEW");
   });
 
-  it("n'a rien à soumettre pour une version publiée", async () => {
+  it("n'a rien à soumettre pour un type sans brouillon", async () => {
     renderAt("/catalogue/types/LOAN_OFFER/soumission");
-    expect(await screen.findByText("Rien à soumettre")).toBeVisible();
+    expect(await screen.findByText("Aucun brouillon en cours")).toBeVisible();
   });
 
   it("signale une modification concurrente et les autres erreurs", async () => {
@@ -79,7 +79,7 @@ describe("Soumission", () => {
     expect(await screen.findByText("Le brouillon a été modifié entre-temps")).toBeVisible();
 
     server.use(
-      http.post("/api/types/:code/submission", () =>
+      http.post("/api/document-types/:code/versions/:version/submissions", () =>
         HttpResponse.json(
           { type: "about:blank", title: "Erreur", status: 500, detail: "Panne" },
           { status: 500 },

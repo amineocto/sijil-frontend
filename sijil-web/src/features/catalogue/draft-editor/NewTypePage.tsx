@@ -65,7 +65,7 @@ function NewTypeForm({ domains }: { domains: string[] }) {
   const create = useMutation({
     mutationFn: () =>
       call(
-        api.POST("/api/types", {
+        api.POST("/api/document-types", {
           params: { header: { "Idempotency-Key": idempotencyKey } },
           body: {
             code: values.code.trim(),

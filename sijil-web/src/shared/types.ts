@@ -1,103 +1,19 @@
-export type PartyType = "CUSTOMER" | "PERSON" | "ACCOUNT";
-export type PartyRole =
-  "HOLDER" | "CO_HOLDER" | "GUARANTOR" | "PROXY" | "LEGAL_REPRESENTATIVE" | "OTHER";
+import type { Schemas } from "@/shared/api";
 
-export type LifecycleStatus = "ACTIVE" | "DELETED";
-export type ValidityStatus = "VALID" | "EXPIRED" | "TO_VERIFY" | "REJECTED";
+export type PartyType = Schemas["Level"];
+export type PartyRole = Schemas["Party"]["role"];
+export type Party = Schemas["Party"];
 
-export interface Party {
-  kind: PartyType;
-  id: string;
-  role: PartyRole;
-}
-
-export interface DocumentTypeRef {
-  code: string;
-  label: string;
-}
-
-export interface DocumentView {
-  id: string;
-  documentTypeRef: DocumentTypeRef;
-  typeVersion: number;
-  domain: string;
-  lifecycleStatus: LifecycleStatus;
-  validityStatus: ValidityStatus;
-  sensitivity: "STANDARD" | "SENSITIVE" | "RESTRICTED";
-  currentVersion: number;
-  createdAt: string;
-  parties: Party[];
-  metadata: Record<string, unknown>;
-  content: { mediaType: string; size: number; sha256: string };
-  verification?: { status: "TO_VERIFY"; detectedType?: string };
-  sharedInPortfolio?: boolean;
-  vip: boolean;
-}
-
-export interface FullTextItem {
-  id: string;
-  documentType: DocumentTypeRef;
-  parties?: { kind: PartyType; id: string; role: string }[];
-  createdAt: string;
-  expiresAt?: string | null;
-  lifecycleStatus?: LifecycleStatus;
-  validityStatus?: ValidityStatus;
-  sensitivity: string;
-  version?: number;
-  source: { system: string; sijilId?: string };
-}
-
-export interface FullTextPage {
-  items: FullTextItem[];
-  page: { size: number; nextCursor?: string | null; hasMore: boolean; total?: number };
-}
-
-export interface DocumentPage {
-  items: DocumentView[];
-  page: { size: number; nextCursor?: string | null; hasMore: boolean };
-}
-
-export interface Version {
-  number: number;
-  receivedAt: string;
-  status: "QUARANTINED" | "ACTIVE" | "TECHNICALLY_REJECTED";
-  current: boolean;
-  mediaType: string;
-  size: number;
-}
-
-export interface MetadataRevision {
-  number: number;
-  metadata: Record<string, unknown>;
-  reason?: string | null;
-  author: string;
-  revisedAt: string;
-}
-
-export interface Usage {
-  domain: string;
-  purpose: string;
-  day: string;
-  clientId: string;
-}
-
-export interface Items<T> {
-  items: T[];
-}
-
-export interface Reception {
-  id: string;
-  status: string;
-  lastVersion: number;
-  pendingVersion: boolean;
-  revision: number;
-}
-
-export interface TypeSummary {
-  code: string;
-  label?: string | null;
-  family?: string | null;
-}
+export type DocumentView = Schemas["Document"];
+export type DocumentPage = Schemas["DocumentPage"];
+export type FullTextItem = Schemas["SearchDocument"];
+export type FullTextPage = Schemas["SearchResponse"];
+export type Version = Schemas["Version"];
+export type MetadataRevision = Schemas["MetadataRevision"];
+export type Usage = Schemas["UsagePage"]["items"][number];
+export type Reception = Schemas["Reception"];
+export type TypeSummary = Schemas["TypeSummary"];
+export type UploadSession = Schemas["UploadSession"];
 
 export interface MetadataProperty {
   type?: string;
@@ -116,20 +32,15 @@ export interface MetadataSchema {
   properties?: Record<string, MetadataProperty>;
 }
 
-export interface TypeVersion {
-  code: string;
-  version: number;
-  definition: {
-    labels?: { fr?: string };
-    formats?: string[];
-    maxSizeMb?: number;
-    origins?: { channels?: string[] };
-    parties?: { roles?: PartyRole[] };
-    metadataSchema?: MetadataSchema;
-  };
+export interface TypeDefinition {
+  labels?: { fr?: string };
+  formats?: string[];
+  maxSizeMb?: number;
+  origins?: { channels?: string[] };
+  parties?: { roles?: PartyRole[] };
+  metadataSchema?: MetadataSchema;
 }
 
-export interface UploadSession {
-  id: string;
-  upload: { method: "PUT"; url: string; headers: Record<string, string> };
-}
+export type PublishedType = Omit<Schemas["TypeVersion"], "definition"> & {
+  definition: TypeDefinition;
+};

@@ -26,6 +26,7 @@ import { useRefusedSubmit } from "@/shared/refusedSubmit";
 import { useType } from "@/features/document/documentActionParts";
 import { DOCUMENT_CHANGED, MutationError } from "@/shared/MutationError";
 import { useIdempotencyKey } from "@/shared/idempotency";
+import { isVipDomainMember, useSession } from "@/shared/session";
 
 export function EditMetadata({
   document,
@@ -42,6 +43,7 @@ export function EditMetadata({
   const [values, setValues] = useState(() => toValues(document.metadata));
   const [reason, setReason] = useState("");
   const [vip, setVip] = useState(document.vip);
+  const vipMember = isVipDomainMember(useSession().data);
   const fields = fieldsOf(type.data?.definition.metadataSchema);
   const [checked, setChecked] = useState(false);
   const local = {
@@ -89,13 +91,15 @@ export function EditMetadata({
     >
       <div className="flex max-w-xl flex-col gap-4">
         <MetadataFields fields={fields} values={values} errors={errors} onChange={setValues} />
-        <CheckboxField
-          label="Document VIP"
-          checked={vip}
-          onChange={(e) => {
-            setVip(e.currentTarget.checked);
-          }}
-        />
+        {vipMember && (
+          <CheckboxField
+            label="Document VIP"
+            checked={vip}
+            onChange={(e) => {
+              setVip(e.currentTarget.checked);
+            }}
+          />
+        )}
         <TextAreaField
           label="Motif de la modification"
           required

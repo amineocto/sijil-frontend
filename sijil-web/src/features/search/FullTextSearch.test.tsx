@@ -1,9 +1,30 @@
 import { screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import type { Schemas } from "@/shared/api";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server } from "@/test/setup";
 import { narrowScreen } from "@/test/screen";
+
+function item(n: number): Schemas["SearchDocument"] {
+  const type = { code: "CIN", label: `CIN ${String(n)}` };
+  const deprecatedStatusStillRelayed = { status: "VALID" as const };
+  return {
+    ...deprecatedStatusStillRelayed,
+    id: `v360-${String(n)}`,
+    type,
+    documentType: type,
+    title: type.label,
+    level: "CUSTOMER",
+    parties: [],
+    createdAt: "2026-11-20T08:00:00Z",
+    sensitivity: "SENSITIVE",
+    content: { mediaType: "application/pdf" },
+    source: { system: "SIJIL", sijilId: `doc-${String(n)}` },
+    version: 1,
+    links: { content: `/api/documents/doc-${String(n)}/preview` },
+  };
+}
 
 async function searchFromHeader(user: UserEvent, text: string) {
   const header = await screen.findByRole("search", { name: "Rechercher dans Sijil" });
@@ -102,13 +123,6 @@ describe("Recherche globale", () => {
 
   it("charge la page suivante avec le curseur rendu par la façade", async () => {
     const cursors: (string | null)[] = [];
-    const item = (n: number) => ({
-      id: `v360-${String(n)}`,
-      documentType: { code: "CIN", label: `CIN ${String(n)}` },
-      createdAt: "2026-11-20T08:00:00Z",
-      sensitivity: "SENSITIVE",
-      source: { system: "SIJIL", sijilId: `doc-${String(n)}` },
-    });
     server.use(
       http.get("/api/search", ({ request }) => {
         const cursor = new URL(request.url).searchParams.get("cursor");
@@ -136,13 +150,6 @@ describe("Recherche globale", () => {
 
   it("garde la première page quand la suivante échoue, et propose de réessayer", async () => {
     let failNext = true;
-    const item = (n: number) => ({
-      id: `v360-${String(n)}`,
-      documentType: { code: "CIN", label: `CIN ${String(n)}` },
-      createdAt: "2026-11-20T08:00:00Z",
-      sensitivity: "SENSITIVE",
-      source: { system: "SIJIL", sijilId: `doc-${String(n)}` },
-    });
     server.use(
       http.get("/api/search", ({ request }) => {
         const cursor = new URL(request.url).searchParams.get("cursor");

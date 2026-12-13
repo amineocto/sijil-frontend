@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { ErrorState } from "@/shared/ui/states";
-import { api, call, isApiError, type Schemas } from "@/shared/api";
+import { api, call, isApiError } from "@/shared/api";
+import { useDraft, type EditableTypeVersion } from "@/shared/typeQueries";
 import { STATUS_LABELS } from "@/features/catalogue/shared/labels";
 import { Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
@@ -12,10 +13,7 @@ import { queryKeys } from "@/shared/queryKeys";
 
 export function SubmissionPage() {
   const code = useParams()["code"] ?? "";
-  const editor = useQuery({
-    queryKey: ["editor", code],
-    queryFn: () => call(api.GET("/api/types/{code}/editor", { params: { path: { code } } })),
-  });
+  const editor = useDraft(code);
   return (
     <Page
       title={`Soumission du type ${code}`}
@@ -29,20 +27,20 @@ export function SubmissionPage() {
   );
 }
 
-function Submission({ draft }: { draft: Schemas["Editor"] }) {
+function Submission({ draft }: { draft: EditableTypeVersion }) {
   const queryClient = useQueryClient();
   const submit = useMutation({
     mutationFn: () =>
       call(
-        api.POST("/api/types/{code}/submission", {
+        api.POST("/api/document-types/{code}/versions/{version}/submissions", {
           params: {
-            path: { code: draft.code },
-            header: { "If-Match": draft.etag },
+            path: { code: draft.code, version: draft.version },
+            header: { "If-Match": draft.etag ?? "" },
           },
         }),
       ),
     onSuccess: (submitted) => {
-      queryClient.setQueryData(["editor", draft.code], submitted);
+      queryClient.setQueryData(queryKeys.draft(draft.code), submitted);
       void queryClient.invalidateQueries({ queryKey: queryKeys.catalogueType(draft.code) });
     },
   });

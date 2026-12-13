@@ -1,5 +1,5 @@
 import type { MetadataField } from "@/shared/metadata";
-import type { PartyType, TypeVersion } from "@/shared/types";
+import type { PartyType, PublishedType } from "@/shared/types";
 import {
   at,
   fileProblem,
@@ -62,7 +62,7 @@ export function problemsOfStep<T>(
 }
 
 export function localProblems(
-  type: TypeVersion | undefined,
+  type: PublishedType | undefined,
   fields: MetadataField[],
   input: DepositInput,
   file: File | null,

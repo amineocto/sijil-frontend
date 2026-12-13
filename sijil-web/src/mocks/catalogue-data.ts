@@ -24,24 +24,28 @@ export const SESSION: Schemas["Session"] = {
   user: "contributeur.demo",
   roles: ["catalogue-reader", "catalogue-contributor"],
   domains: ["eer"],
+  vipDomainMember: false,
 };
 
 export const REVIEWER: Schemas["Session"] = {
   user: "reviseur.demo",
   roles: ["catalogue-reader", "catalogue-reviewer"],
   domains: [],
+  vipDomainMember: false,
 };
 
 export const DOMAIN_ADMIN: Schemas["Session"] = {
   user: "admin-domaine.demo",
   roles: ["catalogue-reader", "catalogue-domain-admin"],
   domains: ["eer"],
+  vipDomainMember: false,
 };
 
 export const DATA_OFFICE: Schemas["Session"] = {
   user: "data-office.demo",
   roles: ["catalogue-reader", "catalogue-data-office"],
   domains: [],
+  vipDomainMember: false,
 };
 
 type Term = Schemas["MetadataTerm"];

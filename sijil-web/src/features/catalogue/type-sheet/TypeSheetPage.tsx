@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { useParams } from "react-router";
 import { ErrorState } from "@/shared/ui/states";
-import { isApiError, type Schemas } from "@/shared/api";
+import { isApiError } from "@/shared/api";
 import { Page, Section } from "@/shared/ui/page";
 import { familyLabel } from "@/shared/documentTypes";
 import { QueryState } from "@/shared/QueryState";
@@ -27,9 +27,11 @@ import { CodeIcon, FAMILY_ICONS } from "@/shared/ui/icons";
 import { useNewVersion } from "@/features/catalogue/shared/newVersion";
 import { formatDate } from "@/shared/labels";
 import { useDomainLabel } from "@/shared/domains";
-import { useCatalogueType } from "@/shared/typeQueries";
-
-type Version = Schemas["TypeVersion"];
+import {
+  useCatalogueType,
+  type TypeSheet,
+  type TypeVersion as Version,
+} from "@/shared/typeQueries";
 
 export function TypeSheetPage() {
   const code = useParams()["code"] ?? "";
@@ -42,7 +44,7 @@ export function TypeSheetPage() {
   );
 }
 
-function Sheet({ sheet }: { sheet: Schemas["TypeSheet"] }) {
+function Sheet({ sheet }: { sheet: TypeSheet }) {
   const domainLabel = useDomainLabel();
   const latest = sheet.versions[0];
   const newVersion = useNewVersion(sheet.code);

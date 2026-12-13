@@ -1,8 +1,9 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { CIN } from "@/mocks/data";
+import { CIN, CONTRIBUTOR } from "@/mocks/data";
 import { navigation, redirectToLogin } from "@/shared/api";
+import { typePage } from "@/test/typePage";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
 
@@ -60,13 +61,13 @@ describe("Parcours de dépôt", () => {
   it("filtre la liste des types par libellé ou famille", async () => {
     server.use(
       http.get("/api/document-types", () =>
-        HttpResponse.json({
-          items: [
+        HttpResponse.json(
+          typePage([
             { code: "RIB", label: "Relevé d'identité bancaire", family: "ACCOUNT" },
             { code: "PASSPORT", label: "Passeport", family: "IDENTITY" },
             { code: "CIN", label: "Carte d'identité nationale", family: "IDENTITY" },
-          ],
-        }),
+          ]),
+        ),
       ),
     );
     renderAt("/depot");
@@ -174,29 +175,41 @@ describe("Parcours de dépôt", () => {
     expect(screen.getByRole("textbox", { name: /Identifiant du titulaire/ })).toHaveValue("CLI-42");
   });
 
-  it("dépose un document ordinaire par défaut : la case VIP est décochée", async () => {
+  it("ne propose « Document VIP » qu'aux membres du domaine VIP : les autres déposent un document ordinaire", async () => {
     receptionIs("ACTIVE");
+    const bodies: unknown[] = [];
+    server.use(
+      http.post("/api/documents", async ({ request }) => {
+        bodies.push(await request.clone().json());
+        return undefined;
+      }),
+    );
     renderAt("/depot");
     const user = userEvent.setup();
     await chooseCin(user);
     await chooseFile(user);
-    expect(await screen.findByRole("checkbox", { name: "Document VIP" })).not.toBeChecked();
-    await user.type(screen.getByRole("textbox", { name: /Numéro/ }), "EE123456");
+    await user.type(await screen.findByRole("textbox", { name: /Numéro/ }), "EE123456");
+    expect(screen.queryByRole("checkbox", { name: "Document VIP" })).not.toBeInTheDocument();
     await user.type(screen.getByRole("textbox", { name: /Identifiant du titulaire/ }), "CLI-42");
     await next(user);
-    await user.click(await screen.findByRole("button", { name: "Déposer" }));
+    await screen.findByRole("heading", { name: /Étape 4 sur 4/ });
+    expect(screen.queryByText("Document VIP")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Déposer" }));
 
     expect(await screen.findByRole("link", { name: "Voir le dossier" })).toBeVisible();
+    expect(bodies[0]).not.toHaveProperty("vip");
     expect(stub.documents.at(-1)?.vip).toBe(false);
   });
 
   it("dépose un document VIP quand la case est cochée, et le redit à la relecture", async () => {
     receptionIs("ACTIVE");
+    stub.session = { ...CONTRIBUTOR, vipDomainMember: true };
     const { container } = renderAt("/depot");
     const user = userEvent.setup();
     await chooseCin(user);
     await chooseFile(user);
-    await user.click(await screen.findByRole("checkbox", { name: "Document VIP" }));
+    expect(await screen.findByRole("checkbox", { name: "Document VIP" })).not.toBeChecked();
+    await user.click(screen.getByRole("checkbox", { name: "Document VIP" }));
     expect(screen.getByText(/lisible seulement par le domaine VIP/)).toBeVisible();
     expect(await seriousViolations(container)).toEqual([]);
     await user.type(screen.getByRole("textbox", { name: /Numéro/ }), "EE123456");

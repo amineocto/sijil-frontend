@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "api": "openapi-typescript ../contracts/admin-channel.yaml -o src/api/schema.d.ts",
-    "api:check": "openapi-typescript ../contracts/admin-channel.yaml -o src/api/schema.d.ts --check",
+    "api": "openapi-typescript ../contracts/admin-channel.yaml -o src/api/schema.d.ts --empty-objects-unknown",
+    "api:check": "openapi-typescript ../contracts/admin-channel.yaml -o src/api/schema.d.ts --empty-objects-unknown --check",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

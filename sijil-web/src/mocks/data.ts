@@ -1,11 +1,12 @@
 import type { Session } from "@/shared/session";
-import type { DocumentView, TypeVersion } from "@/shared/types";
+import type { DocumentView, PublishedType } from "@/shared/types";
 
 export const CONTRIBUTOR: Session = {
   user: "T00002",
   profileCode: "ADVISOR",
   domains: ["eer"],
   roles: ["catalogue-contributor", "catalogue-reader", "sijil-contributor"],
+  vipDomainMember: false,
 };
 
 export const READER: Session = {
@@ -13,11 +14,16 @@ export const READER: Session = {
   profileCode: null,
   domains: [],
   roles: ["catalogue-reader", "sijil-reader"],
+  vipDomainMember: false,
 };
 
-export const CIN: TypeVersion = {
+export const CIN: PublishedType = {
   code: "CIN",
   version: 2,
+  status: "PUBLISHED",
+  family: "IDENTITY",
+  ownerDomain: "eer",
+  referentDomain: "eer",
   definition: {
     labels: { fr: "Carte d'identité nationale" },
     formats: ["application/pdf", "image/png", "image/jpeg"],
@@ -41,6 +47,10 @@ export const CIN: TypeVersion = {
     },
   },
 };
+
+export function deprecatedFieldsStillRelayed(code: string) {
+  return { documentType: code, status: "ACTIVE" as const };
+}
 
 export function initialDocuments(): DocumentView[] {
   return [
@@ -69,6 +79,7 @@ export function document(
 ): DocumentView {
   return {
     id,
+    ...deprecatedFieldsStillRelayed("CIN"),
     documentTypeRef: { code: "CIN", label: "Carte d'identité nationale" },
     typeVersion: 2,
     domain,

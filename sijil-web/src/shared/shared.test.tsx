@@ -14,7 +14,7 @@ import {
   toValues,
 } from "@/shared/metadata";
 import { QueryState } from "@/shared/QueryState";
-import { canContribute } from "@/shared/session";
+import { canChangeVipMarker, canContribute } from "@/shared/session";
 import { Button, ButtonLink, Tag } from "@/shared/ui";
 import { FAMILY_ICONS, TYPE_ICONS, typeIcon } from "@/shared/ui/icons";
 import { CIN } from "@/mocks/data";
@@ -163,11 +163,26 @@ describe("code partagé", () => {
   });
 
   it("réserve les modifications aux contributeurs du parcours propriétaire", () => {
-    const session = { user: "u", domains: ["eer"], roles: ["sijil-contributor" as const] };
+    const session = {
+      user: "u",
+      domains: ["eer"],
+      roles: ["sijil-contributor" as const],
+      vipDomainMember: false,
+    };
     expect(canContribute(session)).toBe(true);
     expect(canContribute(session, "eer")).toBe(true);
     expect(canContribute(session, "home-loan")).toBe(false);
-    expect(canContribute({ user: "l", domains: [], roles: ["sijil-reader"] })).toBe(false);
+    const reader = { user: "l", domains: [], roles: ["sijil-reader" as const] };
+    expect(canContribute({ ...reader, vipDomainMember: false })).toBe(false);
     expect(canContribute(undefined)).toBe(false);
+  });
+
+  it("réserve le marqueur VIP aux contributeurs membres du domaine VIP (ADR 0060)", () => {
+    const contributor = { user: "u", domains: ["eer"], roles: ["sijil-contributor" as const] };
+    expect(canChangeVipMarker({ ...contributor, vipDomainMember: true })).toBe(true);
+    expect(canChangeVipMarker({ ...contributor, vipDomainMember: false })).toBe(false);
+    const reader = { user: "l", domains: [], roles: ["sijil-reader" as const] };
+    expect(canChangeVipMarker({ ...reader, vipDomainMember: true })).toBe(false);
+    expect(canChangeVipMarker(undefined)).toBe(false);
   });
 });

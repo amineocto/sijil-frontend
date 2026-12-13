@@ -6,8 +6,9 @@ import { fieldsOf, toMetadata, type MetadataField } from "@/shared/metadata";
 import { MutationError } from "@/shared/MutationError";
 import { QueryState } from "@/shared/QueryState";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
+import { isVipDomainMember, useSession } from "@/shared/session";
 import { usePublishedType } from "@/shared/typeQueries";
-import type { TypeVersion } from "@/shared/types";
+import type { PublishedType } from "@/shared/types";
 import { Button, Panel, ProgressBar } from "@/shared/ui";
 import { BUTTON_ROW } from "@/shared/ui/focus";
 import { merged, serverProblems } from "@/shared/validation";
@@ -46,8 +47,9 @@ export function DepositWizard() {
     change({ step });
     setMove((m) => ({ count: m.count + 1, focus }));
   };
+  const vipMember = isVipDomainMember(useSession().data);
   const deposit = useMutation({
-    mutationFn: async ({ type, channel }: { type: TypeVersion; channel: string }) => {
+    mutationFn: async ({ type, channel }: { type: PublishedType; channel: string }) => {
       if (!file) throw new Error("Choisissez un fichier.");
       const session = await sendFile(type, file, idempotencyKey, channel, setProgress);
       return call(
@@ -57,10 +59,10 @@ export function DepositWizard() {
             uploadSession: session,
             parties: [{ kind: input.partyType, id: input.partyId.trim(), role: "HOLDER" }],
             metadata: toMetadata(fieldsOf(type.definition.metadataSchema), input.values),
-            vip: input.vip,
+            ...(vipMember && input.vip && { vip: true }),
           },
         }),
-      ) as unknown as Promise<{ id: string }>;
+      );
     },
     onError: (error, { type }) => {
       const refused = isApiError(error) ? Object.keys(serverProblems(error.errorsByField())) : [];
@@ -96,7 +98,7 @@ export function DepositWizard() {
   }
   const server = isApiError(deposit.error) ? serverProblems(deposit.error.errorsByField()) : {};
   const index = stepIndex(input.step);
-  const frame = (type: TypeVersion | undefined) => {
+  const frame = (type: PublishedType | undefined) => {
     const fields = fieldsOf(type?.definition.metadataSchema);
     const names = namesOf(fields);
     const channels = type ? channelsOf(type) : [];
@@ -220,7 +222,7 @@ function TypedStep({
   children,
 }: {
   code: string;
-  children: (type: TypeVersion) => ReactNode;
+  children: (type: PublishedType) => ReactNode;
 }) {
   const type = usePublishedType(code);
   return <QueryState query={type}>{children}</QueryState>;

@@ -1,24 +1,18 @@
 import { http, HttpResponse } from "msw";
-import type { Definition, Schemas } from "@/shared/api";
+import type { Schemas } from "@/shared/api";
 import {
   initialRequirementSets,
   initialSharing,
   initialTerms,
   DOMAIN,
-  pendingChecksOf,
   SESSION,
   initialTypes,
-  type MockType,
-  type MockVersion,
 } from "@/mocks/catalogue-data";
+import { problem, TypeStub } from "@/mocks/type-handlers";
 
-const PAGE_SIZE = 20;
 const CORRELATION = { "X-Correlation-Id": "demo-correlation-id" };
 
-export class CatalogueStub {
-  types: MockType[] = initialTypes();
-  session: Schemas["Session"] = SESSION;
-
+export class CatalogueStub extends TypeStub {
   requirementSets: Schemas["RequirementSet"][] = initialRequirementSets();
   sharing: Schemas["TypeSharing"][] = initialSharing();
   terms: Schemas["MetadataTerm"][] = initialTerms();
@@ -29,168 +23,17 @@ export class CatalogueStub {
     this.requirementSets = initialRequirementSets();
     this.sharing = initialSharing();
     this.terms = initialTerms();
+    this.typeListRequests = [];
   }
 
   handlers() {
     return [
-      http.get("/api/domains", () => HttpResponse.json(DOMAIN)),
+      http.get("/api/domains", () => HttpResponse.json({ items: DOMAIN })),
       ...this.requirementHandlers(),
       ...this.sharingHandlers(),
       ...this.dictionaryHandlers(),
-      http.get("/api/types", ({ request }) => this.list(new URL(request.url).searchParams)),
-      http.post("/api/types", async ({ request }) =>
-        this.createType((await request.json()) as Schemas["NewType"]),
-      ),
-      http.get("/api/types/:code", ({ params }) => this.sheet(String(params["code"]))),
-      http.get("/api/types/:code/editor", ({ params }) => this.editor(String(params["code"]))),
-      http.put("/api/types/:code/editor", async ({ params, request }) =>
-        this.save(
-          String(params["code"]),
-          request.headers.get("If-Match"),
-          (await request.json()) as Schemas["DraftUpdate"],
-        ),
-      ),
-      http.post("/api/types/:code/new-version", ({ params }) =>
-        this.newVersion(String(params["code"])),
-      ),
-      http.post("/api/types/:code/submission", ({ params, request }) =>
-        this.submit(String(params["code"]), request.headers.get("If-Match")),
-      ),
-      http.post("/api/types/:code/reuses", async ({ params, request }) =>
-        this.reuse(String(params["code"]), (await request.json()) as Schemas["NewReuse"]),
-      ),
-      http.get("/api/reviews", () => this.reviews()),
-      http.get("/api/types/:code/versions/:version", ({ params }) =>
-        this.version(String(params["code"]), Number(params["version"])),
-      ),
-      http.post("/api/types/:code/versions/:version/review", async ({ params, request }) =>
-        this.review(
-          String(params["code"]),
-          Number(params["version"]),
-          request.headers.get("If-Match"),
-          (await request.json()) as Schemas["Review"],
-        ),
-      ),
+      ...this.typeHandlers(),
     ];
-  }
-
-  private list(query: URLSearchParams) {
-    const q = query.get("q")?.toLowerCase();
-    const matching = this.types
-      .filter((t) => !query.get("domain") || t.ownerDomain === query.get("domain"))
-      .filter((t) => !query.get("status") || latest(t).status === query.get("status"))
-      .filter((t) => !q || t.code.toLowerCase().includes(q) || label(t)?.toLowerCase().includes(q))
-      .sort((a, b) => a.code.localeCompare(b.code));
-    const start = Number(query.get("cursor") ?? "0");
-    const items = matching.slice(start, start + PAGE_SIZE).map(summary);
-    const hasMore = start + PAGE_SIZE < matching.length;
-    return HttpResponse.json<Schemas["TypePage"]>({
-      items,
-      hasMore,
-      nextCursor: hasMore ? String(start + PAGE_SIZE) : null,
-    });
-  }
-
-  private sheet(code: string) {
-    const type = this.findType(code);
-    if (!type) return notFound();
-    return HttpResponse.json<Schemas["TypeSheet"]>({
-      code: type.code,
-      family: type.family,
-      ownerDomain: type.ownerDomain,
-      referentDomain: type.referentDomain,
-      canEdit: this.session.domains.includes(type.ownerDomain),
-      versions: type.versions.map((v) => ({
-        version: v.version,
-        status: v.status,
-        effectiveFrom: v.effectiveFrom,
-        submittedBy: v.submittedBy,
-        reviewedBy: v.reviewedBy,
-        reviewReason: v.reviewReason,
-        definition: v.definition,
-      })),
-      reuses: type.reuses,
-    });
-  }
-
-  private reuse(code: string, body: Schemas["NewReuse"]) {
-    const type = this.findType(code);
-    if (!type) return notFound();
-    const domain = this.session.domains[0];
-    if (!domain || !this.session.roles.includes("catalogue-contributor")) {
-      return problem(403, "Accès refusé");
-    }
-    if (type.ownerDomain === domain) return problem(422, "Type de votre parcours");
-    if (type.reuses.some((r) => r.domain === domain)) {
-      return problem(409, "Ce parcours réutilise déjà ce type");
-    }
-    const reuse: Schemas["Reuse"] = {
-      domain,
-      purpose: body.purpose,
-      declaredBy: this.session.user,
-      declaredAt: new Date().toISOString(),
-    };
-    type.reuses.push(reuse);
-    return HttpResponse.json(reuse, { status: 201 });
-  }
-
-  private reviews() {
-    const items = this.types.filter((t) => latest(t).status === "IN_REVIEW").map(summary);
-    return HttpResponse.json<Schemas["TypePage"]>({ items, hasMore: false, nextCursor: null });
-  }
-
-  private version(code: string, number: number) {
-    const type = this.findType(code);
-    const version = type?.versions.find((v) => v.version === number);
-    if (!type || !version) return notFound();
-    return HttpResponse.json(editorOf(type, version));
-  }
-
-  private review(code: string, number: number, ifMatch: string | null, body: Schemas["Review"]) {
-    const type = this.findType(code);
-    const version = type?.versions.find((v) => v.version === number);
-    if (!type || !version) return notFound();
-    if (!this.session.roles.includes("catalogue-reviewer")) return problem(403, "Accès refusé");
-    if (version.submittedBy === this.session.user) {
-      return problem(403, "Vous ne pouvez pas revoir une version que vous avez soumise");
-    }
-    if (version.status !== "IN_REVIEW") return problem(409, "Version qui n'est plus en revue");
-    if (ifMatch !== etagOf(type, version)) return problem(412, "Version modifiée entre-temps");
-    if (body.decision === "APPROVE") {
-      version.status = "PUBLISHED";
-      version.effectiveFrom = body.effectiveFrom ?? null;
-    } else {
-      version.status = "DRAFT";
-      version.reviewReason = body.reason ?? null;
-    }
-    version.reviewedBy = this.session.user;
-    version.revision += 1;
-    return HttpResponse.json(editorOf(type, version));
-  }
-
-  private editor(code: string) {
-    const type = this.findType(code);
-    const draft = type && latest(type);
-    if (!type || !draft) return notFound();
-    return HttpResponse.json(editorOf(type, draft));
-  }
-
-  private save(code: string, ifMatch: string | null, update: Schemas["DraftUpdate"]) {
-    const type = this.findType(code);
-    const draft = type && latest(type);
-    if (!type || !draft) return notFound();
-    if (!this.session.domains.includes(type.ownerDomain)) return problem(403, "Accès refusé");
-    if (draft.status !== "DRAFT") return problem(409, "Version non modifiable");
-    if (ifMatch !== etagOf(type, draft)) return problem(412, "Version modifiée entre-temps");
-    const labels = update.definition["labels"] as { fr?: unknown } | undefined;
-    if (typeof labels?.fr !== "string" || labels.fr.trim() === "") {
-      return problem(422, "Définition invalide", [{ field: "/labels/fr", code: "REQUIRED" }]);
-    }
-    draft.definition = update.definition;
-    draft.revision += 1;
-    return HttpResponse.json(editorOf(type, draft), {
-      headers: { ETag: etagOf(type, draft) },
-    });
   }
 
   private dictionaryHandlers() {
@@ -203,7 +46,7 @@ export class CatalogueStub {
     const withEtag = (t: Schemas["MetadataTerm"]) => ({ ...t, etag: `"${String(t.revision)}"` });
     return [
       http.get("/api/metadata-terms", () =>
-        HttpResponse.json([...this.terms].sort((a, b) => a.code.localeCompare(b.code))),
+        HttpResponse.json({ items: [...this.terms].sort((a, b) => a.code.localeCompare(b.code)) }),
       ),
       http.get("/api/metadata-terms/:code", ({ params }) => {
         const found = this.terms.find((t) => t.code === params["code"]);
@@ -305,7 +148,7 @@ export class CatalogueStub {
     const path = "/api/requirement-sets/:code/versions/:version";
     return [
       http.get("/api/requirement-sets", () =>
-        HttpResponse.json(this.requirementSets.map((s) => ({ ...s, etag: null }))),
+        HttpResponse.json({ items: this.requirementSets.map((s) => ({ ...s, etag: null })) }),
       ),
       http.get(path, ({ params }) => {
         const set = this.findSet(String(params["code"]), Number(params["version"]));
@@ -344,7 +187,7 @@ export class CatalogueStub {
         set.etag = `"${String(set.version)}-${String(Number(set.etag?.split("-")[1]?.replace('"', "") ?? 0) + 1)}"`;
         return HttpResponse.json(set);
       }),
-      http.post(`${path}/publication`, ({ params }) => {
+      http.post(`${path}/publications`, ({ params }) => {
         const set = this.findSet(String(params["code"]), Number(params["version"]));
         if (!set) return problem(404, "Jeu d'exigences inconnu");
         if (!this.session.roles.includes("catalogue-reviewer")) return problem(403, "Accès refusé");
@@ -361,121 +204,4 @@ export class CatalogueStub {
   private findSet(code: string, version: number) {
     return this.requirementSets.find((s) => s.code === code && s.version === version);
   }
-
-  private createType(body: Schemas["NewType"]) {
-    if (this.findType(body.code)) return problem(409, "Ce code existe déjà");
-    const domain = body.referentDomain ?? this.session.domains[0] ?? "";
-    if (!this.session.domains.includes(domain)) return problem(403, "Accès refusé");
-    const type: MockType = {
-      code: body.code,
-      family: null,
-      ownerDomain: domain,
-      referentDomain: domain,
-      versions: [blankDraft(1, body.definition)],
-      reuses: [],
-    };
-    this.types.push(type);
-    return HttpResponse.json(editorOf(type, type.versions[0] as MockVersion), {
-      status: 201,
-    });
-  }
-
-  private newVersion(code: string) {
-    const type = this.findType(code);
-    const current = type && latest(type);
-    if (!type || !current) return notFound();
-    if (["DRAFT", "SUBMITTED", "IN_REVIEW"].includes(current.status)) {
-      return problem(409, "Un brouillon est déjà en cours");
-    }
-    const draft = blankDraft(current.version + 1, current.definition);
-    type.versions.unshift(draft);
-    return HttpResponse.json(editorOf(type, draft), { status: 201 });
-  }
-
-  private submit(code: string, ifMatch: string | null) {
-    const type = this.findType(code);
-    const draft = type && latest(type);
-    if (!type || !draft) return notFound();
-    if (ifMatch !== etagOf(type, draft)) return problem(412, "Version modifiée entre-temps");
-    const errors = pendingChecksOf(draft.definition);
-    if (errors.length > 0) return problem(422, "Contrôles en échec", errors);
-    draft.status = "IN_REVIEW";
-    draft.submittedBy = this.session.user;
-    draft.revision += 1;
-    return HttpResponse.json(editorOf(type, draft));
-  }
-
-  private findType(code: string): MockType | undefined {
-    return this.types.find((t) => t.code === code);
-  }
-}
-
-function latest(type: MockType): MockVersion {
-  return type.versions[0] as MockVersion;
-}
-
-function label(type: MockType): string | undefined {
-  const labels = latest(type).definition["labels"] as { fr?: string } | undefined;
-  return labels?.fr;
-}
-
-function summary(type: MockType): Schemas["TypeSummary"] {
-  const { version, status, effectiveFrom, submittedBy, reviewedBy } = latest(type);
-  return {
-    code: type.code,
-    label: label(type) ?? null,
-    family: type.family,
-    ownerDomain: type.ownerDomain,
-    referentDomain: type.referentDomain,
-    latest: { version, status, effectiveFrom, submittedBy, reviewedBy },
-  };
-}
-
-function etagOf(type: MockType, version: MockVersion): string {
-  return `"${type.code}-${String(version.version)}-${String(version.revision)}"`;
-}
-
-function editorOf(type: MockType, version: MockVersion): Schemas["Editor"] {
-  return {
-    code: type.code,
-    version: version.version,
-    status: version.status,
-    etag: etagOf(type, version),
-    reviewReason: version.reviewReason,
-    definition: version.definition,
-    pendingChecks: version.status === "DRAFT" ? pendingChecksOf(version.definition) : [],
-  };
-}
-
-function blankDraft(version: number, definition: Definition): MockVersion {
-  return {
-    version,
-    status: "DRAFT",
-    effectiveFrom: null,
-    submittedBy: null,
-    reviewedBy: null,
-    reviewReason: null,
-    definition: structuredClone(definition),
-    revision: 0,
-  };
-}
-
-function notFound() {
-  return problem(404, "Type inconnu");
-}
-
-function problem(status: number, title: string, errors?: { field: string; code: string }[]) {
-  return HttpResponse.json(
-    {
-      type: "about:blank",
-      title,
-      status,
-      correlationId: CORRELATION["X-Correlation-Id"],
-      errors,
-    },
-    {
-      status,
-      headers: { "Content-Type": "application/problem+json", ...CORRELATION },
-    },
-  );
 }

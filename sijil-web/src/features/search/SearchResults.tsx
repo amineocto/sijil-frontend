@@ -10,7 +10,15 @@ import { PartyAvatar } from "@/shared/ui/PartyAvatar";
 import { FOCUS_RING } from "@/shared/ui/focus";
 import { LoadMore } from "@/shared/ui";
 
-type Party = NonNullable<FullTextItem["parties"]>[number];
+type Party = FullTextItem["parties"][number];
+
+function partyId(party: Party): string {
+  return party.id ?? party.externalId;
+}
+
+function typeOf(item: FullTextItem) {
+  return item.documentType ?? item.type;
+}
 
 interface SearchResultsProps {
   text: string;
@@ -54,7 +62,7 @@ export function SearchResults({
       {folders.length > 0 && (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {folders.map((p) => (
-            <li key={`${p.kind}-${p.id}`}>
+            <li key={`${p.kind}-${partyId(p)}`}>
               <FolderShortcut party={p} />
             </li>
           ))}
@@ -89,23 +97,22 @@ export function SearchResults({
 }
 
 function DocumentCell({ item: d }: { item: FullTextItem }) {
+  const type = typeOf(d);
   return (
     <span className="flex items-center gap-3">
       <span
-        data-type-icon={d.documentType.code}
+        data-type-icon={type.code}
         className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700"
       >
-        <TypeIcon code={d.documentType.code} />
+        <TypeIcon code={type.code} />
       </span>
       <span className="flex min-w-0 flex-col">
         {d.source.sijilId ? (
-          <TextLink to={`/documents/${d.source.sijilId}`}>{d.documentType.label}</TextLink>
+          <TextLink to={`/documents/${d.source.sijilId}`}>{type.label}</TextLink>
         ) : (
-          d.documentType.label
+          type.label
         )}
-        {d.version !== undefined && (
-          <span className="text-xs text-gray-600">Version {d.version}</span>
-        )}
+        <span className="text-xs text-gray-600">Version {d.version}</span>
       </span>
     </span>
   );
@@ -126,14 +133,15 @@ function countLabel(count: number, atLeast: boolean): string {
 }
 
 function partyName(party: Party): string {
-  return `${PARTY_TYPE_LABELS[party.kind] ?? party.kind} ${party.id}`;
+  return `${PARTY_TYPE_LABELS[party.kind] ?? party.kind} ${partyId(party)}`;
 }
 
 function matchingParties(items: FullTextItem[], text: string): Party[] {
   const needle = text.trim().toLowerCase();
   const found = new Map<string, Party>();
-  for (const party of items.flatMap((d) => d.parties ?? [])) {
-    if (party.id.toLowerCase() === needle) found.set(`${party.kind}:${party.id}`, party);
+  for (const party of items.flatMap((d) => d.parties)) {
+    const id = partyId(party);
+    if (id.toLowerCase() === needle) found.set(`${party.kind}:${id}`, party);
   }
   return [...found.values()];
 }
@@ -141,7 +149,7 @@ function matchingParties(items: FullTextItem[], text: string): Party[] {
 function FolderShortcut({ party }: { party: Party }) {
   return (
     <Link
-      to={folderPath(party.kind, party.id)}
+      to={folderPath(party.kind, partyId(party))}
       className={`flex items-center gap-3 rounded-xl border border-orange-200 bg-white p-4 shadow-xs transition-all hover:border-orange-400 hover:shadow-md ${FOCUS_RING}`}
     >
       <PartyAvatar type={party.kind} size="md" />
@@ -170,7 +178,7 @@ function StatusTag({ item }: { item: FullTextItem }) {
 }
 
 function HolderFolder({ parties }: { parties: FullTextItem["parties"] }) {
-  const holder = parties?.find((p) => p.role === "HOLDER") ?? parties?.[0];
+  const holder = parties.find((p) => p.role === "HOLDER") ?? parties[0];
   if (!holder) return null;
-  return <TextLink to={folderPath(holder.kind, holder.id)}>{partyName(holder)}</TextLink>;
+  return <TextLink to={folderPath(holder.kind, partyId(holder))}>{partyName(holder)}</TextLink>;
 }

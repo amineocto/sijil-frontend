@@ -23,7 +23,12 @@ import {
 import { formatDate } from "@/shared/labels";
 import { queryKeys } from "@/shared/queryKeys";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
-import { useCatalogueType } from "@/shared/typeQueries";
+import {
+  readTypeVersion,
+  useCatalogueType,
+  type EditableTypeVersion,
+  type TypeSheet,
+} from "@/shared/typeQueries";
 
 export function ReviewPage() {
   const params = useParams();
@@ -31,12 +36,7 @@ export function ReviewPage() {
   const version = Number(params["version"]);
   const reviewed = useQuery({
     queryKey: ["version", code, version],
-    queryFn: () =>
-      call(
-        api.GET("/api/types/{code}/versions/{version}", {
-          params: { path: { code, version } },
-        }),
-      ),
+    queryFn: ({ signal }) => readTypeVersion(code, version, signal),
   });
   const sheet = useCatalogueType(code);
   return (
@@ -54,8 +54,8 @@ export function ReviewPage() {
   );
 }
 
-function Review({ reviewed, sheet }: { reviewed: Schemas["Editor"]; sheet: Schemas["TypeSheet"] }) {
-  const [done, setDone] = useState<Schemas["Editor"]>();
+function Review({ reviewed, sheet }: { reviewed: EditableTypeVersion; sheet: TypeSheet }) {
+  const [done, setDone] = useState<EditableTypeVersion>();
   const previous = sheet.versions.find(
     (v) => v.version < reviewed.version && ["PUBLISHED", "DEPRECATED"].includes(v.status),
   );
@@ -123,8 +123,8 @@ function Decision({
   reviewed,
   onDone,
 }: {
-  reviewed: Schemas["Editor"];
-  onDone: (done: Schemas["Editor"]) => void;
+  reviewed: EditableTypeVersion;
+  onDone: (done: EditableTypeVersion) => void;
 }) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState<UndecidedReview>({
@@ -137,10 +137,10 @@ function Decision({
   const review = useMutation({
     mutationFn: (body: Schemas["Review"]) =>
       call(
-        api.POST("/api/types/{code}/versions/{version}/review", {
+        api.POST("/api/document-types/{code}/versions/{version}/reviews", {
           params: {
             path: { code: reviewed.code, version: reviewed.version },
-            header: { "If-Match": reviewed.etag },
+            header: { "If-Match": reviewed.etag ?? "" },
           },
           body,
         }),
@@ -151,7 +151,7 @@ function Decision({
       void queryClient.invalidateQueries({ queryKey: queryKeys.catalogueType(reviewed.code) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.publishedType(reviewed.code) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.publishedTypes });
-      void queryClient.invalidateQueries({ queryKey: ["reviews"] });
+      void queryClient.invalidateQueries({ queryKey: ["types"] });
     },
   });
   const [confirmingPublication, setConfirmingPublication] = useState(false);

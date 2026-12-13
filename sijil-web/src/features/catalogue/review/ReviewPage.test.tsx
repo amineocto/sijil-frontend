@@ -29,25 +29,30 @@ describe("File de revue", () => {
       label: null,
       family: null,
       ownerDomain: "eer",
-      referentDomain: null,
+      referentDomain: "eer",
       latest: {
         version: 1,
-        status: "IN_REVIEW",
+        status: "IN_REVIEW" as const,
         effectiveFrom: null,
         submittedBy: "u1",
         reviewedBy: null,
       },
     });
+    const statuses: (string | null)[] = [];
     server.use(
-      http.get("/api/reviews", ({ request }) =>
-        new URL(request.url).searchParams.get("cursor") === "p2"
+      http.get("/api/document-types", ({ request }) => {
+        const query = new URL(request.url).searchParams;
+        statuses.push(query.get("status"));
+        return query.get("cursor") === "p2"
           ? HttpResponse.json({
               items: [inReview("SECOND_PAGE")],
-              hasMore: false,
-              nextCursor: null,
+              page: { size: 1, hasMore: false, nextCursor: null },
             })
-          : HttpResponse.json({ items: [inReview("FIRST_PAGE")], hasMore: true, nextCursor: "p2" }),
-      ),
+          : HttpResponse.json({
+              items: [inReview("FIRST_PAGE")],
+              page: { size: 1, hasMore: true, nextCursor: "p2" },
+            });
+      }),
     );
     renderAt("/catalogue/revues");
     expect(await screen.findByRole("link", { name: /FIRST_PAGE/ })).toBeVisible();
@@ -58,6 +63,7 @@ describe("File de revue", () => {
     expect(await screen.findByRole("link", { name: /SECOND_PAGE/ })).toBeVisible();
     expect(screen.getByRole("link", { name: /FIRST_PAGE/ })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Charger plus" })).not.toBeInTheDocument();
+    expect(statuses).toEqual(["IN_REVIEW", "IN_REVIEW"]);
   });
 
   it("liste les versions en revue, sans violation axe", async () => {
@@ -84,7 +90,7 @@ describe("File de revue", () => {
 
   it("signale une panne et propose de réessayer", async () => {
     server.use(
-      http.get("/api/reviews", () =>
+      http.get("/api/document-types", () =>
         HttpResponse.json({ type: "x", title: "Erreur", status: 502 }, { status: 502 }),
       ),
     );

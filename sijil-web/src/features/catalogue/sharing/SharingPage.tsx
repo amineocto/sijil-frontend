@@ -18,6 +18,7 @@ import {
   ToggleButton,
 } from "@/shared/ui";
 import { useDomainLabel } from "@/shared/domains";
+import { allTypes } from "@/shared/typeQueries";
 import { MutationError } from "@/shared/MutationError";
 
 type Sharing = Schemas["TypeSharing"];
@@ -75,9 +76,9 @@ function SharingList({ domain, domainLabel }: { domain: string; domainLabel: str
   });
   const types = useQuery({
     queryKey: ["types", { domain }],
-    queryFn: () => call(api.GET("/api/types", { params: { query: { domain } } })),
+    queryFn: ({ signal }) => allTypes({ domain }, signal),
   });
-  const labels = new Map((types.data?.items ?? []).map((t) => [t.code, t.label]));
+  const labels = new Map((types.data ?? []).map((t) => [t.code, t.label ?? t.code]));
   const nameOf = (s: Sharing) => labels.get(s.typeCode) ?? s.typeCode;
   const query = text.trim().toLowerCase();
   const visible = (s: Sharing) =>

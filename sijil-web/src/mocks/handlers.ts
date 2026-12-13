@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { CatalogueStub } from "@/mocks/catalogue-handlers";
-import { CIN, CONTRIBUTOR, initialDocuments } from "@/mocks/data";
+import { CIN, CONTRIBUTOR, deprecatedFieldsStillRelayed, initialDocuments } from "@/mocks/data";
+import type { Schemas } from "@/shared/api";
 import type { Session } from "@/shared/session";
 import type { DocumentView, Party } from "@/shared/types";
 
@@ -17,13 +18,7 @@ const UPLOAD_CORS = {
   "Access-Control-Allow-Headers": "*",
 };
 
-interface Revision {
-  number: number;
-  metadata: Record<string, unknown>;
-  reason: string | null;
-  author: string;
-  revisedAt: string;
-}
+type Revision = Schemas["MetadataRevision"];
 
 function problem(
   status: number,
@@ -58,17 +53,12 @@ export class SijilStub extends CatalogueStub {
   override handlers() {
     return [
       http.get("/api/session", () => HttpResponse.json(this.session)),
+      http.get("/api/document-types/:code", ({ params }) =>
+        params["code"] === "CIN" ? HttpResponse.json(CIN) : undefined,
+      ),
       ...super.handlers(),
       http.post("/api/completeness-evaluations", async ({ request }) =>
         HttpResponse.json(completeness((await request.json()) as CompletenessRequest)),
-      ),
-      http.get("/api/document-types", () =>
-        HttpResponse.json({
-          items: [{ code: "CIN", label: CIN.definition.labels?.fr, family: "IDENTITY" }],
-        }),
-      ),
-      http.get("/api/document-types/:code", ({ params }) =>
-        params["code"] === "CIN" ? HttpResponse.json(CIN) : problem(404, "Type inconnu."),
       ),
       http.get("/api/documents", ({ request }) => {
         const url = new URL(request.url);
@@ -125,18 +115,7 @@ export class SijilStub extends CatalogueStub {
               d.parties.some((p) => p.id.toLowerCase() === q) ||
               q === "carte",
           )
-          .map((d) => ({
-            id: `v360-${d.id}`,
-            documentType: d.documentTypeRef,
-            parties: d.parties.map((p) => ({ kind: p.kind, id: p.id, role: p.role })),
-            createdAt: d.createdAt,
-            expiresAt: null,
-            lifecycleStatus: d.lifecycleStatus,
-            validityStatus: d.validityStatus,
-            sensitivity: d.sensitivity,
-            version: d.currentVersion,
-            source: { system: "SIJIL", sijilId: d.id },
-          }));
+          .map(searchDocument);
         return HttpResponse.json({
           items,
           page: { size: 20, hasMore: false, total: items.length },
@@ -220,7 +199,12 @@ export class SijilStub extends CatalogueStub {
   }
 
   private visible() {
-    return this.documents.filter((d) => !this.deleted.includes(d.id) && !(d.id in this.pending));
+    return this.documents.filter(
+      (d) =>
+        !this.deleted.includes(d.id) &&
+        !(d.id in this.pending) &&
+        (!d.vip || this.session.vipDomainMember),
+    );
   }
 
   private trash() {
@@ -298,7 +282,7 @@ export class SijilStub extends CatalogueStub {
   }
 
   private create(body: { parties: Party[]; metadata: Record<string, unknown>; vip?: boolean }) {
-    if (body.parties.some((party) => !(party.kind in PARTY_KINDS) || "type" in party)) {
+    if (body.parties.some((p) => !p.kind || !(p.kind in PARTY_KINDS) || "type" in p)) {
       return problem(400, "Partie à nommer par sa nature (kind), sans l'ancien champ type.");
     }
     if (typeof body.metadata["documentNumber"] !== "string") {
@@ -309,6 +293,7 @@ export class SijilStub extends CatalogueStub {
     const id = crypto.randomUUID();
     this.documents.push({
       id,
+      ...deprecatedFieldsStillRelayed("CIN"),
       documentTypeRef: { code: "CIN", label: "Carte d'identité nationale" },
       typeVersion: 2,
       domain: this.session.domains[0] ?? "eer",
@@ -333,43 +318,71 @@ export class SijilStub extends CatalogueStub {
     const d = this.find(id);
     if (!d) return problem(404, "Document inconnu.");
     if (ifMatch !== `"v${String(this.revision(id))}"`) return problem(412, "Révision périmée.");
-    const { metadata, reason, vip } = body as {
-      metadata: Record<string, unknown>;
-      reason: string;
-      vip?: boolean;
-    };
+    const { metadata, reason, vip } = body as Schemas["MetadataRevisionRequest"];
+    const owner = this.session.domains.includes(d.domain);
+    if (!owner && !(vip !== undefined && this.session.vipDomainMember)) {
+      return problem(404, "Document inconnu.");
+    }
     if (vip !== undefined && vip !== d.vip) {
-      if (!this.session.domains.includes(VIP_DOMAIN)) {
+      if (!this.session.vipDomainMember) {
         return problem(403, "Refus.", undefined, "vip-change-forbidden");
       }
-      if (!reason.trim()) {
-        return problem(
-          400,
-          "Motif.",
-          [{ field: "reason", code: "REQUIRED" }],
-          "vip-change-reason-required",
-        );
+      if (!reason?.trim()) {
+        const errors = [{ field: "reason", code: "REQUIRED" }];
+        return problem(400, "Motif.", errors, "vip-change-reason-required");
       }
       d.vip = vip;
     }
     const revisions = this.revisionsOf(d);
-    d.metadata = { ...d.metadata, ...metadata };
-    this.revisions[id] = [
-      ...revisions,
-      {
-        number: revisions.length + 1,
-        metadata: d.metadata,
-        reason,
-        author: this.session.user,
-        revisedAt: new Date().toISOString(),
-      },
-    ];
+    if (owner) {
+      d.metadata = { ...d.metadata, ...metadata };
+      this.revisions[id] = [
+        ...revisions,
+        {
+          number: revisions.length + 1,
+          metadata: d.metadata,
+          reason: reason ?? null,
+          author: this.session.user,
+          revisedAt: new Date().toISOString(),
+        },
+      ];
+    } else if (Object.keys(metadata).length > 0) {
+      return problem(404, "Document inconnu.");
+    }
     return HttpResponse.json({
       documentId: id,
-      metadataRevision: revisions.length + 1,
+      metadataRevision: this.revisionsOf(d).length,
       revision: this.revision(id),
     });
   }
+}
+
+function searchDocument(d: DocumentView): Schemas["SearchDocument"] {
+  const deprecatedStatusStillRelayed = { status: d.validityStatus };
+  return {
+    ...deprecatedStatusStillRelayed,
+    id: `v360-${d.id}`,
+    type: d.documentTypeRef,
+    documentType: d.documentTypeRef,
+    title: d.documentTypeRef.label,
+    level: "CUSTOMER",
+    parties: d.parties.map((p) => ({
+      kind: p.kind === "PERSON" || p.kind === "ACCOUNT" ? p.kind : "CUSTOMER",
+      externalId: p.id,
+      id: p.id,
+      role: p.role,
+    })),
+    createdAt: d.createdAt,
+    expiresAt: null,
+    lifecycleStatus: d.lifecycleStatus,
+    validityStatus: d.validityStatus,
+    sensitivity: d.sensitivity,
+    content: { mediaType: d.content.mediaType, size: d.content.size },
+    source: { system: "SIJIL", sijilId: d.id },
+    version: d.currentVersion,
+    links: { content: `/api/documents/${d.id}/preview` },
+    vip: d.vip,
+  };
 }
 
 function asDeleted(d: DocumentView): DocumentView {
@@ -408,7 +421,7 @@ function completeness(request: CompletenessRequest): CompletenessResult {
               id: "doc-cin-1",
               type: "CIN",
               source: "FILENET",
-              status: "VALID",
+              status: "VALID" as const,
               createdAt: "2025-03-12T03:41:00Z",
               expiresAt: "2031-03-10",
             },

@@ -126,7 +126,7 @@ function Editor({
   const publish = useMutation({
     mutationFn: (s: RequirementSet) =>
       call(
-        api.POST("/api/requirement-sets/{code}/versions/{version}/publication", {
+        api.POST("/api/requirement-sets/{code}/versions/{version}/publications", {
           params: {
             path: { code: s.code, version: s.version },
             header: { "If-Match": s.etag ?? "" },

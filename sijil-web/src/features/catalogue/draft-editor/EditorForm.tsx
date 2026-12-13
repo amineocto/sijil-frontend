@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useSearchParams } from "react-router";
-import { api, call, isApiError, type Schemas } from "@/shared/api";
+import { api, call, isApiError } from "@/shared/api";
+import { readTypeVersion, type EditableTypeVersion } from "@/shared/typeQueries";
 import { errorLabel, STATUS_LABELS } from "@/features/catalogue/shared/labels";
 import {
   editorResolver,
@@ -37,7 +38,7 @@ import {
 const CHANGED_ELSEWHERE =
   "Le brouillon a été modifié entre-temps : reprenez la dernière version, votre saisie est gardée.";
 
-export function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
+export function EditorForm({ initial }: { initial: EditableTypeVersion }) {
   const queryClient = useQueryClient();
   const [etag, setEtag] = useState(initial.etag);
   const [unplaced, setUnplaced] = useState<string[]>([]);
@@ -57,8 +58,11 @@ export function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
   const save = useMutation({
     mutationFn: (values: EditorValues) =>
       call(
-        api.PUT("/api/types/{code}/editor", {
-          params: { path: { code: initial.code }, header: { "If-Match": etag } },
+        api.PUT("/api/document-types/{code}/versions/{version}", {
+          params: {
+            path: { code: initial.code, version: initial.version },
+            header: { "If-Match": etag ?? "" },
+          },
           body: { definition: toDefinition(values) },
         }),
       ),
@@ -68,7 +72,7 @@ export function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
       parts.setProblems({});
       form.reset(values);
       parts.saved();
-      queryClient.setQueryData(["editor", initial.code], saved);
+      queryClient.setQueryData(queryKeys.draft(initial.code), saved);
       void queryClient.invalidateQueries({ queryKey: queryKeys.catalogueType(initial.code) });
     },
     onError: (error) => {
@@ -79,8 +83,7 @@ export function EditorForm({ initial }: { initial: Schemas["Editor"] }) {
     },
   });
   const latest = useMutation({
-    mutationFn: () =>
-      call(api.GET("/api/types/{code}/editor", { params: { path: { code: initial.code } } })),
+    mutationFn: () => readTypeVersion(initial.code, initial.version),
     onSuccess: (fresh) => {
       setEtag(fresh.etag);
       save.reset();
