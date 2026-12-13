@@ -65,7 +65,7 @@ export interface paths {
         /** Écran « Recherche » (documents Sijil) */
         get: operations["searchDocuments"];
         put?: never;
-        /** Finaliser un dépôt (session dont le fichier a été envoyé, parties, métadonnées) */
+        /** Finaliser un dépôt (session dont le fichier a été envoyé, parties, métadonnées, `vip` facultatif) */
         post: operations["createDocument"];
         delete?: never;
         options?: never;
@@ -97,7 +97,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Écran « Fiche document » ; ETag repris de `sijil-api` */
+        /** Écran « Fiche document » ; ETag repris de `sijil-api` ; `vip` toujours rendu (2.10.0) */
         get: operations["getDocument"];
         put?: never;
         post?: never;
@@ -312,8 +312,8 @@ export interface paths {
         /**
          * Nouvelle révision des métadonnées (AUD-20261128-API-06)
          * @description Relais de `POST /v1/documents/{id}/metadata-revisions` de `sijil-api`. Corps
-         *     `{metadata, reason}` : `metadata` porte les changements (JSON Merge Patch, `null` retire un
-         *     champ), `reason` est facultatif. Réponse `{documentId, metadataRevision, revision}` et
+         *     `{metadata, reason, vip}` : `metadata` porte les changements (JSON Merge Patch, `null` retire un
+         *     champ), `reason` est facultatif, sauf pour changer `vip` (domaine VIP seulement). Réponse `{documentId, metadataRevision, revision}` et
          *     l'`ETag` du document. Les erreurs de validation (422) sont rendues champ par champ.
          */
         post: operations["createMetadataRevision"];
@@ -1109,7 +1109,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Page de documents */
+            /** @description Page de documents (`DocumentPage` de `sijil-api`, `vip` sur chaque document) */
             200: {
                 headers: {
                     [name: string]: unknown;
