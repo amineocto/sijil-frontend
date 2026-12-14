@@ -117,11 +117,18 @@ describe("code partagé", () => {
   it("relaie finalité et motif en en-têtes, sans valeur vide", () => {
     expect(accessHeaders({})).toEqual({});
     expect(accessHeaders({ purpose: " Contrôle ", breakGlassReason: "  " })).toEqual({
-      "X-Access-Purpose": "Contrôle",
+      "X-Access-Purpose": "Contr%C3%B4le",
     });
     expect(accessHeaders({ breakGlassReason: "Litige" })).toEqual({
       "X-Break-Glass-Reason": "Litige",
     });
+  });
+
+  it("encode finalité et motif en UTF-8, pour tout texte saisi", () => {
+    const headers = accessHeaders({ purpose: "مراجعة – 12 €", breakGlassReason: "Litige’s" });
+    expect(() => new Headers(headers)).not.toThrow();
+    expect(decodeURIComponent(headers["X-Access-Purpose"] ?? "")).toBe("مراجعة – 12 €");
+    expect(decodeURIComponent(headers["X-Break-Glass-Reason"] ?? "")).toBe("Litige’s");
   });
 
   it("génère les champs depuis le schéma et type les valeurs", () => {

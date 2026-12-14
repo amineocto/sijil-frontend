@@ -30,18 +30,20 @@ export const SOON_DAYS = 30;
 export type Validity =
   | { state: "VALID"; until: string }
   | { state: "SOON"; until: string; days: number }
-  | { state: "EXPIRED"; until: string }
+  | { state: "EXPIRED"; until?: string }
+  | { state: "REJECTED" }
   | { state: "NO_END_DATE" };
 
 export function validity(document: DocumentView, today: Date): Validity {
-  const raw = document.metadata["expirationDate"];
-  if (typeof raw !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { state: "NO_END_DATE" };
-  const until = new Date(`${raw}T00:00:00Z`);
+  if (document.validityStatus === "REJECTED") return { state: "REJECTED" };
+  const until = document.expiresAt;
+  if (!until)
+    return document.validityStatus === "EXPIRED" ? { state: "EXPIRED" } : { state: "NO_END_DATE" };
   const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
-  const days = Math.round((until.getTime() - start) / 86_400_000);
-  if (days < 0) return { state: "EXPIRED", until: raw };
-  if (days < SOON_DAYS) return { state: "SOON", until: raw, days };
-  return { state: "VALID", until: raw };
+  const days = Math.round((new Date(`${until}T00:00:00Z`).getTime() - start) / 86_400_000);
+  if (document.validityStatus === "EXPIRED" || days < 0) return { state: "EXPIRED", until };
+  if (days < SOON_DAYS) return { state: "SOON", until, days };
+  return { state: "VALID", until };
 }
 
 export function familyLabel(family: string): string {

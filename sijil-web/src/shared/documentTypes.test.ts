@@ -1,28 +1,44 @@
 import { document } from "@/mocks/data";
+import type { DocumentView } from "@/shared/types";
 import { groupByFamily, typeLabel, validity } from "@/shared/documentTypes";
 import { folderPath, partyTypeOf } from "@/shared/paths";
 
 const TODAY = new Date("2026-11-24T10:00:00Z");
-const expiring = (date: string) => document("d", "eer", "STANDARD", { expirationDate: date });
+function due(
+  expiresAt: string | undefined,
+  validityStatus: DocumentView["validityStatus"] = "VALID",
+): DocumentView {
+  const base = {
+    ...document("d", "eer", "STANDARD", {}),
+    metadata: { expirationDate: "2099-01-01" },
+    validityStatus,
+  };
+  return expiresAt ? { ...base, expiresAt } : base;
+}
 
 describe("Dossier : règles d'affichage", () => {
-  it("lit la validité dans la date d'expiration, avec un seuil d'alerte à 30 jours", () => {
-    expect(validity(expiring("2031-03-14"), TODAY)).toEqual({
-      state: "VALID",
-      until: "2031-03-14",
-    });
-    expect(validity(expiring("2026-12-15"), TODAY)).toEqual({
+  it("lit l'échéance calculée par sijil-api, avec un seuil d'alerte à 30 jours", () => {
+    expect(validity(due("2031-03-14"), TODAY)).toEqual({ state: "VALID", until: "2031-03-14" });
+    expect(validity(due("2026-12-15"), TODAY)).toEqual({
       state: "SOON",
       until: "2026-12-15",
       days: 21,
     });
-    expect(validity(expiring("2026-11-24"), TODAY).state).toBe("SOON");
-    expect(validity(expiring("2026-11-23"), TODAY)).toEqual({
+    expect(validity(due("2026-11-24"), TODAY).state).toBe("SOON");
+    expect(validity(due("2026-11-23"), TODAY)).toEqual({ state: "EXPIRED", until: "2026-11-23" });
+  });
+
+  it("ne lit jamais la date dans les métadonnées : sans échéance du serveur, pas d'échéance", () => {
+    expect(validity(due(undefined), TODAY).state).toBe("NO_END_DATE");
+  });
+
+  it("fait primer l'état rendu par le serveur", () => {
+    expect(validity(due("2031-03-14", "EXPIRED"), TODAY)).toEqual({
       state: "EXPIRED",
-      until: "2026-11-23",
+      until: "2031-03-14",
     });
-    expect(validity(document("d", "eer", "STANDARD", {}), TODAY).state).toBe("NO_END_DATE");
-    expect(validity(expiring("14/03/2031"), TODAY).state).toBe("NO_END_DATE");
+    expect(validity(due(undefined, "EXPIRED"), TODAY)).toEqual({ state: "EXPIRED" });
+    expect(validity(due("2031-03-14", "REJECTED"), TODAY)).toEqual({ state: "REJECTED" });
   });
 
   it("groupe par famille dans l'ordre du catalogue, inconnues et sans famille à la fin", () => {

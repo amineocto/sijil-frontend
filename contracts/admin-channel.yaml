@@ -1,8 +1,11 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 4.0.0
+  version: 4.1.0
   description: |
+    4.1.0 : `Document.expiresAt` relayé de `sijil-api` (1.1.0), et `validityStatus` à `EXPIRED`
+    une fois l'échéance passée (AUD-20261214-F2). `X-Access-Purpose` et `X-Break-Glass-Reason`
+    portent un texte UTF-8 encodé en pourcentage (AUD-20261214-F1).
     4.0.0 (version majeure, ADR 0059) : les documents relayés de `sijil-api` (1.0.0) et de
     `vision360-api` (3.0.0) ne parlent plus que le vocabulaire commun ; ce qui était déprécié est
     retiré.
@@ -1119,15 +1122,19 @@ components:
     AccessPurpose:
       name: X-Access-Purpose
       in: header
-      description: Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée.
-      schema: { type: string, maxLength: 255 }
+      description: |
+        Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
+        telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+        une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+      schema: { type: string, maxLength: 2295 }
     BreakGlassReason:
       name: X-Break-Glass-Reason
       in: header
       description: |
         Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-        rôle `sijil-break-glass` (403 sinon, ADR 0011).
-      schema: { type: string, maxLength: 255 }
+        rôle `sijil-break-glass` (403 sinon, ADR 0011). Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+        une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+      schema: { type: string, maxLength: 2295 }
   responses:
     Problem:
       description: Erreur (Problem Details)
@@ -1580,7 +1587,7 @@ components:
         typeVersion: { type: integer, minimum: 1 }
         version: { const: 1 }
     Document:
-      description: Document de `sijil-api.yaml` (0.9.0), `vip` toujours rendu.
+      description: Document de `sijil-api.yaml` (1.1.0), `vip` toujours rendu.
       type: object
       required: [id, documentType, typeVersion, domain, lifecycleStatus, validityStatus, sensitivity, currentVersion, createdAt, parties, metadata, content, vip]
       additionalProperties: false
@@ -1597,6 +1604,10 @@ components:
         domain: { type: string }
         lifecycleStatus: { enum: [ACTIVE, DELETED] }
         validityStatus: { enum: [VALID, EXPIRED, TO_VERIFY, REJECTED] }
+        expiresAt:
+          description: Échéance calculée par `sijil-api` selon la règle de validité du type (4.1.0) ; absente sans échéance.
+          type: string
+          format: date
         sensitivity: { enum: [STANDARD, SENSITIVE, RESTRICTED] }
         currentVersion: { type: integer, minimum: 1 }
         createdAt: { type: string, format: date-time }

@@ -160,7 +160,7 @@ describe("Dossier client", () => {
     let purpose: string | null = null;
     server.use(
       http.get("/api/documents/:id", ({ request }) => {
-        purpose = request.headers.get("X-Access-Purpose");
+        purpose = decodeURIComponent(request.headers.get("X-Access-Purpose") ?? "");
         return undefined;
       }),
     );

@@ -222,12 +222,13 @@ const VALIDITY: Record<Validity["state"], { variant: TagVariant; text: (v: Valid
       variant: "warning",
       text: (v) => (v.state === "SOON" ? `Expire dans ${String(v.days)} j` : ""),
     },
-    EXPIRED: { variant: "danger", text: (v) => `Expirée le ${until(v)}` },
+    EXPIRED: { variant: "danger", text: (v) => (until(v) ? `Expirée le ${until(v)}` : "Expirée") },
+    REJECTED: { variant: "danger", text: () => "Rejetée" },
     NO_END_DATE: { variant: "default", text: () => "Sans échéance" },
   };
 
 function until(v: Validity): string {
-  return "until" in v ? formatDate(v.until) : "";
+  return "until" in v && v.until ? formatDate(v.until) : "";
 }
 
 function ValidityTag({ validity: v }: { validity: Validity }) {

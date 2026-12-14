@@ -80,6 +80,7 @@ export function document(
     domain,
     lifecycleStatus: "ACTIVE",
     validityStatus: "VALID",
+    ...dueDate(metadata),
     sensitivity,
     currentVersion: 1,
     createdAt: "2026-11-12T09:30:00Z",
@@ -88,4 +89,9 @@ export function document(
     content: { mediaType: "application/pdf", size: 48_213, sha256: "0".repeat(64) },
     vip: false,
   };
+}
+
+export function dueDate(metadata: Record<string, unknown>): { expiresAt?: string } {
+  const value = metadata["expirationDate"];
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? { expiresAt: value } : {};
 }

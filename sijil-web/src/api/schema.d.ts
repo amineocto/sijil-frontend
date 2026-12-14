@@ -932,7 +932,7 @@ export interface components {
             /** @constant */
             version: 1;
         };
-        /** @description Document de `sijil-api.yaml` (0.9.0), `vip` toujours rendu. */
+        /** @description Document de `sijil-api.yaml` (1.1.0), `vip` toujours rendu. */
         Document: {
             /** Format: uuid */
             id: string;
@@ -946,6 +946,11 @@ export interface components {
             lifecycleStatus: "ACTIVE" | "DELETED";
             /** @enum {unknown} */
             validityStatus: "VALID" | "EXPIRED" | "TO_VERIFY" | "REJECTED";
+            /**
+             * Format: date
+             * @description Échéance calculée par `sijil-api` selon la règle de validité du type (4.1.0) ; absente sans échéance.
+             */
+            expiresAt?: string;
             /** @enum {unknown} */
             sensitivity: "STANDARD" | "SENSITIVE" | "RESTRICTED";
             currentVersion: number;
@@ -1191,11 +1196,16 @@ export interface components {
         Version: number;
         /** @description Clé de rejeu d'une même intention, tirée par l'écran ; obligatoire, le BFF n'en invente jamais (04-conventions-api, AUD-20261120-240, AUD-20261120-345). */
         RequiredIdempotencyKey: string;
-        /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
+        /**
+         * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
+         *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+         *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+         */
         AccessPurpose: string;
         /**
          * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-         *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
+         *     rôle `sijil-break-glass` (403 sinon, ADR 0011). Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+         *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
          */
         BreakGlassReason: string;
     };
@@ -1649,11 +1659,16 @@ export interface operations {
                 cursor?: string;
             };
             header?: {
-                /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
+                /**
+                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
+                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
                  * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011). Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
             };
@@ -1748,11 +1763,16 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
+                /**
+                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
+                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
                  * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011). Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
             };
@@ -1945,11 +1965,16 @@ export interface operations {
                 version?: number;
             };
             header?: {
-                /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
+                /**
+                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
+                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
                  * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011). Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
                 /** @description Une seule plage d'octets (bytes=a-b), relayée au stockage ; toute autre forme est ignorée. */
@@ -2039,7 +2064,11 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
+                /**
+                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
+                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
             };
             path: {
@@ -2068,11 +2097,16 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
+                /**
+                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
+                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
                  * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011). Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
             };
@@ -2141,11 +2175,16 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
+                /**
+                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
+                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
                  * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011). Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
             };
@@ -2216,11 +2255,16 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée. */
+                /**
+                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
+                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
                  * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
-                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011).
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011). Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
                  */
                 "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
             };

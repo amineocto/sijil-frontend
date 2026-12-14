@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { CatalogueStub } from "@/mocks/catalogue-handlers";
-import { CIN, CONTRIBUTOR, initialDocuments } from "@/mocks/data";
+import { CIN, CONTRIBUTOR, dueDate, initialDocuments } from "@/mocks/data";
 import type { Schemas } from "@/shared/api";
 import type { Session } from "@/shared/session";
 import type { DocumentView, Party } from "@/shared/types";
@@ -298,6 +298,7 @@ export class SijilStub extends CatalogueStub {
       domain: this.session.domains[0] ?? "eer",
       lifecycleStatus: "ACTIVE",
       validityStatus: "VALID",
+      ...dueDate(body.metadata),
       sensitivity: "SENSITIVE",
       currentVersion: 1,
       createdAt: new Date().toISOString(),
