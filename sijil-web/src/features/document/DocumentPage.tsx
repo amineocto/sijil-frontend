@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { LoadingState } from "@/shared/ui/states";
+import { usePublishedType } from "@/shared/typeQueries";
 import { AccessFields, accessProblem } from "@/shared/AccessFields";
 import { accessHeaders, type Access } from "@/shared/access";
 import { api, callWithETag, isApiError } from "@/shared/api";
@@ -175,18 +176,16 @@ function Sheet({
   const body = (
     <>
       {document.verification && (
-        <Notice tone="warning" title="Type à vérifier" role="status">
-          {document.verification.detectedType
-            ? `Les traitements ont détecté un document de type ${document.verification.detectedType}, et non ${document.documentType.code}.`
-            : `Les traitements n'ont reconnu aucun type de document dans ce contenu : rien ne confirme qu'il s'agit d'un document de type ${document.documentType.code}.`}{" "}
-          Le parcours doit vérifier le type, et le corriger s&apos;il le faut.
-        </Notice>
+        <VerificationNotice
+          declared={document.documentType.label}
+          detected={document.verification.detectedType}
+        />
       )}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <Panel className="min-w-0 self-start">
           <Tabs
             label="Contenu du document"
-            keepMounted
+            keepVisited
             tabs={[
               {
                 id: "apercu",
@@ -210,7 +209,7 @@ function Sheet({
                     <Th scope="row" className="w-2/5 bg-white font-medium text-gray-600">
                       {metadataLabel(name)}
                     </Th>
-                    <Td>{displayValue(value)}</Td>
+                    <Td>{displayValue(value, name)}</Td>
                   </tr>
                 ))}
               </tbody>
@@ -262,4 +261,32 @@ function Sheet({
       {body}
     </div>
   );
+}
+
+function VerificationNotice({
+  declared,
+  detected,
+}: {
+  declared: string;
+  detected?: string | undefined;
+}) {
+  return (
+    <Notice tone="warning" title="Type à vérifier" role="status">
+      {detected ? (
+        <DetectedType code={detected} declared={declared} />
+      ) : (
+        `Les traitements n'ont reconnu aucun type de document dans ce contenu : rien ne confirme qu'il s'agit d'un document de type « ${declared} ».`
+      )}{" "}
+      Le parcours doit vérifier le type, et le corriger s&apos;il le faut.
+    </Notice>
+  );
+}
+
+function DetectedType({ code, declared }: { code: string; declared: string }) {
+  const definition = usePublishedType(code).data?.definition as
+    { labels?: { fr?: string } } | undefined;
+  const detected = definition?.labels?.fr;
+  return detected
+    ? `Les traitements ont détecté un document de type « ${detected} », et non « ${declared} ».`
+    : `Les traitements ont détecté un autre type de document que « ${declared} ».`;
 }

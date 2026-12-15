@@ -5,6 +5,8 @@ import { ErrorState } from "@/shared/ui/states";
 import { api, call, isApiError, type Schemas } from "@/shared/api";
 import { STATUS_LABELS } from "@/features/catalogue/shared/labels";
 import { Page } from "@/shared/ui/page";
+import { useDomainLabel } from "@/shared/domains";
+import { typeName } from "@/features/catalogue/shared/typeName";
 import { QueryState } from "@/shared/QueryState";
 import { ChangesTable } from "@/features/catalogue/type-sheet/ChangesTable";
 import { DefinitionView } from "@/features/catalogue/draft-editor/DefinitionView";
@@ -41,7 +43,7 @@ export function ReviewPage() {
   const sheet = useCatalogueType(code);
   return (
     <Page
-      title={`Revue du type ${code}, version ${String(version)}`}
+      title={`Revue du type ${reviewed.data ? typeName(reviewed.data.definition, code) : code}, version ${String(version)}`}
       subtitle="Différences avec la version publiée, puis votre décision."
       width="wide"
     >
@@ -56,13 +58,14 @@ export function ReviewPage() {
 
 function Review({ reviewed, sheet }: { reviewed: EditableTypeVersion; sheet: TypeSheet }) {
   const [done, setDone] = useState<EditableTypeVersion>();
+  const domainLabel = useDomainLabel();
   const previous = sheet.versions.find(
     (v) => v.version < reviewed.version && ["PUBLISHED", "DEPRECATED"].includes(v.status),
   );
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm text-gray-900">
-        Parcours propriétaire : <strong>{sheet.ownerDomain}</strong> — soumise par{" "}
+        Parcours propriétaire : <strong>{domainLabel(sheet.ownerDomain)}</strong> — soumise par{" "}
         {sheet.versions.find((v) => v.version === reviewed.version)?.submittedBy ?? "—"}
       </p>
       <Changes
@@ -254,7 +257,7 @@ function Decision({
         </div>
         {confirmingPublication && (
           <ConfirmDialog
-            title={`Publier la version ${String(reviewed.version)} du type ${reviewed.code} ?`}
+            title={`Publier la version ${String(reviewed.version)} du type ${typeName(reviewed.definition, reviewed.code)} ?`}
             confirmLabel="Publier la version"
             pending={review.isPending}
             onCancel={() => {

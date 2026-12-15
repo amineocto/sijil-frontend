@@ -29,12 +29,14 @@ export function Tabs({
   tabs,
   label,
   keepMounted = false,
+  keepVisited = false,
   selected: chosen,
   onSelect,
 }: {
   tabs: Tab[];
   label: string;
   keepMounted?: boolean;
+  keepVisited?: boolean;
   selected?: string;
   onSelect?: (id: string) => void;
 }) {
@@ -43,7 +45,11 @@ export function Tabs({
   const setSelected = onSelect ?? setOwn;
   const prefix = useId();
   const buttons = useRef(new Map<string, HTMLButtonElement>());
-  const mounted = (id: string) => keepMounted || id === selected;
+  const [visited, setVisited] = useState(() => new Set(selected ? [selected] : []));
+  if (keepVisited && selected && !visited.has(selected))
+    setVisited(new Set([...visited, selected]));
+  const mounted = (id: string) =>
+    keepMounted || id === selected || (keepVisited && visited.has(id));
   const move = (event: KeyboardEvent, index: number) => {
     const step = STEP[event.key];
     const target = step ? tabs[step(index, tabs.length)] : undefined;

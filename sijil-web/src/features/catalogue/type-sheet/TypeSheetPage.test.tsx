@@ -45,7 +45,7 @@ describe("Fiche d'un type", () => {
 
     await user.click(await screen.findByRole("button", { name: "Nouvelle version" }));
 
-    await screen.findByRole("heading", { name: "Brouillon du type LOAN_OFFER" });
+    await screen.findByRole("heading", { name: "Brouillon du type « Offre de prêt »" });
     expect(router.state.location.pathname).toBe("/catalogue/types/LOAN_OFFER/brouillon");
     expect(stub.types.find((t) => t.code === "LOAN_OFFER")?.versions).toHaveLength(2);
   });

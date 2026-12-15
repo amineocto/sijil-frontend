@@ -112,6 +112,11 @@ describe("Revue d'une version", () => {
     const { container } = renderAt(REVIEW);
 
     const table = await screen.findByRole("table", { name: "Champs modifiés" });
+    expect(
+      screen.getByRole("heading", { name: "Revue du type « Attestation de salaire », version 2" }),
+    ).toBeVisible();
+    expect(await screen.findByText("Crédit immobilier")).toBeVisible();
+    expect(screen.queryByText(/SALARY_CERTIFICATE|home-loan/)).not.toBeInTheDocument();
     const changed = within(table).getByText("Taille maximale (Mo)").closest("tr") as HTMLElement;
     expect(changed).toHaveTextContent("10");
     expect(changed).toHaveTextContent("5");
@@ -125,7 +130,7 @@ describe("Revue d'une version", () => {
     await user.click(screen.getByRole("radio", { name: "Approuver et publier" }));
     await user.click(screen.getByRole("button", { name: "Approuver et publier" }));
     const confirmation = screen.getByRole("alertdialog", {
-      name: "Publier la version 2 du type SALARY_CERTIFICATE ?",
+      name: "Publier la version 2 du type « Attestation de salaire » ?",
     });
     expect(confirmation).toHaveTextContent("Une version publiée ne se modifie plus");
 

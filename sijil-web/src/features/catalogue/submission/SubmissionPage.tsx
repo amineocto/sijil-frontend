@@ -11,12 +11,13 @@ import { Button, Notice, Panel, TextLink } from "@/shared/ui";
 import { NoDraft } from "@/features/catalogue/shared/NoDraft";
 import { queryKeys } from "@/shared/queryKeys";
 
+import { typeName } from "@/features/catalogue/shared/typeName";
 export function SubmissionPage() {
   const code = useParams()["code"] ?? "";
   const editor = useDraft(code);
   return (
     <Page
-      title={`Soumission du type ${code}`}
+      title={`Soumission du type ${editor.data ? typeName(editor.data.definition, code) : code}`}
       subtitle="Contrôles automatiques de la version, puis envoi en revue : personne ne publie seul son propre travail."
       width="wide"
     >

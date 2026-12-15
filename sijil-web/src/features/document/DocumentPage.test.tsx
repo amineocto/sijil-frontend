@@ -59,6 +59,43 @@ describe("Fiche document", () => {
     expect(screen.getByText("Carte d'identité nationale, version 2 du type")).toBeInTheDocument();
   });
 
+  it("nomme le type détecté par son libellé", async () => {
+    server.use(
+      http.get("/api/document-types/PASSPORT", () =>
+        HttpResponse.json({
+          code: "PASSPORT",
+          version: 1,
+          definition: { labels: { fr: "Passeport" } },
+        }),
+      ),
+    );
+    renderAt(OWN);
+
+    await screen.findByText("Type à vérifier");
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "un document de type « Passeport », et non « Carte d'identité nationale »",
+      );
+    });
+  });
+
+  it("ne lit l'historique, motif compris, qu'à l'ouverture de son onglet", async () => {
+    const asked: string[] = [];
+    server.events.on("request:start", ({ request }) => {
+      asked.push(new URL(request.url).pathname);
+    });
+    const user = userEvent.setup();
+    renderAt(OWN);
+
+    await screen.findByRole("table", { name: "Métadonnées" });
+    const history = /\/(versions|metadata-revisions|usages)$/;
+    expect(asked.filter((path) => history.test(path))).toEqual([]);
+    await user.click(screen.getByRole("tab", { name: "Versions et historique" }));
+    await screen.findByRole("table", { name: "Versions" });
+    expect(asked.filter((path) => history.test(path))).toHaveLength(3);
+    server.events.removeAllListeners();
+  });
+
   it("sépare la suppression des autres actions", async () => {
     renderAt(OWN);
     const edits = await screen.findByRole("group", { name: "Modifier le document" });
@@ -77,7 +114,10 @@ describe("Fiche document", () => {
     expect(
       await screen.findByTitle("Aperçu du document Carte d'identité nationale"),
     ).toHaveAttribute("src", "blob:apercu");
-    expect(screen.getByRole("status")).toHaveTextContent("PASSPORT");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "un autre type de document que « Carte d'identité nationale »",
+    );
+    expect(screen.getByRole("status")).not.toHaveTextContent(/PASSPORT|\bCIN\b/);
     expect(await seriousViolations(container)).toEqual([]);
 
     await user.click(screen.getByRole("tab", { name: "Versions et historique" }));

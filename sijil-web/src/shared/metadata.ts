@@ -84,10 +84,20 @@ export function humanize(name: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})(T[\d:.]+(Z|[+-]\d{2}:\d{2})?)?$/;
+const COUNTRY_FIELD = /country|nationality/i;
+const COUNTRIES = new Intl.DisplayNames(["fr"], { type: "region", fallback: "none" });
 
-export function displayValue(value: unknown): string {
+export function displayValue(value: unknown, name = ""): string {
+  if (typeof value === "boolean") return value ? "Oui" : "Non";
+  if (Array.isArray(value)) return value.map((item) => displayValue(item)).join(", ");
+  if (value !== null && typeof value === "object")
+    return Object.entries(value)
+      .map(([key, item]) => `${humanize(key)} : ${displayValue(item, key)}`)
+      .join(" · ");
   const text = formatValue(value);
   const date = ISO_DATE.exec(text);
-  return date ? `${date[3] ?? ""}/${date[2] ?? ""}/${date[1] ?? ""}` : text;
+  if (date) return `${date[3] ?? ""}/${date[2] ?? ""}/${date[1] ?? ""}`;
+  if (COUNTRY_FIELD.test(name) && /^[A-Z]{2}$/.test(text)) return COUNTRIES.of(text) ?? text;
+  return text;
 }
