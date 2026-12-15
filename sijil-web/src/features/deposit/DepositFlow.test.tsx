@@ -160,3 +160,130 @@ describe("Dépôt en lot : refus, clavier et sortie", () => {
     expect(stub.documents.at(-1)?.vip).toBe(true);
   });
 });
+
+describe("Dépôt en lot : corrections de la relecture", () => {
+  it("fige les pièces d'un passage : une pièce en attente ne se modifie plus", async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let puts = 0;
+    server.use(
+      http.put(UPLOAD_URL, async () => {
+        puts++;
+        if (puts === 1) await gate;
+        return new HttpResponse(null, { status: 200, headers: UPLOAD_CORS });
+      }),
+    );
+    renderAt(FROM_FOLDER);
+    const user = userEvent.setup();
+    await addPieces(user, pdf("cin.pdf"), pdf("rib.pdf"));
+    await fillCin(user, "EE123456");
+    await user.click(pieceRow("rib.pdf"));
+    await fillCin(user, "EE654321");
+    await user.click(screen.getByRole("button", { name: "Déposer les 2 pièces prêtes" }));
+    await waitFor(() => {
+      expect(puts).toBe(1);
+    });
+
+    expect(pieceRow("rib.pdf", "Envoi")).toBeVisible();
+    expect(screen.getByRole("textbox", { name: /Numéro/ })).toBeDisabled();
+    release();
+    expect(await findPieceRow("rib.pdf", "Déposée")).toBeVisible();
+  });
+
+  it("garde le titulaire du lot une fois une pièce déposée", async () => {
+    renderAt("/depot");
+    const user = userEvent.setup();
+    await addPieces(user, pdf("cin.pdf"), pdf("rib.pdf"));
+    await fillCin(user, "EE123456");
+    await user.type(screen.getByRole("textbox", { name: /Identifiant du titulaire/ }), "CLI-1");
+    await user.click(screen.getByRole("button", { name: "Déposer la pièce prête" }));
+    expect(await findPieceRow("cin.pdf", "Déposée")).toBeVisible();
+
+    expect(screen.queryByRole("textbox", { name: /Identifiant du titulaire/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Déposer pour un autre titulaire" })).toBeNull();
+    expect(screen.getByRole("heading", { name: /^Client CLI-1 · Parcours/ })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Nouveau dépôt" })).toBeVisible();
+  });
+
+  it("rouvre une nouvelle session d'envoi après tout échec du dépôt", async () => {
+    const sessionKeys: (string | null)[] = [];
+    let posts = 0;
+    server.use(
+      http.post("/api/upload-sessions", ({ request }) => {
+        sessionKeys.push(request.headers.get("Idempotency-Key"));
+        return undefined;
+      }),
+      http.post("/api/documents", () => {
+        posts++;
+        return posts === 1
+          ? HttpResponse.json(
+              { title: "Indisponible", status: 503 },
+              { status: 503, headers: { "Content-Type": "application/problem+json" } },
+            )
+          : undefined;
+      }),
+    );
+    renderAt(FROM_FOLDER);
+    const user = userEvent.setup();
+    await addPieces(user, pdf("cin.pdf"));
+    await fillCin(user, "EE123456");
+    await user.click(screen.getByRole("button", { name: "Déposer la pièce prête" }));
+    expect(await findPieceRow("cin.pdf", "Refusée")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Renvoyer ce fichier" }));
+
+    expect(await findPieceRow("cin.pdf", "Déposée")).toBeVisible();
+    expect(sessionKeys).toHaveLength(2);
+    expect(sessionKeys[0]).not.toBe(sessionKeys[1]);
+  });
+
+  it("montre un refus du serveur sur le titulaire dans le bandeau, et le lève quand il change", async () => {
+    let posts = 0;
+    server.use(
+      http.post("/api/documents", () => {
+        posts++;
+        return posts === 1 ? refusal([{ field: "parties", code: "UNKNOWN" }]) : undefined;
+      }),
+    );
+    renderAt(FROM_FOLDER);
+    const user = userEvent.setup();
+    await addPieces(user, pdf("cin.pdf"), pdf("rib.pdf"));
+    await fillCin(user, "EE123456");
+    await user.click(pieceRow("rib.pdf"));
+    await fillCin(user, "EE654321");
+    await user.click(screen.getByRole("button", { name: "Déposer les 2 pièces prêtes" }));
+
+    const holder = await screen.findByRole("textbox", { name: /Identifiant du titulaire/ });
+    expect(holder).toHaveAccessibleDescription(/Client inconnu/);
+    expect(posts).toBe(1);
+    await user.clear(holder);
+    await user.type(holder, "CLI-43");
+    expect(holder).not.toHaveAttribute("aria-invalid", "true");
+    await user.click(screen.getByRole("button", { name: "Déposer les 2 pièces prêtes" }));
+    expect(await findPieceRow("cin.pdf", "Déposée")).toBeVisible();
+    expect(await findPieceRow("rib.pdf", "Déposée")).toBeVisible();
+  });
+
+  it("dit pourquoi une pièce est refusée quand le refus ne porte sur aucun champ affiché", async () => {
+    server.use(http.post("/api/documents", () => refusal([{ field: "folder", code: "CLOSED" }])));
+    renderAt(FROM_FOLDER);
+    const user = userEvent.setup();
+    await addPieces(user, pdf("cin.pdf"));
+    await fillCin(user, "EE123456");
+    await user.click(screen.getByRole("button", { name: "Déposer la pièce prête" }));
+
+    expect(await findPieceRow("cin.pdf", "Refusée")).toBeVisible();
+    expect(screen.getByText(/Autre information : CLOSED/)).toBeVisible();
+  });
+
+  it("demande confirmation avant de recommencer un dépôt par le menu", async () => {
+    const { router } = renderAt(FROM_FOLDER);
+    const user = userEvent.setup();
+    await addPieces(user, pdf("cin.pdf"));
+    await act(async () => {
+      await router.navigate("/depot");
+    });
+    expect(await screen.findByRole("alertdialog", { name: "Quitter le dépôt ?" })).toBeVisible();
+  });
+});

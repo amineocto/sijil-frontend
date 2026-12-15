@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { PARTY_OPTIONS, PARTY_TYPE_LABELS } from "@/shared/labels";
 import type { PartyType } from "@/shared/types";
-import { Button, SelectField, TextField } from "@/shared/ui";
+import { Button, SelectField, TextField, TextLink } from "@/shared/ui";
 import type { Holder } from "@/features/deposit/batch";
 
 export function HolderBanner({
@@ -10,6 +10,7 @@ export function HolderBanner({
   parcours,
   count,
   error,
+  locked = false,
   onChange,
 }: {
   holder: Holder;
@@ -17,10 +18,12 @@ export function HolderBanner({
   parcours: string;
   count: number;
   error?: string;
+  locked?: boolean;
   onChange: (patch: Partial<Holder>) => void;
 }) {
   const [chosen, setChoosing] = useState(!fromFolder);
-  const choosing = chosen || Boolean(error);
+  if (error && !chosen && !locked) setChoosing(true);
+  const choosing = !locked && (chosen || Boolean(error));
   const holderName = `${PARTY_TYPE_LABELS[holder.partyType] ?? holder.partyType} ${holder.partyId.trim()}`;
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-orange-200 bg-orange-50 px-5 py-4">
@@ -58,6 +61,11 @@ export function HolderBanner({
             }}
           />
         </fieldset>
+      ) : locked ? (
+        <p className="text-sm text-gray-700">
+          Le lot est engagé pour ce titulaire. Pour un autre titulaire,{" "}
+          <TextLink to="/depot">Nouveau dépôt</TextLink>.
+        </p>
       ) : (
         <div>
           <Button

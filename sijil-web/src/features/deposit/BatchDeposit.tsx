@@ -37,18 +37,23 @@ export function BatchDeposit() {
   const session = useSession();
   const domainLabel = useDomainLabel();
   const types = usePublishedTypesByCode(batch.pieces.flatMap((p) => (p.code ? [p.code] : [])));
-  const deposit = useBatchDeposit(batch.holder, batch.update);
+  const [holderRefusal, setHolderRefusal] = useState<string>();
+  const deposit = useBatchDeposit(batch.holder, batch.update, setHolderRefusal);
   const [attempted, setAttempted] = useState(false);
   const [focusTick, setFocusTick] = useState(0);
   const holderZone = useRef<HTMLDivElement>(null);
-  const blocker = useLeaveGuard(batch.pieces.some((p) => p.status !== "deposited"));
+  const blocker = useLeaveGuard(
+    batch.pieces.some((p) => p.status !== "deposited"),
+    { samePath: true },
+  );
 
   const typeOf = (piece: Piece) => (piece.code ? types[piece.code] : undefined);
   const shown = batch.pieces.map((p) => ({ ...p, status: statusOf(p, typeOf(p)) }));
   const ready = shown.filter((p) => p.status === "ready");
   const index = shown.findIndex((p) => p.id === batch.selected);
   const current = shown[index];
-  const holderError = attempted ? holderProblems(batch.holder)[HOLDER_FIELD] : undefined;
+  const holderError =
+    (attempted ? holderProblems(batch.holder)[HOLDER_FIELD] : undefined) ?? holderRefusal;
 
   useEffect(() => {
     if (focusTick > 0)
@@ -57,7 +62,7 @@ export function BatchDeposit() {
 
   const holderIsValid = () => {
     setAttempted(true);
-    if (Object.keys(holderProblems(batch.holder)).length === 0) return true;
+    if (!holderRefusal && Object.keys(holderProblems(batch.holder)).length === 0) return true;
     setFocusTick((t) => t + 1);
     return false;
   };
@@ -106,7 +111,11 @@ export function BatchDeposit() {
           parcours={(session.data?.domains ?? []).map(domainLabel).join(" / ")}
           count={batch.pieces.length}
           {...(holderError && { error: holderError })}
-          onChange={batch.setHolder}
+          locked={batch.pieces.some((p) => p.status === "deposited")}
+          onChange={(patch) => {
+            setHolderRefusal(undefined);
+            batch.setHolder(patch);
+          }}
         />
       </div>
       <div className="grid gap-5 xl:grid-cols-[18rem_minmax(0,1fr)_24rem]">
@@ -144,17 +153,23 @@ export function BatchDeposit() {
               }}
               className="flex flex-col gap-5"
             >
-              <PieceForm
-                piece={current}
-                type={typeOf(current)}
-                errors={visibleErrors(current, pieceProblems(current, typeOf(current)), attempted)}
-                onChange={(patch) => {
-                  batch.update(current.id, patch);
-                }}
-                onType={(code) => {
-                  void batch.chooseType(current.id, code);
-                }}
-              />
+              <fieldset disabled={current.status === "sending"} className="contents">
+                <PieceForm
+                  piece={current}
+                  type={typeOf(current)}
+                  errors={visibleErrors(
+                    current,
+                    pieceProblems(current, typeOf(current)),
+                    attempted,
+                  )}
+                  onChange={(patch) => {
+                    batch.update(current.id, patch);
+                  }}
+                  onType={(code) => {
+                    void batch.chooseType(current.id, code);
+                  }}
+                />
+              </fieldset>
               <div className="flex flex-wrap gap-3">
                 <Button
                   variant="secondary"

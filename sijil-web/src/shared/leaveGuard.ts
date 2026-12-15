@@ -1,10 +1,12 @@
 import { useEffect } from "react";
 import { useBlocker } from "react-router";
 
-export function useLeaveGuard(dirty: boolean) {
+export function useLeaveGuard(dirty: boolean, { samePath = false }: { samePath?: boolean } = {}) {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirty && currentLocation.pathname !== nextLocation.pathname,
+      dirty &&
+      (currentLocation.pathname !== nextLocation.pathname ||
+        (samePath && currentLocation.key !== nextLocation.key)),
   );
   useEffect(() => {
     if (!dirty) return;
