@@ -39,6 +39,11 @@ export interface TypeDefinition {
   origins?: { channels?: string[] };
   parties?: { roles?: PartyRole[] };
   metadataSchema?: MetadataSchema;
+  processing?: {
+    ocr?: boolean;
+    extraction?: string;
+    prefill?: Record<string, string>;
+  };
 }
 
 export type PublishedType = Omit<Schemas["TypeVersion"], "definition"> & {

@@ -5,6 +5,7 @@ import { TextField } from "@/shared/ui/fields";
 export interface DateFieldProps {
   label: string;
   description?: string | undefined;
+  className?: string | undefined;
   error?: string | undefined;
   required?: boolean | undefined;
   value: string;

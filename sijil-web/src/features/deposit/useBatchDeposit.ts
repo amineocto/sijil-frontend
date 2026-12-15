@@ -70,13 +70,16 @@ export function useBatchDeposit(
     });
     const attempt = attempts.current.get(piece.id) ?? 0;
     try {
-      const session = await sendFile(
-        type,
-        piece.file,
-        `${piece.id}-session-${String(attempt)}`,
-        piece.channel,
-        NO_PROGRESS,
-      );
+      const session =
+        piece.upload?.code === piece.code
+          ? piece.upload.session
+          : await sendFile(
+              type,
+              piece.file,
+              `${piece.id}-session-${String(attempt)}`,
+              piece.channel,
+              NO_PROGRESS,
+            );
       const created = await call(
         api.POST("/api/documents", {
           params: { header: { "Idempotency-Key": piece.id } },
@@ -91,6 +94,7 @@ export function useBatchDeposit(
       update(piece.id, { status: "deposited", documentId: created.id });
       return "deposited";
     } catch (error) {
+      update(piece.id, { upload: undefined });
       return refuse(piece, type, error);
     }
   };

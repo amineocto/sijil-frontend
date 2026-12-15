@@ -4,7 +4,14 @@ import { useSearchParams } from "react-router";
 import { PARTY_TYPE_LABELS } from "@/shared/labels";
 import { publishedTypeQuery } from "@/shared/typeQueries";
 import type { PartyType } from "@/shared/types";
-import { addFiles, withType, type Holder, type Piece } from "@/features/deposit/batch";
+import {
+  addFiles,
+  readsBeforeDeposit,
+  withType,
+  type Holder,
+  type Piece,
+} from "@/features/deposit/batch";
+import { useReading } from "@/features/deposit/useReading";
 
 function useFolderHolder(): Holder | undefined {
   const [params] = useSearchParams();
@@ -24,9 +31,13 @@ export function useBatch() {
   const [selected, setSelected] = useState<string>();
   const [duplicates, setDuplicates] = useState<string[]>([]);
 
-  const update = (id: string, patch: Partial<Piece>) => {
-    setPieces((current) => current.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  const change = (id: string, apply: (piece: Piece) => Piece) => {
+    setPieces((current) => current.map((p) => (p.id === id ? apply(p) : p)));
   };
+  const update = (id: string, patch: Partial<Piece>) => {
+    change(id, (p) => ({ ...p, ...patch }));
+  };
+  const read = useReading(change);
 
   return {
     pieces,
@@ -46,12 +57,12 @@ export function useBatch() {
       setHolderState((h) => ({ ...h, ...patch }));
     },
     chooseType: async (id: string, code: string | null) => {
-      update(id, { code, serverErrors: undefined });
-      if (!code) return;
+      const piece = pieces.find((p) => p.id === id);
+      update(id, { code, serverErrors: undefined, reading: undefined, prefilled: undefined });
+      if (!code || !piece) return;
       const type = await client.query(publishedTypeQuery(code));
-      setPieces((current) =>
-        current.map((p) => (p.id === id && p.code === code ? withType(p, type) : p)),
-      );
+      change(id, (p) => (p.code === code ? withType(p, type) : p));
+      if (readsBeforeDeposit(type)) await read(piece, type);
     },
   };
 }

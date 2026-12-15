@@ -1,8 +1,10 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 4.1.0
+  version: 4.2.0
   description: |
+    4.2.0 : lecture d'une pièce avant son dépôt (ADR 0064), relayée de `sijil-api` (2.1.0) :
+    `POST /api/upload-sessions/{id}/readings` et `GET /api/upload-sessions/{id}/reading`.
     4.1.0 : `Document.expiresAt` relayé de `sijil-api` (1.1.0), et `validityStatus` à `EXPIRED`
     une fois l'échéance passée (AUD-20261214-F2). `X-Access-Purpose` et `X-Break-Glass-Reason`
     portent un texte UTF-8 encodé en pourcentage (AUD-20261214-F1).
@@ -464,6 +466,52 @@ paths:
         '403': { $ref: '#/components/responses/Problem' }
         '413': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/upload-sessions/{id}/readings:
+    post:
+      operationId: requestReading
+      summary: Demander la lecture de la pièce envoyée, pour pré-remplir ses rubriques (ADR 0064)
+      description: |
+        Seulement pour un type qui se lit avant le dépôt (422 `reading-not-configured` sinon) et
+        une fois le fichier reçu. Une seconde demande rend l'état courant. Une session d'un autre
+        utilisateur donne 404.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identifiant de la session d'envoi.
+          schema: { type: string, format: uuid }
+      responses:
+        '202':
+          description: Lecture demandée, ou son état
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reading' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/upload-sessions/{id}/reading:
+    get:
+      operationId: getReading
+      summary: État de la lecture d'une pièce envoyée (ADR 0064)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identifiant de la session d'envoi.
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: État de la lecture ; `metadata` seulement pour `READ`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reading' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}:
     get:
@@ -1524,6 +1572,17 @@ components:
         mediaType: { type: string, pattern: '^(application|image|text)/[a-z0-9][a-z0-9.+-]{0,63}$' }
         size: { type: integer, format: int64, minimum: 1 }
         sha256: { $ref: '#/components/schemas/Sha256' }
+    Reading:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status: { enum: [NOT_REQUESTED, REQUESTED, READ, NOTHING_FOUND, INFECTED, FAILED] }
+        metadata:
+          type: object
+          description: Rubriques lues sur le fichier, à vérifier avant le dépôt.
+          maxProperties: 50
+          additionalProperties: { type: string, maxLength: 500 }
     UploadSession:
       description: Repris de `sijil-api.yaml` ; `upload.url` est secrète, à ne jamais journaliser.
       type: object

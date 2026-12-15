@@ -9,10 +9,32 @@ import type { PublishedType } from "@/shared/types";
 import { CheckboxField, SelectField, TextField } from "@/shared/ui";
 import { EmptyState } from "@/shared/ui/states";
 import { channelsOf } from "@/shared/deposit";
-import type { Piece } from "@/features/deposit/batch";
+import { withValues, type Piece, type Reading } from "@/features/deposit/batch";
 import { matchingTypes, typeOptions } from "@/features/deposit/typeOptions";
 
 type Errors = Record<string, string[]>;
+
+const READING_NOTES: Record<Exclude<Reading, "read">, string> = {
+  reading: "Lecture du fichier en cours…",
+  nothing: "Rien n'a pu être lu sur ce fichier : complétez à la main.",
+  failed: "Lecture indisponible : complétez à la main.",
+};
+
+function ReadingNote({ piece }: { piece: Piece }) {
+  if (piece.prefilled?.length) {
+    return (
+      <p role="status" className="rounded-md bg-yellow-50 px-3 py-2 text-sm text-gray-900">
+        Lu automatiquement sur le fichier : vérifiez avant de déposer
+      </p>
+    );
+  }
+  if (!piece.reading || piece.reading === "read") return null;
+  return (
+    <p role="status" className="text-sm text-gray-700">
+      {READING_NOTES[piece.reading]}
+    </p>
+  );
+}
 
 function TypeChoice({
   code,
@@ -94,17 +116,20 @@ export function PieceForm({
           value={piece.channel}
           error={errors["channel"]?.join(", ")}
           onChange={(e) => {
-            onChange({ channel: e.currentTarget.value });
+            onChange({ channel: e.currentTarget.value, upload: undefined });
           }}
         />
       )}
+      {type && <ReadingNote piece={piece} />}
       {type && (
         <MetadataFields
           fields={fieldsOf(type.definition.metadataSchema)}
           values={piece.values}
           errors={errors}
+          prefilled={new Set(piece.prefilled)}
           onChange={(values) => {
-            onChange({ values, serverErrors: undefined });
+            const next = withValues(piece, values);
+            onChange({ values, serverErrors: undefined, prefilled: next.prefilled });
           }}
         />
       )}

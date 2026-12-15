@@ -4,6 +4,7 @@ import { ChipsField } from "@/shared/ui/ChipsField";
 import { compact, objectOf, stringsOf, text, type Json } from "./part";
 import { usePart, usePartProblem } from "./parts";
 import { useDomains } from "@/shared/domains";
+import { PrefillEditor } from "./PrefillEditor";
 
 const EXTRACTIONS = [
   { value: "NONE", label: "Aucune" },
@@ -68,7 +69,14 @@ export function ProcessingEditor() {
         <h3 id="apres-admission" className="text-base font-semibold text-gray-900">
           Après l&apos;admission
         </h3>
-        <p className="text-sm text-gray-600">L&apos;antivirus est toujours appliqué.</p>
+        <Switch
+          label="Antivirus"
+          description="Recherche les virus dans chaque fichier déposé avant de le rendre consultable."
+          checked={p["antivirus"] !== false}
+          onChange={(antivirus) => {
+            updateProcessing({ antivirus });
+          }}
+        />
         <Switch
           label="Reconnaissance du texte (OCR)"
           description="Rend le document trouvable en plein texte."
@@ -85,6 +93,14 @@ export function ProcessingEditor() {
             updateProcessing({ extraction: e.currentTarget.value });
           }}
         />
+        {(text(p["extraction"]) || "NONE") !== "NONE" && (
+          <PrefillEditor
+            prefill={objectOf(p["prefill"])}
+            onChange={(prefill) => {
+              updateProcessing({ prefill });
+            }}
+          />
+        )}
         <Switch
           label="Détection du type"
           description="Signale un document déposé sous un autre type (« type à vérifier »)."

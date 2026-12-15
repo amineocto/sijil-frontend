@@ -25,7 +25,12 @@ export interface Piece {
   reference?: string | undefined;
   serverErrors?: Record<string, string[]> | undefined;
   documentId?: string | undefined;
+  upload?: { session: string; code: string } | undefined;
+  reading?: Reading | undefined;
+  prefilled?: string[] | undefined;
 }
+
+export type Reading = "reading" | "read" | "nothing" | "failed";
 
 export interface Holder {
   partyType: PartyType;
@@ -75,7 +80,20 @@ export function withType(piece: Piece, type: PublishedType): Piece {
     values: Object.fromEntries(Object.entries(piece.values).filter(([name]) => names.has(name))),
     channel: channels.includes(piece.channel) ? piece.channel : (channels[0] ?? ""),
     serverErrors: undefined,
+    upload: undefined,
+    reading: undefined,
+    prefilled: undefined,
   };
+}
+
+export function withValues(piece: Piece, values: Record<string, string>): Piece {
+  const kept = piece.prefilled?.filter((name) => values[name] === piece.values[name]);
+  return { ...piece, values, serverErrors: undefined, prefilled: kept };
+}
+
+export function readsBeforeDeposit(type: PublishedType): boolean {
+  const extraction = type.definition.processing?.extraction;
+  return extraction !== undefined && extraction !== "NONE";
 }
 
 export function pieceProblems(piece: Piece, type: PublishedType | undefined): Problems {
@@ -106,6 +124,7 @@ export function holderProblems(holder: Holder): Problems {
 
 export function statusOf(piece: Piece, type: PublishedType | undefined): PieceStatus {
   if (SETTLED.includes(piece.status)) return piece.status;
+  if (piece.reading === "reading") return "incomplete";
   return Object.keys(pieceProblems(piece, type)).length === 0 ? "ready" : "incomplete";
 }
 

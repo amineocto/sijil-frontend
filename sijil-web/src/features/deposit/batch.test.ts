@@ -8,6 +8,7 @@ import {
   readyCount,
   statusOf,
   withType,
+  withValues,
   type Piece,
 } from "@/features/deposit/batch";
 
@@ -80,6 +81,35 @@ describe("Lot de pièces", () => {
     };
     expect(statusOf(refused, CIN)).toBe("incomplete");
     expect(pieceProblems(refused, CIN)).toEqual({ documentNumber: "Déjà utilisé" });
+  });
+
+  it("oublie l'envoi et la lecture quand le type change", () => {
+    const read: Piece = {
+      ...filled(newPiece(pdf())),
+      upload: { session: "s-1", code: "CIN" },
+      reading: "read",
+      prefilled: ["documentNumber"],
+    };
+    expect(withType(read, CIN)).toMatchObject({
+      upload: undefined,
+      reading: undefined,
+      prefilled: undefined,
+    });
+  });
+
+  it("garde à compléter une pièce en cours de lecture", () => {
+    expect(statusOf({ ...filled(newPiece(pdf())), reading: "reading" }, CIN)).toBe("incomplete");
+  });
+
+  it("retire du pré-rempli un champ que le conseiller modifie", () => {
+    const read: Piece = {
+      ...filled(newPiece(pdf())),
+      values: { documentNumber: "AB123456", expirationDate: "2031-05-01" },
+      prefilled: ["documentNumber", "expirationDate"],
+    };
+    expect(
+      withValues(read, { documentNumber: "AB123457", expirationDate: "2031-05-01" }),
+    ).toMatchObject({ prefilled: ["expirationDate"] });
   });
 
   it("compte les pièces prêtes seulement", () => {

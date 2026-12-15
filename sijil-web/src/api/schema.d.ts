@@ -200,6 +200,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/upload-sessions/{id}/readings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Demander la lecture de la pièce envoyée, pour pré-remplir ses rubriques (ADR 0064)
+         * @description Seulement pour un type qui se lit avant le dépôt (422 `reading-not-configured` sinon) et
+         *     une fois le fichier reçu. Une seconde demande rend l'état courant. Une session d'un autre
+         *     utilisateur donne 404.
+         */
+        post: operations["requestReading"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/upload-sessions/{id}/reading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** État de la lecture d'une pièce envoyée (ADR 0064) */
+        get: operations["getReading"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/documents/{id}": {
         parameters: {
             query?: never;
@@ -879,6 +918,14 @@ export interface components {
             /** Format: int64 */
             size: number;
             sha256: components["schemas"]["Sha256"];
+        };
+        Reading: {
+            /** @enum {unknown} */
+            status: "NOT_REQUESTED" | "REQUESTED" | "READ" | "NOTHING_FOUND" | "INFECTED" | "FAILED";
+            /** @description Rubriques lues sur le fichier, à vérifier avant le dépôt. */
+            metadata?: {
+                [key: string]: string;
+            };
         };
         /** @description Repris de `sijil-api.yaml` ; `upload.url` est secrète, à ne jamais journaliser. */
         UploadSession: {
@@ -1756,6 +1803,62 @@ export interface operations {
             403: components["responses"]["Problem"];
             413: components["responses"]["Problem"];
             422: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    requestReading: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identifiant de la session d'envoi. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lecture demandée, ou son état */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reading"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    getReading: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identifiant de la session d'envoi. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description État de la lecture ; `metadata` seulement pour `READ` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reading"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
     };

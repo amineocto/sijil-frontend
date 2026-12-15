@@ -174,6 +174,59 @@ describe("Rubriques de l'éditeur : saisie", () => {
     });
   });
 
+  it("coche l'antivirus par défaut et le décoche", async () => {
+    const { user, panel } = await openRubric("Traitements");
+    expect(within(panel).queryByText("L'antivirus est toujours appliqué.")).not.toBeInTheDocument();
+    const antivirus = within(panel).getByRole("switch", { name: /^Antivirus/ });
+    expect(antivirus).toBeChecked();
+    await user.click(antivirus);
+    await save(user);
+
+    expect(definition()).toMatchObject({ processing: { antivirus: false } });
+    cleanup();
+    renderAt("/catalogue/types/RIB");
+    expect(await screen.findByText("Antivirus")).toBeInTheDocument();
+  });
+
+  it("ne propose le pré-remplissage qu'avec une extraction, rubrique par rubrique", async () => {
+    const rib = stub.types.find((t) => t.code === "RIB")?.versions[0];
+    if (rib) {
+      rib.definition = {
+        labels: { fr: "Relevé d'identité bancaire" },
+        metadataSchema: {
+          type: "object",
+          properties: {
+            cinNumber: { type: "string", title: "Numéro de CIN" },
+            expiryDate: { type: "string", format: "date", title: "Date d'expiration" },
+          },
+        },
+      };
+    }
+    const { user, panel } = await openRubric("Traitements");
+    expect(within(panel).queryByRole("group", { name: "Pré-remplissage" })).not.toBeInTheDocument();
+
+    await user.click(within(panel).getByRole("switch", { name: /OCR/ }));
+    await user.selectOptions(within(panel).getByLabelText("Extraction de champs"), "MRZ");
+    const prefill = within(panel).getByRole("group", { name: "Pré-remplissage" });
+    await user.selectOptions(
+      within(prefill).getByLabelText("Numéro de CIN, lu depuis"),
+      "documentNumber",
+    );
+    await user.selectOptions(
+      within(prefill).getByLabelText("Date d'expiration, lu depuis"),
+      "expiryDate",
+    );
+    await user.selectOptions(within(prefill).getByLabelText("Date d'expiration, lu depuis"), "");
+    await save(user);
+
+    expect(definition()).toMatchObject({
+      processing: { ocr: true, extraction: "MRZ", prefill: { cinNumber: "documentNumber" } },
+    });
+    expect(
+      (definition()["processing"] as { prefill: Record<string, string> }).prefill,
+    ).not.toHaveProperty("expiryDate");
+  });
+
   it("règle la visibilité, la réutilisation et la correspondance FileNet", async () => {
     const { user, panel } = await openRubric("Sensibilité et visibilité");
     await user.selectOptions(within(panel).getByLabelText(/Sensibilité/), "SENSITIVE");
