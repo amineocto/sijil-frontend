@@ -4,6 +4,7 @@ import { csrfMiddleware } from "@/shared/http/csrf";
 import type { components, paths } from "@/api/schema";
 import { unlessStorageIsUnavailable } from "@/shared/storage";
 import { saveOpenDrafts } from "@/shared/drafts";
+import { markStoredWorkOwner, RETURN_KEY } from "@/shared/storedWork";
 
 export type Schemas = components["schemas"];
 export type TypeStatus = Schemas["TypeStatus"];
@@ -67,11 +68,12 @@ export const navigation = {
   },
 };
 
-export const RETURN_KEY = "sijil-retour";
+export { RETURN_KEY } from "@/shared/storedWork";
 
 export function redirectToLogin() {
   const here = globalThis.location.pathname + globalThis.location.search;
   saveOpenDrafts();
+  markStoredWorkOwner();
   unlessStorageIsUnavailable(() => {
     if (here !== "/") sessionStorage.setItem(RETURN_KEY, here);
   });

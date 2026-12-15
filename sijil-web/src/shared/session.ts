@@ -1,12 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { api, call, type Schemas } from "@/shared/api";
+import { noteSignedInUser } from "@/shared/storedWork";
 
 export type Session = Schemas["Session"];
 
 export function useSession() {
   return useQuery({
     queryKey: ["session"],
-    queryFn: () => call(api.GET("/api/session")),
+    queryFn: async () => {
+      const session = await call(api.GET("/api/session"));
+      noteSignedInUser(session.user);
+      return session;
+    },
     staleTime: Infinity,
   });
 }

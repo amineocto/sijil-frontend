@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { document, READER } from "@/mocks/data";
+import { CONTRIBUTOR, document, READER } from "@/mocks/data";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
 
@@ -207,6 +207,45 @@ describe("Dossier client", () => {
     await waitFor(() => {
       expect(reason).toBe("Litige");
     });
+  });
+
+  it("ouvre la fiche avec le bris de glace du dossier, sans redemander le motif", async () => {
+    stub.session = { ...CONTRIBUTOR, roles: [...CONTRIBUTOR.roles, "sijil-break-glass"] };
+    const reasons: (string | null)[] = [];
+    server.use(
+      http.get("/api/documents/:id", ({ request }) => {
+        reasons.push(decodeURIComponent(request.headers.get("X-Break-Glass-Reason") ?? ""));
+        return undefined;
+      }),
+    );
+    renderAt("/dossiers/client/CLI-42");
+    const user = userEvent.setup();
+    const form = await screen.findByRole("form", { name: "Bris de glace" });
+    await user.type(within(form).getByRole("textbox", { name: /Motif/ }), "Litige");
+    await user.click(
+      within(form).getByRole("button", { name: "Inclure les documents restreints" }),
+    );
+    const pieces = await screen.findByRole("region", { name: "Pièces du dossier" });
+    await user.click(await pieceOf(pieces, "Type à vérifier"));
+
+    const drawer = await screen.findByRole("dialog", { name: SHEET });
+    expect(await within(drawer).findByText(/Les traitements ont détecté/)).toBeInTheDocument();
+    expect(within(drawer).queryByRole("textbox", { name: /Motif/ })).not.toBeInTheDocument();
+    expect(reasons).toEqual(["Litige"]);
+  });
+
+  it("dit pourquoi le bris de glace est refusé sans motif, au lieu de griser le bouton", async () => {
+    stub.session = { ...READER, roles: ["sijil-reader", "sijil-break-glass"] };
+    renderAt("/dossiers/client/CLI-42");
+    const user = userEvent.setup();
+    const form = await screen.findByRole("form", { name: "Bris de glace" });
+    const apply = within(form).getByRole("button", { name: "Inclure les documents restreints" });
+    expect(apply).toBeEnabled();
+
+    await user.click(apply);
+    expect(within(form).getByRole("textbox", { name: /Motif/ })).toHaveAccessibleDescription(
+      /Indiquez le motif du bris de glace/,
+    );
   });
 
   it("prévient quand le dossier dépasse ce qui est affiché, au lieu de le tronquer en silence", async () => {

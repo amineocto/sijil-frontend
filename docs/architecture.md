@@ -57,6 +57,10 @@ Une adresse inconnue affiche « Page introuvable » dans la coquille (`app/NotFo
 
 **Dossiers récemment ouverts** (`shared/recentFolders.ts`) : gardés par utilisateur, dans le stockage de session du navigateur seulement, et effacés à la déconnexion. Ce sont des identifiants de clients : rien n'en est écrit dans le stockage durable.
 
+**Saisie laissée à l'expiration de la session** (`shared/drafts.ts`, `shared/storedWork.ts`) : brouillons ouverts et adresse de retour sont gardés dans le stockage de session avec l'agent connecté. Au démarrage suivant, ils ne sont rendus que si `/api/session` désigne le même agent ; sinon ils sont effacés, comme à la déconnexion (AUD-20261214-F4).
+
+**Échec d'envoi du fichier** (`shared/upload.ts`, `shared/deposit.ts`) : un refus du stockage ou une coupure lève `UploadError`, dont `MutationError` affiche le message. Après un tel échec, la session d'envoi est redemandée avec une nouvelle clé (`useUploadKeys`), car l'adresse de la précédente a pu expirer ; la clé du dépôt, elle, ne change pas (AUD-20261214-F3).
+
 ## Données
 
 - **TanStack Query** pour tout appel au BFF. Clés de cache nommées par ressource (`queryKeys.draft(code)`, `["requirement-sets"]`…) ; une écriture invalide les clés concernées.

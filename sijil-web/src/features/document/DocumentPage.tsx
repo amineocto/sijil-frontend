@@ -37,13 +37,15 @@ export function DocumentSheet({
   id,
   title,
   frame = "drawer",
+  access: given = {},
 }: {
   id: string;
   title?: string;
   frame?: "page" | "drawer";
+  access?: Access;
 }) {
-  const [access, setAccess] = useState<Access>({});
-  const [draft, setDraft] = useState<Access>({});
+  const [access, setAccess] = useState<Access>(given);
+  const [draft, setDraft] = useState<Access>(given);
   const [accessChecked, setAccessChecked] = useState(false);
   const breakGlass = canBreakGlass(useSession().data);
   const {

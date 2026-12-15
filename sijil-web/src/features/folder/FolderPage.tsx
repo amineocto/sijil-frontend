@@ -155,6 +155,7 @@ function Folder({
         <DocumentDrawer
           id={opened}
           title={openedDocument ? openedDocument.documentType.label : "Document"}
+          access={access}
           onClose={() => {
             setSelection({});
           }}

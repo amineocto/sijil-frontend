@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { unlessStorageIsUnavailable } from "@/shared/storage";
 
-const DRAFT_PREFIX = "sijil-brouillon:";
+export const DRAFT_PREFIX = "sijil-brouillon:";
 const openForms = new Map<string, () => unknown>();
 
 export function useDraftKeeper(key: string, read: () => unknown): void {

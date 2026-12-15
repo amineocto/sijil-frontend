@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api, call, isApiError } from "@/shared/api";
-import { channelsOf, sendFile } from "@/shared/deposit";
+import { channelsOf, sendFile, useUploadKeys } from "@/shared/deposit";
+import { UploadError } from "@/shared/upload";
 import { fieldsOf, toMetadata, type MetadataField } from "@/shared/metadata";
 import { MutationError } from "@/shared/MutationError";
 import { QueryState } from "@/shared/QueryState";
@@ -40,7 +41,7 @@ export function DepositWizard() {
   const [progress, setProgress] = useState(0);
   const [shown, setShown] = useState<StepId[]>([]);
   const [move, setMove] = useState<{ count: number; focus: Focus }>({ count: 0, focus: "heading" });
-  const idempotencyKey = useMemo(() => (file ? crypto.randomUUID() : ""), [file]);
+  const keys = useUploadKeys(file);
   const panel = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const go = (step: StepId, focus: Focus = "heading") => {
@@ -51,10 +52,10 @@ export function DepositWizard() {
   const deposit = useMutation({
     mutationFn: async ({ type, channel }: { type: PublishedType; channel: string }) => {
       if (!file) throw new Error("Choisissez un fichier.");
-      const session = await sendFile(type, file, idempotencyKey, channel, setProgress);
+      const session = await sendFile(type, file, keys.session, channel, setProgress);
       return call(
         api.POST("/api/documents", {
-          params: { header: { "Idempotency-Key": idempotencyKey } },
+          params: { header: { "Idempotency-Key": keys.document } },
           body: {
             uploadSession: session,
             parties: [{ kind: input.partyType, id: input.partyId.trim(), role: "HOLDER" }],
@@ -65,6 +66,7 @@ export function DepositWizard() {
       );
     },
     onError: (error, { type }) => {
+      if (error instanceof UploadError) keys.renewSession();
       const refused = isApiError(error) ? Object.keys(serverProblems(error.errorsByField())) : [];
       const step = firstStepWithProblems(
         refused,

@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { CIN, CONTRIBUTOR } from "@/mocks/data";
+import { UPLOAD_CORS, UPLOAD_URL } from "@/mocks/handlers";
 import { navigation, redirectToLogin } from "@/shared/api";
 import { typePage } from "@/test/typePage";
 import { renderAt, seriousViolations } from "@/test/render";
@@ -125,6 +126,36 @@ describe("Parcours de dépôt", () => {
     await chooseFile(user);
     expect(await screen.findByRole("textbox", { name: /Numéro/ })).toHaveValue("EE123456");
     expect(screen.getByRole("textbox", { name: /Identifiant du titulaire/ })).toHaveValue("CLI-42");
+  });
+
+  it("dit pourquoi l'envoi du fichier a échoué, puis réessaie avec une nouvelle adresse d'envoi", async () => {
+    const sessionKeys: (string | null)[] = [];
+    let puts = 0;
+    server.use(
+      http.post("/api/upload-sessions", ({ request }) => {
+        sessionKeys.push(request.headers.get("Idempotency-Key"));
+        return undefined;
+      }),
+      http.put(UPLOAD_URL, () => {
+        puts++;
+        return new HttpResponse(null, { status: puts === 1 ? 403 : 200, headers: UPLOAD_CORS });
+      }),
+    );
+    renderAt("/depot");
+    const user = userEvent.setup();
+    await chooseCin(user);
+    await fill(user);
+    await user.click(screen.getByRole("button", { name: "Déposer" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Envoi refusé par le stockage (403).",
+    );
+    await user.click(screen.getByRole("button", { name: "Déposer" }));
+    await waitFor(() => {
+      expect(puts).toBe(2);
+    });
+    expect(sessionKeys).toHaveLength(2);
+    expect(sessionKeys[0]).not.toBe(sessionKeys[1]);
   });
 
   it("fait choisir le canal quand le type en admet plusieurs", async () => {

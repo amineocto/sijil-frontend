@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api, call, isApiError } from "@/shared/api";
-import { channelsOf, sendFile } from "@/shared/deposit";
+import { channelsOf, sendFile, useUploadKeys } from "@/shared/deposit";
+import { UploadError } from "@/shared/upload";
 import { fieldsOf, toMetadataPatch, toValues } from "@/shared/metadata";
 import { MetadataFields } from "@/shared/MetadataFields";
 import type { DocumentView } from "@/shared/types";
@@ -137,7 +138,7 @@ export function NewVersion({
   const type = useType(document.documentType.code);
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState(0);
-  const idempotencyKeyOfThisFile = useMemo(() => (file ? crypto.randomUUID() : ""), [file]);
+  const keys = useUploadKeys(file);
   const [checked, setChecked] = useState(false);
   const formats = type.data?.definition.formats ?? [];
   const problem = fileProblem(file, formats, type.data?.definition.maxSizeMb ?? 50);
@@ -148,7 +149,7 @@ export function NewVersion({
       const session = await sendFile(
         type.data,
         file,
-        idempotencyKeyOfThisFile,
+        keys.session,
         channelsOf(type.data)[0] ?? "",
         setProgress,
       );
@@ -156,13 +157,16 @@ export function NewVersion({
         api.POST("/api/documents/{id}/versions", {
           params: {
             path: { id: document.id },
-            header: { "If-Match": etag, "Idempotency-Key": idempotencyKeyOfThisFile },
+            header: { "If-Match": etag, "Idempotency-Key": keys.document },
           },
           body: { uploadSession: session },
         }),
       );
     },
     onSuccess: onDone,
+    onError: (error) => {
+      if (error instanceof UploadError) keys.renewSession();
+    },
   });
   return (
     <form

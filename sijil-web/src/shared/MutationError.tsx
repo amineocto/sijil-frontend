@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { isApiError } from "@/shared/api";
 import type { FieldError } from "@/shared/http/ApiError";
 import { Notice } from "@/shared/ui";
+import { UploadError } from "@/shared/upload";
 
 export const STALE_DATA = "Les données ont changé depuis leur affichage : rechargez la page.";
 export const DOCUMENT_CHANGED = "Le document a changé depuis son affichage : rechargez la page.";
@@ -30,7 +31,9 @@ export function MutationError({
     ? apiError.status === 412
       ? stale
       : (BUSINESS_MESSAGES[apiError.code ?? ""] ?? apiError.message)
-    : "Une erreur inattendue est survenue.";
+    : error instanceof UploadError
+      ? error.message
+      : "Une erreur inattendue est survenue.";
   const fieldErrors = describeField ? (apiError?.fieldErrors ?? []) : [];
   return (
     <Notice tone="danger" role="alert" title={title}>

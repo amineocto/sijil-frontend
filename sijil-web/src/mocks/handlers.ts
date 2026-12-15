@@ -12,7 +12,7 @@ const PDF = "%PDF-1.7 démonstration";
 export const UPLOAD_URL = "https://stockage.example.test/quarantine/objet";
 export const VIP_DOMAIN = "private-banking";
 
-const UPLOAD_CORS = {
+export const UPLOAD_CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "PUT",
   "Access-Control-Allow-Headers": "*",

@@ -1,3 +1,7 @@
+export class UploadError extends Error {
+  override name = "UploadError";
+}
+
 export async function sha256(file: Blob): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -22,10 +26,10 @@ export function putFile(
       if (request.status >= 200 && request.status < 300) {
         onProgress(100);
         resolve();
-      } else reject(new Error(`Envoi refusé par le stockage (${String(request.status)}).`));
+      } else reject(new UploadError(`Envoi refusé par le stockage (${String(request.status)}).`));
     };
     request.onerror = () => {
-      reject(new Error("Envoi interrompu : vérifiez la connexion et réessayez."));
+      reject(new UploadError("Envoi interrompu : vérifiez la connexion et réessayez."));
     };
     request.send(file);
   });
