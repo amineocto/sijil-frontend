@@ -69,11 +69,11 @@ describe("Partage 360 (ADR 0025)", () => {
     expect(within(table).queryByRole("row", { name: /RIB/ })).not.toBeInTheDocument();
   });
 
-  it("est réservé à l'administration du domaine", async () => {
+  it("est réservé à l'administration du parcours", async () => {
     stub.session = SESSION;
     renderAt("/catalogue/partage");
     expect(
-      await screen.findByText("Partage réservé à l'administration du domaine"),
+      await screen.findByText("Partage réservé à l'administration du parcours"),
     ).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Partage 360" })).not.toBeInTheDocument();
   });

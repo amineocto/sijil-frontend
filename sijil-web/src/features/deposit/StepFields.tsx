@@ -170,7 +170,7 @@ export function InfoStep({
             }}
           />
           <p id="vip-du-depot" className="text-sm text-gray-600">
-            Un document VIP est lisible seulement par le domaine VIP, même pas par le parcours qui
+            Un document VIP est lisible seulement par le parcours VIP, même pas par le parcours qui
             le dépose.
           </p>
         </div>

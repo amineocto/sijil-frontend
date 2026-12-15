@@ -63,7 +63,7 @@ describe("Documents VIP (ADR 0060)", () => {
     expect(await seriousViolations(container)).toEqual([]);
   });
 
-  it("ne montre pas le marqueur à qui n'est pas du domaine VIP, et ne l'envoie pas", async () => {
+  it("ne montre pas le marqueur à qui n'est pas du parcours VIP, et ne l'envoie pas", async () => {
     const bodies = captureRevisions();
     renderAt(OWN);
     const user = userEvent.setup();
@@ -80,7 +80,7 @@ describe("Documents VIP (ADR 0060)", () => {
     expect(bodies[0]).not.toHaveProperty("vip");
   });
 
-  it("montre le marqueur au domaine VIP, et ne l'envoie pas s'il ne change pas", async () => {
+  it("montre le marqueur au parcours VIP, et ne l'envoie pas s'il ne change pas", async () => {
     joinVipDomain();
     const bodies = captureRevisions();
     renderAt(OWN);
@@ -98,7 +98,7 @@ describe("Documents VIP (ADR 0060)", () => {
     expect(bodies[0]).not.toHaveProperty("vip");
   });
 
-  it("change le marqueur par une révision motivée, pour le domaine VIP", async () => {
+  it("change le marqueur par une révision motivée, pour le parcours VIP", async () => {
     joinVipDomain();
     const bodies = captureRevisions();
     const { container } = renderAt(OWN);
@@ -120,7 +120,7 @@ describe("Documents VIP (ADR 0060)", () => {
     expect(await screen.findByText("VIP", { exact: true })).toBeVisible();
   });
 
-  it("dit en clair que seul le domaine VIP change le marqueur (403 vip-change-forbidden)", async () => {
+  it("dit en clair que seul le parcours VIP change le marqueur (403 vip-change-forbidden)", async () => {
     joinVipDomain();
     server.use(
       http.post("/api/documents/:id/metadata-revisions", () =>
@@ -143,7 +143,7 @@ describe("Documents VIP (ADR 0060)", () => {
 
     expect(
       await within(form).findByText(
-        "Seul le domaine VIP peut changer le marqueur VIP d'un document.",
+        "Seul le parcours VIP peut changer le marqueur VIP d'un document.",
       ),
     ).toBeVisible();
     expect(stub.documents[0]?.vip).toBe(false);
@@ -181,7 +181,7 @@ describe("Documents VIP (ADR 0060)", () => {
     });
   });
 
-  it("laisse le domaine VIP changer le seul marqueur d'un document d'un autre parcours", async () => {
+  it("laisse le parcours VIP changer le seul marqueur d'un document d'un autre parcours", async () => {
     joinVipDomain();
     const bodies = captureRevisions();
     const { container } = renderAt(OTHER);
@@ -225,7 +225,7 @@ describe("Documents VIP (ADR 0060)", () => {
     expect(bodies).toHaveLength(0);
   });
 
-  it("ne propose rien sur le document d'un autre parcours hors du domaine VIP", async () => {
+  it("ne propose rien sur le document d'un autre parcours hors du parcours VIP", async () => {
     renderAt(OTHER);
     const user = userEvent.setup();
     await user.type(await screen.findByRole("textbox", { name: /Finalité/ }), "Contrôle");

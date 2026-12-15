@@ -36,7 +36,7 @@ export function SharingPage() {
     return (
       <Page title="Partage 360">
         <EmptyState
-          title="Partage réservé à l'administration du domaine"
+          title="Partage réservé à l'administration du parcours"
           description="Votre profil ne permet pas de régler le partage dans le portefeuille client."
         />
       </Page>

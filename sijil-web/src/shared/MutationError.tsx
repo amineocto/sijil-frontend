@@ -8,7 +8,7 @@ export const STALE_DATA = "Les données ont changé depuis leur affichage : rech
 export const DOCUMENT_CHANGED = "Le document a changé depuis son affichage : rechargez la page.";
 
 const BUSINESS_MESSAGES: Record<string, string> = {
-  "vip-change-forbidden": "Seul le domaine VIP peut changer le marqueur VIP d'un document.",
+  "vip-change-forbidden": "Seul le parcours VIP peut changer le marqueur VIP d'un document.",
   "vip-change-reason-required": "Un motif est obligatoire pour changer le marqueur VIP.",
 };
 

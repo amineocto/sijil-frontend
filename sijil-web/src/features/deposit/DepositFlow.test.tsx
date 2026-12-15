@@ -206,7 +206,7 @@ describe("Parcours de dépôt", () => {
     expect(screen.getByRole("textbox", { name: /Identifiant du titulaire/ })).toHaveValue("CLI-42");
   });
 
-  it("ne propose « Document VIP » qu'aux membres du domaine VIP : les autres déposent un document ordinaire", async () => {
+  it("ne propose « Document VIP » qu'aux membres du parcours VIP : les autres déposent un document ordinaire", async () => {
     receptionIs("ACTIVE");
     const bodies: unknown[] = [];
     server.use(
@@ -241,7 +241,7 @@ describe("Parcours de dépôt", () => {
     await chooseFile(user);
     expect(await screen.findByRole("checkbox", { name: "Document VIP" })).not.toBeChecked();
     await user.click(screen.getByRole("checkbox", { name: "Document VIP" }));
-    expect(screen.getByText(/lisible seulement par le domaine VIP/)).toBeVisible();
+    expect(screen.getByText(/lisible seulement par le parcours VIP/)).toBeVisible();
     expect(await seriousViolations(container)).toEqual([]);
     await user.type(screen.getByRole("textbox", { name: /Numéro/ }), "EE123456");
     await user.type(screen.getByRole("textbox", { name: /Identifiant du titulaire/ }), "CLI-42");

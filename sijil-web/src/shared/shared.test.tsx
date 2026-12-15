@@ -184,7 +184,7 @@ describe("code partagé", () => {
     expect(canContribute(undefined)).toBe(false);
   });
 
-  it("réserve le marqueur VIP aux contributeurs membres du domaine VIP (ADR 0060)", () => {
+  it("réserve le marqueur VIP aux contributeurs membres du parcours VIP (ADR 0060)", () => {
     const contributor = { user: "u", domains: ["eer"], roles: ["sijil-contributor" as const] };
     expect(canChangeVipMarker({ ...contributor, vipDomainMember: true })).toBe(true);
     expect(canChangeVipMarker({ ...contributor, vipDomainMember: false })).toBe(false);

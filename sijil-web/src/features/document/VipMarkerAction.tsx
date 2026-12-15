@@ -14,7 +14,7 @@ export function VipMarkerAction({ document, etag }: { document: DocumentView; et
   const client = useQueryClient();
   return (
     <div className="flex flex-col gap-4">
-      <Heading level={3}>Domaine VIP</Heading>
+      <Heading level={3}>Parcours VIP</Heading>
       <p className="text-sm text-gray-600">
         Ce document appartient à un autre parcours : vous pouvez seulement changer son marqueur VIP.
       </p>
