@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { RouteError } from "@/app/RouteError";
 import { navigation } from "@/shared/api";
+import { addPieces, pdf, stubPreview } from "@/test/deposit";
 import { renderAt } from "@/test/render";
 
 function BrokenScreen(): never {
@@ -49,16 +50,12 @@ describe("Écrans de repli et cache partagé entre écrans", () => {
 
     await act(() => router.navigate("/depot"));
     const user = userEvent.setup();
+    stubPreview();
+    await addPieces(user, pdf("cin.pdf"));
     await user.selectOptions(
       await screen.findByRole("combobox", { name: /Type de document/ }),
       "CIN",
     );
-    await user.click(screen.getByRole("button", { name: "Suivant" }));
-    await screen.findByRole("heading", { name: /Étape 2 sur 4/ });
-    const file = document.querySelector<HTMLInputElement>('input[type="file"]');
-    if (!file) throw new Error("champ fichier absent");
-    await user.upload(file, new File(["%PDF-1.7"], "cin.pdf", { type: "application/pdf" }));
-    await user.click(screen.getByRole("button", { name: "Suivant" }));
 
     expect(await screen.findByRole("textbox", { name: /Numéro/ })).toBeVisible();
   });

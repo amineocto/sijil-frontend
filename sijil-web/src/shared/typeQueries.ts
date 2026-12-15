@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import type { paths } from "@/api/schema";
 import { api, call, type Schemas } from "@/shared/api";
 import { ApiError } from "@/shared/http/ApiError";
@@ -52,12 +52,24 @@ export function usePublishedTypes() {
   });
 }
 
-export function usePublishedType(code: string) {
-  return useQuery({
+export function publishedTypeQuery(code: string) {
+  return {
     queryKey: queryKeys.publishedType(code),
     staleTime: FIVE_MINUTES,
-    queryFn: async ({ signal }): Promise<PublishedType> =>
+    queryFn: async ({ signal }: { signal: AbortSignal }): Promise<PublishedType> =>
       call(api.GET("/api/document-types/{code}", { params: { path: { code } }, signal })),
+  };
+}
+
+export function usePublishedType(code: string) {
+  return useQuery(publishedTypeQuery(code));
+}
+
+export function usePublishedTypesByCode(codes: string[]): Record<string, PublishedType> {
+  return useQueries({
+    queries: [...new Set(codes)].map(publishedTypeQuery),
+    combine: (results) =>
+      Object.fromEntries(results.flatMap((r) => (r.data ? [[r.data.code, r.data] as const] : []))),
   });
 }
 

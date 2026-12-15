@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useBlocker } from "react-router";
 import type { FieldErrors, UseFormReturn } from "react-hook-form";
 import type { EditorValues } from "@/features/catalogue/draft-editor/form";
 import type { PartsStore } from "@/features/catalogue/draft-editor/rubrics/parts";
@@ -27,24 +26,6 @@ export function useRestoredDraft(
     replace(restored.parts);
   }, [form, replace, restored]);
   return restored !== undefined;
-}
-
-export function useLeaveGuard(dirty: boolean) {
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      dirty && currentLocation.pathname !== nextLocation.pathname,
-  );
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-    };
-    globalThis.addEventListener("beforeunload", warn);
-    return () => {
-      globalThis.removeEventListener("beforeunload", warn);
-    };
-  }, [dirty]);
-  return blocker;
 }
 
 const RUBRIC_OF_FIELD: Record<string, string> = {

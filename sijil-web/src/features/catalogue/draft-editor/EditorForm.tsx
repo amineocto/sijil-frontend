@@ -31,9 +31,9 @@ import {
   problemCountOf,
   problemsByPointer,
   rubricOfFirstError,
-  useLeaveGuard,
   useRestoredDraft,
 } from "@/features/catalogue/draft-editor/editorGuards";
+import { useLeaveGuard } from "@/shared/leaveGuard";
 
 const CHANGED_ELSEWHERE =
   "Le brouillon a été modifié entre-temps : reprenez la dernière version, votre saisie est gardée.";

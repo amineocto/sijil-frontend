@@ -12,6 +12,13 @@ const BUSINESS_MESSAGES: Record<string, string> = {
   "vip-change-reason-required": "Un motif est obligatoire pour changer le marqueur VIP.",
 };
 
+export function mutationMessage(error: unknown, stale = STALE_DATA): string {
+  if (isApiError(error)) {
+    return error.status === 412 ? stale : (BUSINESS_MESSAGES[error.code ?? ""] ?? error.message);
+  }
+  return error instanceof UploadError ? error.message : "Une erreur inattendue est survenue.";
+}
+
 export function MutationError({
   error,
   title = "Échec",
@@ -27,13 +34,7 @@ export function MutationError({
 }) {
   if (!error) return null;
   const apiError = isApiError(error) ? error : undefined;
-  const message = apiError
-    ? apiError.status === 412
-      ? stale
-      : (BUSINESS_MESSAGES[apiError.code ?? ""] ?? apiError.message)
-    : error instanceof UploadError
-      ? error.message
-      : "Une erreur inattendue est survenue.";
+  const message = mutationMessage(error, stale);
   const fieldErrors = describeField ? (apiError?.fieldErrors ?? []) : [];
   return (
     <Notice tone="danger" role="alert" title={title}>

@@ -13,7 +13,7 @@ export function useFolderTrail() {
     <>
       <TextLink to={folderPath(type, id)}>{`${PARTY_TYPE_LABELS[type] ?? type} ${id}`}</TextLink>
       <span aria-hidden="true">›</span>
-      <span aria-current="page">Déposer un document</span>
+      <span aria-current="page">Déposer des pièces</span>
     </>
   );
 }
