@@ -64,6 +64,21 @@ export function initialDocuments(): DocumentView[] {
       }),
       sharedInPortfolio: true,
     },
+    {
+      ...document("4d2e8c16-3a5b-4f7c-9e1d-2b3c4d5e6f70", "eer", "STANDARD", {
+        documentNumber: "EF24680",
+        expirationDate: "2025-06-30",
+      }),
+      validityStatus: "EXPIRED",
+      parties: [{ kind: "CUSTOMER", id: "CLI-77", role: "HOLDER" }],
+    },
+    {
+      ...document("9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d", "eer", "STANDARD", {
+        documentNumber: "GH13579",
+      }),
+      validityStatus: "REJECTED",
+      parties: [{ kind: "CUSTOMER", id: "CLI-77", role: "HOLDER" }],
+    },
   ];
 }
 

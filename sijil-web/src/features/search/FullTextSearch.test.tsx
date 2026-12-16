@@ -41,7 +41,7 @@ describe("Recherche globale", () => {
     await searchFromHeader(userEvent.setup(), "carte");
     const list = await screen.findByRole("list", { name: "Documents trouvés en plein texte" });
     const cards = within(list).getAllByRole("listitem");
-    expect(cards).toHaveLength(2);
+    expect(cards).toHaveLength(4);
     expect(cards[0]).toHaveTextContent("Sensible");
     expect(
       within(cards[0] as HTMLElement).getByRole("link", { name: "Client CLI-42" }),
@@ -73,7 +73,7 @@ describe("Recherche globale", () => {
       "href",
       "/dossiers/client/CLI-42",
     );
-    expect(screen.getByRole("heading", { name: "2 documents pour « carte »" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "4 documents pour « carte »" })).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: /Texte cherché/ })).not.toBeInTheDocument();
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows[0]).toHaveTextContent("Type à vérifier");
