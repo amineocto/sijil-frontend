@@ -2,6 +2,7 @@ import { http, HttpResponse } from "msw";
 import type { Schemas } from "@/shared/api";
 import {
   initialRequirementSets,
+  initialRetentionPolicies,
   initialSharing,
   initialTerms,
   DOMAIN,
@@ -29,6 +30,9 @@ export class CatalogueStub extends TypeStub {
   handlers() {
     return [
       http.get("/api/domains", () => HttpResponse.json({ items: DOMAIN })),
+      http.get("/api/retention-policies", () =>
+        HttpResponse.json({ items: initialRetentionPolicies() }),
+      ),
       ...this.requirementHandlers(),
       ...this.sharingHandlers(),
       ...this.dictionaryHandlers(),

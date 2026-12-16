@@ -6,7 +6,7 @@ import type { TypeInfo } from "@/shared/documentTypes";
 import { formatDate } from "@/shared/labels";
 import { QueryState } from "@/shared/QueryState";
 import { RestoreForm } from "@/shared/restoration";
-import type { DocumentPage, DocumentView, PartyType } from "@/shared/types";
+import type { DocumentView, PartyType } from "@/shared/types";
 import { Button, Heading, LoadMore, Notice, Panel } from "@/shared/ui";
 import { DataTable } from "@/shared/ui/page";
 import { EmptyState } from "@/shared/ui/states";
@@ -38,7 +38,7 @@ export function DeletedDocuments({
           params: { query: { partyType, partyId, ...(pageParam ? { cursor: pageParam } : {}) } },
           signal,
         }),
-      ) as unknown as Promise<DocumentPage>,
+      ),
     getNextPageParam: (last) => (last.page.hasMore ? last.page.nextCursor : undefined),
   });
   useEffect(() => {

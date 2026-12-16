@@ -61,7 +61,7 @@ export function DocumentSheet({
         api.GET("/api/documents/{id}", {
           params: { path: { id }, header: accessHeaders(access) },
         }),
-      ) as unknown as Promise<{ data: DocumentView; etag: string }>,
+      ),
   });
 
   const refused = isApiError(document.error) ? document.error : undefined;

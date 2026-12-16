@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, call } from "@/shared/api";
 import { statusLabel } from "@/shared/labels";
 import { QueryState } from "@/shared/QueryState";
-import type { Reception } from "@/shared/types";
 import { Button, Notice, TextLink, type Tone } from "@/shared/ui";
 
 export const RECEPTION_POLL_MS = 2000;
@@ -20,10 +19,7 @@ export function Follow({ id, children }: { id: string; children?: (status: strin
   const client = useQueryClient();
   const reception = useQuery({
     queryKey: ["reception", id],
-    queryFn: () =>
-      call(
-        api.GET("/api/documents/{id}/reception", { params: { path: { id } } }),
-      ) as unknown as Promise<Reception>,
+    queryFn: () => call(api.GET("/api/documents/{id}/reception", { params: { path: { id } } })),
     refetchInterval: (query) =>
       query.state.status !== "error" &&
       query.state.dataUpdateCount < receptionFollow.maxPolls &&

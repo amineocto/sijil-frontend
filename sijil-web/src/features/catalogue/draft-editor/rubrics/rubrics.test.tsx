@@ -121,6 +121,17 @@ describe("Rubriques de l'éditeur : saisie", () => {
     expect(screen.getByText("Coordonnées bancaires signées par la banque")).toBeVisible();
   });
 
+  it("propose les seules politiques de rétention validées, dans une liste", async () => {
+    const { user, panel } = await openRubric("Rétention");
+    const policy = within(panel).getByRole("combobox", { name: /Politique de rétention/ });
+    await within(policy).findByRole("option", { name: /KYC_10Y/ });
+    expect(within(policy).queryByRole("option", { name: /CREDIT_5Y/ })).not.toBeInTheDocument();
+    await user.selectOptions(policy, "KYC_10Y");
+    await save(user);
+
+    expect(definition()).toMatchObject({ retention: { policy: "KYC_10Y" } });
+  });
+
   it("règle le stockage : emplacement, formats, taille et versions", async () => {
     const { user, panel } = await openRubric("Stockage");
     await user.type(within(panel).getByLabelText(/Emplacement de stockage/), "Identite");

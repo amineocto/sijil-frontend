@@ -2,6 +2,7 @@ import { SelectField, TextField } from "@/shared/ui";
 import { PeriodField } from "@/shared/ui/PeriodField";
 import { compact, objectOf, text, type Json } from "./part";
 import { usePart, usePartProblem } from "./parts";
+import { RetentionPolicyField } from "./RetentionPolicyField";
 
 const EXPIRES = [
   { value: "NONE", label: "Pas d'expiration" },
@@ -92,12 +93,10 @@ export function RetentionEditor() {
   };
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <TextField
-        label="Politique de rétention"
-        description="Facultative : code d'une politique validée par la conformité, par exemple KYC_10Y. Si vous en citez une, ses termes remplacent ceux saisis ici à la soumission."
+      <RetentionPolicyField
         value={text(r["policy"])}
-        onChange={(e) => {
-          update({ policy: e.currentTarget.value.toUpperCase() });
+        onChange={(policy) => {
+          update({ policy });
         }}
       />
       <SelectField

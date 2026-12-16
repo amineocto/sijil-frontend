@@ -1,8 +1,12 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 4.2.0
+  version: 4.3.0
   description: |
+    4.3.0 : l'éditeur du catalogue lit les politiques de rétention par `GET /api/retention-policies`
+    (`{items}`, dernière version de chaque politique, relayée du catalogue) et propose les politiques
+    validées dans une liste, au lieu d'un code saisi à la main (L4D-02-F).
+
     4.2.0 : lecture d'une pièce avant son dépôt (ADR 0064), relayée de `sijil-api` (2.1.0) :
     `POST /api/upload-sessions/{id}/readings` et `GET /api/upload-sessions/{id}/reading`.
     4.1.0 : `Document.expiresAt` relayé de `sijil-api` (1.1.0), et `validityStatus` à `EXPIRED`
@@ -1041,6 +1045,19 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+  /api/retention-policies:
+    get:
+      operationId: listRetentionPolicies
+      summary: Politiques de rétention du catalogue, dernière version de chacune (L4D-02)
+      responses:
+        '200':
+          description: Politiques, validées ou non
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RetentionPolicyList' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
   /api/metadata-terms:
     get:
       operationId: listMetadataTerms
@@ -1411,6 +1428,33 @@ components:
       additionalProperties: false
       properties:
         items: { type: array, items: { $ref: '#/components/schemas/Domain' } }
+    RetentionPolicyList:
+      description: Liste dans une enveloppe `{items}`, jamais nue.
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/RetentionPolicy' } }
+    RetentionPolicy:
+      description: Repris de `sijil-catalogue.yaml`.
+      type: object
+      required: [code, version, status, startEvent, duration, onExpiry, legalBasis, draftedBy, draftedAt]
+      additionalProperties: false
+      properties:
+        code: { type: string }
+        version: { type: integer, minimum: 1 }
+        status: { enum: [DRAFT, VALIDATED, REPLACED] }
+        startEvent: { enum: [CREATION, END_OF_RELATIONSHIP, CONTRACT_END, EXPIRATION, BUSINESS_EVENT] }
+        eventCode: { type: [string, 'null'] }
+        duration: { type: string }
+        coldAfter: { type: [string, 'null'] }
+        onExpiry: { enum: [NONE, PURGE] }
+        legalBasis: { type: string }
+        legalReference: { type: [string, 'null'] }
+        draftedBy: { type: string }
+        draftedAt: { type: string, format: date-time }
+        validatedBy: { type: [string, 'null'] }
+        validatedAt: { type: [string, 'null'], format: date-time }
     MetadataTermList:
       description: Liste dans une enveloppe `{items}`, jamais nue.
       type: object

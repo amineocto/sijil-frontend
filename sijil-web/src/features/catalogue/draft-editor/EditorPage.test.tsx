@@ -137,7 +137,9 @@ describe("Éditeur de brouillon", () => {
     await user.click(screen.getByRole("tab", { name: "Rétention" }));
     const panel = screen.getByRole("tabpanel", { name: "Rétention" });
 
-    await user.type(within(panel).getByLabelText(/Politique de rétention/), "kyc_10y");
+    const policy = within(panel).getByRole("combobox", { name: /Politique de rétention/ });
+    await within(policy).findByRole("option", { name: /KYC_10Y/ });
+    await user.selectOptions(policy, "KYC_10Y");
     await user.selectOptions(
       within(panel).getByLabelText(/Point de départ/),
       "END_OF_RELATIONSHIP",

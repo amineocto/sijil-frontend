@@ -33,9 +33,20 @@ export function codeRules(workspace) {
       rules: {
         "sijil/no-comments": "error",
         "max-lines": ["error", MAX_PRODUCTION_LINES],
+        "no-restricted-syntax": [
+          "error",
+          {
+            selector: "TSAsExpression > TSAsExpression.expression > TSUnknownKeyword",
+            message:
+              "Pas de « as unknown as » : le type vient du contrat généré (AUD-20261128-F33).",
+          },
+        ],
       },
     },
-    { files: TESTS, rules: { "max-lines": ["error", MAX_TEST_LINES] } },
+    {
+      files: TESTS,
+      rules: { "max-lines": ["error", MAX_TEST_LINES], "no-restricted-syntax": "off" },
+    },
     ...exemption(exemptedIn(workspace, exemptions.comments), "sijil/no-comments"),
     ...exemption(exemptedIn(workspace, exemptions.length), "max-lines"),
   ];

@@ -330,3 +330,32 @@ export function initialRequirementSets(): Schemas["RequirementSet"][] {
     },
   ];
 }
+
+export function initialRetentionPolicies(): Schemas["RetentionPolicy"][] {
+  const drafted = { draftedBy: "conformite.demo", draftedAt: "2026-11-20T10:00:00Z" };
+  return [
+    {
+      code: "KYC_10Y",
+      version: 2,
+      status: "VALIDATED",
+      startEvent: "END_OF_RELATIONSHIP",
+      duration: "P10Y",
+      coldAfter: "P2Y",
+      onExpiry: "NONE",
+      legalBasis: "Loi 43-05 relative à la lutte contre le blanchiment",
+      ...drafted,
+      validatedBy: "conformite.chef",
+      validatedAt: "2026-11-21T10:00:00Z",
+    },
+    {
+      code: "CREDIT_5Y",
+      version: 1,
+      status: "DRAFT",
+      startEvent: "CONTRACT_END",
+      duration: "P5Y",
+      onExpiry: "NONE",
+      legalBasis: "Projet en cours de rédaction",
+      ...drafted,
+    },
+  ];
+}

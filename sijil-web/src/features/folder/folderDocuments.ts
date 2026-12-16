@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { accessHeaders, type Access } from "@/shared/access";
 import { api, call } from "@/shared/api";
-import type { DocumentPage, DocumentView, PartyType } from "@/shared/types";
+import type { DocumentView, PartyType } from "@/shared/types";
 
 const MAX_PAGES = 10;
 
@@ -25,7 +25,7 @@ export function useFolderDocuments(partyType: PartyType, partyId: string, access
           },
           signal,
         }),
-      ) as unknown as Promise<DocumentPage>,
+      ),
     getNextPageParam: (last, pages) =>
       pages.length < MAX_PAGES && last.page.hasMore ? last.page.nextCursor : undefined,
   });

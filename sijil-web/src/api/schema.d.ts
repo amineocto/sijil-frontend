@@ -592,6 +592,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/retention-policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Politiques de rétention du catalogue, dernière version de chacune (L4D-02) */
+        get: operations["listRetentionPolicies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/metadata-terms": {
         parameters: {
             query?: never;
@@ -804,6 +821,32 @@ export interface components {
         /** @description Liste dans une enveloppe `{items}`, jamais nue. */
         DomainList: {
             items: components["schemas"]["Domain"][];
+        };
+        /** @description Liste dans une enveloppe `{items}`, jamais nue. */
+        RetentionPolicyList: {
+            items: components["schemas"]["RetentionPolicy"][];
+        };
+        /** @description Repris de `sijil-catalogue.yaml`. */
+        RetentionPolicy: {
+            code: string;
+            version: number;
+            /** @enum {unknown} */
+            status: "DRAFT" | "VALIDATED" | "REPLACED";
+            /** @enum {unknown} */
+            startEvent: "CREATION" | "END_OF_RELATIONSHIP" | "CONTRACT_END" | "EXPIRATION" | "BUSINESS_EVENT";
+            eventCode?: string | null;
+            duration: string;
+            coldAfter?: string | null;
+            /** @enum {unknown} */
+            onExpiry: "NONE" | "PURGE";
+            legalBasis: string;
+            legalReference?: string | null;
+            draftedBy: string;
+            /** Format: date-time */
+            draftedAt: string;
+            validatedBy?: string | null;
+            /** Format: date-time */
+            validatedAt?: string | null;
         };
         /** @description Liste dans une enveloppe `{items}`, jamais nue. */
         MetadataTermList: {
@@ -2661,6 +2704,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DomainList"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    listRetentionPolicies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Politiques, validées ou non */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionPolicyList"];
                 };
             };
             401: components["responses"]["Problem"];
