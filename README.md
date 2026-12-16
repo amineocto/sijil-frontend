@@ -2,7 +2,7 @@
 
 Front unique de **Sijil**, la plateforme documentaire d'AWB : recherche et dossiers clients, fiche document, dépôt, complétude, et catalogue des types (plan de classement, exigences, dictionnaire de métadonnées, revues, partage 360).
 
-Le backend vit dans le dépôt voisin **[sijil-kit](https://github.com/amineocto/sijil)** : API, catalogue, worker et `admin-channel`, le BFF qui sert ce front et porte la session (ADR 0032).
+Le backend vit dans le dépôt voisin **[sijil-kit](https://github.com/amineocto/sijil)** : API, catalogue, worker et `admin-channel`, le BFF qui sert ce front et porte la session, gardée dans Redis (ADR 0032, ADR 0062).
 
 ```text
 workspace-ged/
@@ -50,7 +50,7 @@ make dev-bff
 | Vérification complète, identique à la CI | `make ci` |
 | Vérification du front seul | `npm run ci -w sijil-web` |
 | Mise en forme | `npm run format -w sijil-web` |
-| Contrat du BFF changé dans `sijil-kit` | `make contract-sync` (recopie puis régénère `src/api/schema.d.ts`) |
+| Contrat du BFF changé dans `sijil-kit` | `make contract-sync` (recopie puis régénère `sijil-web/src/api/schema.d.ts`) |
 | Build de production | `make build` |
 | Essais sur la pile locale réelle (hors CI) | `make e2e-stack` |
 
@@ -62,5 +62,5 @@ make dev-bff
 
 - [docs/architecture.md](docs/architecture.md) : structure, écrans, données, tests.
 - [docs/spec/09-fronts.md](docs/spec/09-fronts.md) : socle commun et exigences UX.
-- [docs/adr/](docs/adr/README.md) : décisions propres au front. Le registre complet des ADR reste dans `sijil-kit/docs/adr`.
+- [docs/adr/](docs/adr/README.md) : décisions propres au front. Le registre complet des ADR reste dans `sijil-kit/project/docs/adr`.
 - [sijil-web/README.md](sijil-web/README.md) : BFF, session, écrans documents, scénario de bout en bout.

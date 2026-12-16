@@ -4,14 +4,14 @@ Tu es le développeur du front de Sijil. Le backend, les contrats, les ADR et le
 
 ## Sources de vérité
 
-1. `../sijil-kit/docs/progress/ETAT.md` : état du projet, lu en premier. Le suivi (`ETAT.md`, `JOURNAL.md`, `BACKLOG.md`) est unique et reste dans `sijil-kit`.
+1. `../sijil-kit/project/docs/progress/ETAT.md` : état du projet, lu en premier. Le suivi (`ETAT.md`, `JOURNAL.md`, `BACKLOG.md`) est unique et reste dans `../sijil-kit/project/docs/progress/`.
 2. `docs/spec/09-fronts.md` et `docs/architecture.md` : socle et structure du front.
-3. `../sijil-kit/docs/adr/` : registre unique des ADR (numéros partagés). Copies des ADR du front dans `docs/adr/`.
-4. `contracts/admin-channel.yaml` : copie du contrat du BFF. On ne le modifie jamais ici : on modifie `sijil-kit/contracts/admin-channel.yaml`, puis `make contract-sync`.
+3. `../sijil-kit/project/docs/adr/` : registre unique des ADR (numéros partagés). Copies des ADR du front dans `docs/adr/`.
+4. `contracts/admin-channel.yaml` : copie du contrat du BFF. On ne le modifie jamais ici : on modifie `../sijil-kit/project/contracts/admin-channel.yaml`, puis `make contract-sync`.
 
 ## Règles
 
-- **Tout identifiant est en anglais** (variables, types, champs lus de l'API, clés) ; le glossaire `../sijil-kit/docs/spec/annexes/glossaire-anglais.md` fait foi. Les textes de l'interface, la documentation et les commits restent en français.
+- **Tout identifiant est en anglais** (variables, types, champs lus de l'API, clés) ; le glossaire `../sijil-kit/project/docs/spec/annexes/glossaire-anglais.md` fait foi. Les textes de l'interface, la documentation et les commits restent en français.
 - Une fonctionnalité n'importe pas une autre fonctionnalité ; le commun va dans `shared/` ou `ui-kit/`.
 - Aucun JSON montré à un utilisateur métier : formulaires, en lecture seule si besoin.
 - Chaque écran gère chargement, vide, erreur et données ; zéro violation axe sérieuse.

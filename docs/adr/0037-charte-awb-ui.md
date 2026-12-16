@@ -20,7 +20,7 @@ FRT-04 prévoyait déjà ce cas : « celle de l'application d'administration Rea
 ## Décision
 
 1. **Composants et charte.** Sijil web utilise `@awb/ui` (boutons, champs, cases, boutons radio, alertes, étiquettes, avatar), sa feuille de style et ses jetons de couleur, avec Tailwind 4 pour la mise en page. Mantine est retiré. La coquille reprend celle du CRC : barre latérale avec logo, navigation et utilisateur connecté ; contenu sur fond gris clair.
-2. **Origine du paquet.** Tant que le Nexus n'est pas joignable, `@awb/ui` est construit en local depuis le dépôt fourni (`make awb-ui AWB_UI_SRC=<chemin>`), et le paquet produit, `web/vendor/awb-ui-<version>.tgz`, n'est jamais versionné. Le code interne de la banque ne quitte donc pas le poste, et aucun paquet public du même nom ne peut être installé par erreur. Dès que le Nexus est joignable, la dépendance pointe sur la version publiée.
+2. **Origine du paquet.** Tant que le Nexus n'est pas joignable, `@awb/ui` est construit en local depuis le dépôt fourni (`make awb-ui AWB_UI_SRC=<chemin>`), et le paquet produit, `vendor/awb-ui-<version>.tgz`, n'est jamais versionné. Le code interne de la banque ne quitte donc pas le poste, et aucun paquet public du même nom ne peut être installé par erreur. Dès que le Nexus est joignable, la dépendance pointe sur la version publiée.
 3. **Polices.** La feuille de `@awb/ui` embarque ses polices en `data:` (300 Ko compressés). La CSP du BFF (`font-src 'self'`) les refuserait. Un greffon Vite les retire, et Inter est servie en fichiers par `@fontsource-variable/inter`.
 4. **Écarts imposés par l'accessibilité** (09-fronts.md, WCAG 2.1 AA), à signaler à l'équipe d'`@awb/ui` :
 

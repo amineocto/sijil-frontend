@@ -2,7 +2,7 @@
 
 Statut : acceptée
 Date : 2026-11-28
-Décisions liées : principe P9 (simplicité), spec 08 (axe « clean code »), ADR 0026 (structure par couche), ADR 0037 (socle du front), revue du 2026-11-28 (`docs/audit/2026-11-28-global.md` ; constats AUD-20261128-J10, J13, F34, F38)
+Décisions liées : principe P9 (simplicité), spec 08 (axe « clean code »), ADR 0026 (structure par couche), ADR 0037 (socle du front), revue du 2026-11-28 (constats AUD-20261128-J10, J13, F34, F38)
 Responsable de validation : responsable du projet
 Validée par : responsable du projet, 2026-11-28 (« Accept as proposed ») : les quatre choix proposés sont retenus
 
@@ -66,7 +66,7 @@ La règle des 300 lignes est donc presque tenue : 15 fichiers de production à d
 
 - Un fichier de code de production ne dépasse pas **300 lignes**, toutes lignes comptées. Java : `src/main/java`. Front : `sijil-web/src` et `ui-kit/src`, hors tests et jeux de données.
 - Les tests et les jeux de données de test gardent la limite actuelle de **500 lignes**.
-- Les fichiers générés sont exclus (`src/api/schema.d.ts`).
+- Les fichiers générés sont exclus (`sijil-web/src/api/schema.d.ts`).
 - La limite d'une méthode Java reste à 60 lignes.
 
 ### 2. Commentaires
@@ -82,7 +82,7 @@ La règle des 300 lignes est donc presque tenue : 15 fichiers de production à d
 
 - Exceptions :
   - les directives d'outil (`eslint-disable` avec son motif, `@ts-expect-error`) ;
-  - la Javadoc des contrats publiés à d'autres équipes : `libs/source-spi` aujourd'hui, le SDK de l'API demain.
+  - la Javadoc des contrats publiés à d'autres équipes : `../sijil-kit/commons/source-spi` aujourd'hui, le SDK de l'API demain.
 - Hors périmètre : les fichiers de configuration (YAML, XML, SQL, Makefile).
 
 ### 3. Code écrit comme une spécification
@@ -112,9 +112,9 @@ Convention, sans outil : un nom de méthode énonce la règle (`canEndItsRetenti
 |---|---|---|
 | 300 lignes | Checkstyle `FileLength` : 300 sur le code de production, 500 sur les tests | ESLint `max-lines` : 300, et 500 sur les tests et jeux de données |
 | Aucun commentaire | Checkstyle `IllegalToken` sur les jetons de commentaire | Règle locale `eslint-rules/no-comments.mjs` |
-| Exception permanente | `config/checkstyle/suppressions.xml` : Javadoc de `libs/source-spi` | Directives d'outil, reconnues par la règle |
-| Dérogations provisoires | `config/checkstyle/exemptions-adr-0046.xml` | `eslint-rules/exemptions-adr-0046.json` |
-| Liste tenue à jour | `scripts/code-rule-exemptions.py`, lancé par `make java-ci` | `scripts/check-code-rule-exemptions.mjs`, lancé par `npm run ci` |
+| Exception permanente | `../sijil-kit/project/build/checkstyle/suppressions.xml` : Javadoc de `../sijil-kit/commons/source-spi` | Directives d'outil, reconnues par la règle |
+| Dérogations provisoires | `../sijil-kit/project/build/checkstyle/exemptions-adr-0046.xml` | `eslint-rules/exemptions-adr-0046.json` |
+| Liste tenue à jour | `../sijil-kit/project/scripts/code-rule-exemptions.py`, lancé par `make java-ci` de `sijil-kit` | `scripts/check-code-rule-exemptions.mjs` du dépôt `sijil-frontend`, lancé par `make ci` |
 
 Aucune dépendance nouvelle. Le script de chaque dépôt fait échouer la CI si un fichier de la liste respecte déjà la règle ou n'existe plus : la liste ne garde que des fichiers encore à traiter.
 
@@ -136,7 +136,7 @@ Dérogations au 2026-11-28, relevées par les outils eux-mêmes :
 ## Points décidés le 2026-11-28
 
 1. **Tests** : limite à 500 lignes ; 300 pour le code de production.
-2. **Javadoc des contrats publiés** (`libs/source-spi`, futur SDK) : seule exception admise.
+2. **Javadoc des contrats publiés** (`../sijil-kit/commons/source-spi`, futur SDK) : seule exception admise.
 3. **Comptage** : toutes les lignes du fichier.
 4. **Mise en conformité** : liste de dérogations qui ne peut que diminuer.
 
