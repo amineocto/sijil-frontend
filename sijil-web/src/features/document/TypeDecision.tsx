@@ -5,7 +5,7 @@ import { useIdempotencyKey } from "@/shared/idempotency";
 import { DOCUMENT_CHANGED, MutationError } from "@/shared/MutationError";
 import { usePublishedType } from "@/shared/typeQueries";
 import type { DocumentView } from "@/shared/types";
-import { Button, Notice } from "@/shared/ui";
+import { Button, Notice, Panel } from "@/shared/ui";
 import { BUTTON_ROW } from "@/shared/ui/focus";
 import { ChangeTypeForm } from "@/features/document/ChangeTypeForm";
 
@@ -70,17 +70,19 @@ export function TypeDecision({ document, etag }: { document: DocumentView; etag:
       </div>
       <MutationError error={confirm.error} stale={DOCUMENT_CHANGED} />
       {changing && (
-        <ChangeTypeForm
-          document={document}
-          etag={etag}
-          initialType={detectedLabel ? (detected ?? "") : ""}
-          onCancel={() => {
-            setChanging(false);
-          }}
-          onDone={() => {
-            finish("Type changé.");
-          }}
-        />
+        <Panel>
+          <ChangeTypeForm
+            document={document}
+            etag={etag}
+            initialType={detectedLabel ? (detected ?? "") : ""}
+            onCancel={() => {
+              setChanging(false);
+            }}
+            onDone={() => {
+              finish("Type changé.");
+            }}
+          />
+        </Panel>
       )}
     </div>
   );
