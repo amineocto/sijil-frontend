@@ -5,7 +5,9 @@ test.use({ viewport: { width: 1440, height: 900 } });
 
 const TO_VERIFY = "/dossiers/client/CLI-42?document=2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11";
 
-test("un conseiller confirme le type d'une pièce à vérifier depuis le dossier", async ({ page }) => {
+test("un conseiller confirme le type d'une pièce à vérifier depuis le dossier", async ({
+  page,
+}) => {
   await page.goto(TO_VERIFY);
   const opened = page.getByRole("region", { name: "Pièce ouverte" });
   const decision = opened.getByRole("group", { name: "Décision sur le type" });
