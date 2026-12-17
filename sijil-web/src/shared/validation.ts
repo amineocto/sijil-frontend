@@ -155,6 +155,9 @@ const SERVER_CODES: Record<string, string> = {
   MAXIMUM: "Valeur trop grande",
   ADDITIONALPROPERTIES: "Champ non prévu par le type",
   ROLE_NOT_ALLOWED: "Rôle non admis pour ce type",
+  SENSITIVITY_DOWNGRADE:
+    "Ce type est moins protégé que le type actuel : le changement baisserait la sensibilité",
+  RETENTION_SHORTENED: "Ce type conserve la pièce moins longtemps que le type actuel",
   FORMAT_NOT_ALLOWED: "Format de fichier non admis pour ce type",
   CONTENT_MISSING: "Le fichier n'est pas arrivé : renvoyez-le",
   CONTENT_MISMATCH: "Le fichier reçu ne correspond pas : renvoyez-le",

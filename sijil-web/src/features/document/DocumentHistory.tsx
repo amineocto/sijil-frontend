@@ -6,6 +6,7 @@ import { formatDate, formatSize, statusLabel } from "@/shared/labels";
 import { QueryState } from "@/shared/QueryState";
 import { Heading, Table, Tag, Td, Th } from "@/shared/ui";
 import { formatLabel } from "@/shared/validation";
+import { TypeChangeHistory } from "@/features/document/TypeChangeHistory";
 
 function historyQuery(id: string, part: string, access: Access) {
   return { queryKey: ["document", id, part, access] } as const;
@@ -110,6 +111,7 @@ export function DocumentHistory({ id, access }: { id: string; access: Access }) 
           </Table>
         )}
       </QueryState>
+      <TypeChangeHistory id={id} access={access} />
       <Heading level={3}>Usages par d&apos;autres parcours</Heading>
       <QueryState query={usages}>
         {({ items }) =>

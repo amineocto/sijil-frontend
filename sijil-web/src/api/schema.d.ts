@@ -446,6 +446,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/documents/{id}/type-confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmation du type d'une pièce à vérifier (UX2)
+         * @description Relais de `POST /v1/documents/{id}/type-confirmations` de `sijil-api` : garde le type déclaré
+         *     et lève l'alerte « à vérifier ». 422 `not-to-verify` si la pièce n'est pas à vérifier.
+         */
+        post: operations["confirmDocumentType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/{id}/type-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Changements et confirmations de type (UX2) */
+        get: operations["listTypeChanges"];
+        put?: never;
+        /**
+         * Changement de type d'une pièce (UX2)
+         * @description Relais de `POST /v1/documents/{id}/type-changes` de `sijil-api`. Le motif est obligatoire ;
+         *     `metadata` remplace les métadonnées et se valide par le type cible (422 champ par champ). Un
+         *     changement qui baisse la sensibilité ou raccourcit la conservation est refusé (422). Un
+         *     second envoi est refusé par `If-Match` (412), la révision ayant changé.
+         */
+        post: operations["changeDocumentType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/documents/{id}/usages": {
         parameters: {
             query?: never;
@@ -871,6 +916,47 @@ export interface components {
         /** @description Liste dans une enveloppe `{items}`, jamais nue. */
         VersionList: {
             items: components["schemas"]["Version"][];
+        };
+        TypeConfirmed: {
+            /** Format: uuid */
+            documentId: string;
+            documentType: string;
+            revision: number;
+        };
+        TypeChangeRequest: {
+            documentType: string;
+            reason: string;
+            /** @description Métadonnées remplaçantes, validées par le type cible. */
+            metadata?: Record<string, unknown>;
+        };
+        TypeChanged: {
+            /** Format: uuid */
+            documentId: string;
+            documentType: string;
+            typeVersion: number;
+            /** @enum {unknown} */
+            sensitivity: "STANDARD" | "SENSITIVE" | "RESTRICTED";
+            revision: number;
+        };
+        TypeChangeEntry: {
+            revision: number;
+            /** @enum {unknown} */
+            kind: "CHANGE" | "CONFIRMATION";
+            typeBefore: string;
+            typeAfter: string;
+            /** @enum {unknown} */
+            sensitivityBefore: "STANDARD" | "SENSITIVE" | "RESTRICTED";
+            /** @enum {unknown} */
+            sensitivityAfter: "STANDARD" | "SENSITIVE" | "RESTRICTED";
+            /** @description Vide pour une confirmation. */
+            reason?: string | null;
+            author: string;
+            /** Format: date-time */
+            changedAt: string;
+        };
+        /** @description Liste dans une enveloppe `{items}`, jamais nue. */
+        TypeChangeList: {
+            items: components["schemas"]["TypeChangeEntry"][];
         };
         /** @description Liste dans une enveloppe `{items}`, jamais nue. */
         MetadataRevisionList: {
@@ -2407,6 +2493,118 @@ export interface operations {
             409: components["responses"]["Problem"];
             412: components["responses"]["Problem"];
             413: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    confirmDocumentType: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": components["parameters"]["IfMatch"];
+                /** @description Clé de rejeu d'un même envoi, tirée par l'écran ; le BFF n'en invente jamais. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: components["parameters"]["DocumentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Type confirmé */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypeConfirmed"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+            428: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    listTypeChanges: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
+                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 */
+                "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
+                /**
+                 * @description Motif de bris de glace saisi par l'utilisateur pour du RESTRICTED, relayé seulement pour le
+                 *     rôle `sijil-break-glass` (403 sinon, ADR 0011). Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
+                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 */
+                "X-Break-Glass-Reason"?: components["parameters"]["BreakGlassReason"];
+            };
+            path: {
+                id: components["parameters"]["DocumentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Historique des types, du plus récent au plus ancien */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypeChangeList"];
+                };
+            };
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    changeDocumentType: {
+        parameters: {
+            query?: never;
+            header: {
+                "If-Match": components["parameters"]["IfMatch"];
+            };
+            path: {
+                id: components["parameters"]["DocumentId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TypeChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description Type changé */
+            200: {
+                headers: {
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypeChanged"];
+                };
+            };
+            400: components["responses"]["Problem"];
+            401: components["responses"]["Problem"];
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            412: components["responses"]["Problem"];
             422: components["responses"]["Problem"];
             428: components["responses"]["Problem"];
             502: components["responses"]["Problem"];

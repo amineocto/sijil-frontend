@@ -22,6 +22,7 @@ import {
 import { DocumentHistory } from "@/features/document/DocumentHistory";
 import { useMetadataLabel } from "@/features/document/metadataLabels";
 import { Preview } from "@/features/document/Preview";
+import { TypeDecision } from "@/features/document/TypeDecision";
 import { VerificationNotice } from "@/features/document/VerificationNotice";
 import { Button, Heading, Notice, Panel, Table, Tabs, Tag, Td, TextLink, Th } from "@/shared/ui";
 import { Page, Section } from "@/shared/ui/page";
@@ -181,6 +182,9 @@ function Sheet({
           detected={document.verification.detectedType}
           compact={frame === "drawer"}
         />
+      )}
+      {canContribute(session.data, document.domain) && (
+        <TypeDecision document={document} etag={etag} />
       )}
       <div className="@container">
         <div className="grid gap-5 @4xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">

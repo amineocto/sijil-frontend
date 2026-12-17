@@ -1,8 +1,13 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 4.4.0
+  version: 4.5.0
   description: |
+    4.5.0 : décision sur une pièce « à vérifier » (UX2) : `POST /api/documents/{id}/type-confirmations`
+    garde le type et lève l'alerte, `POST /api/documents/{id}/type-changes` change le type avec un
+    motif et les métadonnées du type cible ; `GET /api/documents/{id}/type-changes` rend l'historique
+    des changements et des confirmations.
+
     4.4.0 : la complétude relaie de la Vision 360 (3.2.0) les pièces écartées et leur motif
     (`excluded`), `reusable` par exigence et `sijilId` par pièce Sijil (UX2).
 
@@ -840,6 +845,84 @@ paths:
         '422': { $ref: '#/components/responses/Problem' }
         '428': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+  /api/documents/{id}/type-confirmations:
+    post:
+      operationId: confirmDocumentType
+      summary: Confirmation du type d'une pièce à vérifier (UX2)
+      description: |
+        Relais de `POST /v1/documents/{id}/type-confirmations` de `sijil-api` : garde le type déclaré
+        et lève l'alerte « à vérifier ». 422 `not-to-verify` si la pièce n'est pas à vérifier.
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Type confirmé
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TypeConfirmed' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '412': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '428': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /api/documents/{id}/type-changes:
+    get:
+      operationId: listTypeChanges
+      summary: Changements et confirmations de type (UX2)
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+        - $ref: '#/components/parameters/AccessPurpose'
+        - $ref: '#/components/parameters/BreakGlassReason'
+      responses:
+        '200':
+          description: Historique des types, du plus récent au plus ancien
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TypeChangeList' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: changeDocumentType
+      summary: Changement de type d'une pièce (UX2)
+      description: |
+        Relais de `POST /v1/documents/{id}/type-changes` de `sijil-api`. Le motif est obligatoire ;
+        `metadata` remplace les métadonnées et se valide par le type cible (422 champ par champ). Un
+        changement qui baisse la sensibilité ou raccourcit la conservation est refusé (422). Un
+        second envoi est refusé par `If-Match` (412), la révision ayant changé.
+      parameters:
+        - $ref: '#/components/parameters/DocumentId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TypeChangeRequest' }
+      responses:
+        '200':
+          description: Type changé
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TypeChanged' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '412': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+        '428': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
   /api/documents/{id}/usages:
     get:
       operationId: listUsages
@@ -1500,6 +1583,55 @@ components:
       additionalProperties: false
       properties:
         items: { type: array, items: { $ref: '#/components/schemas/Version' } }
+    TypeConfirmed:
+      type: object
+      required: [documentId, documentType, revision]
+      additionalProperties: false
+      properties:
+        documentId: { type: string, format: uuid }
+        documentType: { type: string }
+        revision: { type: integer, minimum: 1 }
+    TypeChangeRequest:
+      type: object
+      required: [documentType, reason]
+      additionalProperties: false
+      properties:
+        documentType: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,63}$' }
+        reason: { type: string, minLength: 3, maxLength: 500 }
+        metadata:
+          description: Métadonnées remplaçantes, validées par le type cible.
+          type: object
+    TypeChanged:
+      type: object
+      required: [documentId, documentType, typeVersion, sensitivity, revision]
+      additionalProperties: false
+      properties:
+        documentId: { type: string, format: uuid }
+        documentType: { type: string }
+        typeVersion: { type: integer, minimum: 1 }
+        sensitivity: { enum: [STANDARD, SENSITIVE, RESTRICTED] }
+        revision: { type: integer, minimum: 1 }
+    TypeChangeEntry:
+      type: object
+      required: [revision, kind, typeBefore, typeAfter, sensitivityBefore, sensitivityAfter, author, changedAt]
+      additionalProperties: false
+      properties:
+        revision: { type: integer, minimum: 1 }
+        kind: { enum: [CHANGE, CONFIRMATION] }
+        typeBefore: { type: string }
+        typeAfter: { type: string }
+        sensitivityBefore: { enum: [STANDARD, SENSITIVE, RESTRICTED] }
+        sensitivityAfter: { enum: [STANDARD, SENSITIVE, RESTRICTED] }
+        reason: { type: [string, 'null'], description: Vide pour une confirmation. }
+        author: { type: string }
+        changedAt: { type: string, format: date-time }
+    TypeChangeList:
+      description: Liste dans une enveloppe `{items}`, jamais nue.
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/TypeChangeEntry' } }
     MetadataRevisionList:
       description: Liste dans une enveloppe `{items}`, jamais nue.
       type: object

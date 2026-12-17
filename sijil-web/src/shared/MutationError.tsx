@@ -10,6 +10,8 @@ export const DOCUMENT_CHANGED = "Le document a changé depuis son affichage : re
 const BUSINESS_MESSAGES: Record<string, string> = {
   "vip-change-forbidden": "Seul le parcours VIP peut changer le marqueur VIP d'un document.",
   "vip-change-reason-required": "Un motif est obligatoire pour changer le marqueur VIP.",
+  "not-to-verify": "Le type de cette pièce n'est plus à vérifier : rechargez la page.",
+  "type-change-not-admitted": "Ce changement de type n'est pas admis pour cette pièce.",
 };
 
 export function mutationMessage(error: unknown, stale = STALE_DATA): string {

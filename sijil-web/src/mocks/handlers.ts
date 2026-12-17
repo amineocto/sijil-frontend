@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { CatalogueStub } from "@/mocks/catalogue-handlers";
 import { CIN, CONTRIBUTOR, dueDate, initialDocuments } from "@/mocks/data";
+import { typeDecisionHandlers } from "@/mocks/type-decision-handlers";
 import type { Schemas } from "@/shared/api";
 import type { Session } from "@/shared/session";
 import type { DocumentView, Party } from "@/shared/types";
@@ -45,6 +46,7 @@ export class SijilStub extends CatalogueStub {
   revisions: Record<string, Revision[]> = {};
   pending: Record<string, number> = {};
   deleted: string[] = [];
+  typeChanges: Record<string, Schemas["TypeChangeEntry"][]> = {};
 
   override reset() {
     Object.assign(this, new SijilStub());
@@ -57,6 +59,7 @@ export class SijilStub extends CatalogueStub {
         params["code"] === "CIN" ? HttpResponse.json(CIN) : undefined,
       ),
       ...super.handlers(),
+      ...typeDecisionHandlers(this),
       http.post("/api/completeness-evaluations", async ({ request }) =>
         HttpResponse.json(completeness((await request.json()) as CompletenessRequest)),
       ),
