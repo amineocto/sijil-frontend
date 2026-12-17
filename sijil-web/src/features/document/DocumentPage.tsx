@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { LoadingState } from "@/shared/ui/states";
-import { usePublishedType } from "@/shared/typeQueries";
 import { AccessFields, accessProblem } from "@/shared/AccessFields";
 import { accessHeaders, type Access } from "@/shared/access";
 import { api, callWithETag, isApiError } from "@/shared/api";
@@ -23,6 +22,7 @@ import {
 import { DocumentHistory } from "@/features/document/DocumentHistory";
 import { useMetadataLabel } from "@/features/document/metadataLabels";
 import { Preview } from "@/features/document/Preview";
+import { VerificationNotice } from "@/features/document/VerificationNotice";
 import { Button, Heading, Notice, Panel, Table, Tabs, Tag, Td, TextLink, Th } from "@/shared/ui";
 import { Page, Section } from "@/shared/ui/page";
 import { CodeIcon, SENSITIVITY_ICONS } from "@/shared/ui/icons";
@@ -179,6 +179,7 @@ function Sheet({
         <VerificationNotice
           declared={document.documentType.label}
           detected={document.verification.detectedType}
+          compact={frame === "drawer"}
         />
       )}
       <div className="@container">
@@ -255,40 +256,12 @@ function Sheet({
     );
   }
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1.5">
         <Heading>{heading}</Heading>
         <div className="flex flex-wrap gap-2">{tags}</div>
       </div>
       {body}
     </div>
   );
-}
-
-function VerificationNotice({
-  declared,
-  detected,
-}: {
-  declared: string;
-  detected?: string | undefined;
-}) {
-  return (
-    <Notice tone="warning" title="Type à vérifier" role="status">
-      {detected ? (
-        <DetectedType code={detected} declared={declared} />
-      ) : (
-        `Les traitements n'ont reconnu aucun type de document dans ce contenu : rien ne confirme qu'il s'agit d'un document de type « ${declared} ».`
-      )}{" "}
-      Le parcours doit vérifier le type, et le corriger s&apos;il le faut.
-    </Notice>
-  );
-}
-
-function DetectedType({ code, declared }: { code: string; declared: string }) {
-  const definition = usePublishedType(code).data?.definition as
-    { labels?: { fr?: string } } | undefined;
-  const detected = definition?.labels?.fr;
-  return detected
-    ? `Les traitements ont détecté un document de type « ${detected} », et non « ${declared} ».`
-    : `Les traitements ont détecté un autre type de document que « ${declared} ».`;
 }

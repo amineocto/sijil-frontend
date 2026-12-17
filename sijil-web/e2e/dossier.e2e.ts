@@ -60,4 +60,15 @@ test.describe("sur un portable de conseiller (1366 px)", () => {
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
   });
+
+  test("l'aperçu de la pièce ouverte se voit sans faire défiler", async ({ page }) => {
+    await page.goto("/dossiers/client/CLI-42?document=2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11");
+    const opened = page.getByRole("region", { name: "Pièce ouverte" });
+    await expect(opened.getByText("Type à vérifier")).toBeVisible();
+    const preview = opened.locator("img, iframe").first();
+    await expect(preview).toBeVisible();
+    const box = await preview.boundingBox();
+    expect(box).not.toBeNull();
+    expect((box?.y ?? 768) + 200).toBeLessThanOrEqual(768);
+  });
 });
