@@ -1221,7 +1221,18 @@ export interface components {
             createdAt: string;
             /** Format: date */
             expiresAt?: string | null;
+            /** @description Identifiant Sijil de la pièce, absent pour une autre source. */
+            sijilId?: string | null;
         };
+        CompletenessExclusion: {
+            candidate: components["schemas"]["CompletenessCandidate"];
+            reason: components["schemas"]["ExclusionReason"];
+        };
+        /**
+         * @description Premier motif, dans cet ordre : non fournie pour ce dossier, refusée, expirée, trop ancienne, type à vérifier, niveau de vérification insuffisant.
+         * @enum {string}
+         */
+        ExclusionReason: "NOT_COLLECTED" | "REJECTED" | "EXPIRED" | "TOO_OLD" | "TYPE_TO_VERIFY" | "INSUFFICIENT_ASSURANCE";
         /** @description Repris de `vision360-api.yaml` (CompletenessResult). */
         CompletenessResult: {
             requirementSet: string;
@@ -1235,11 +1246,15 @@ export interface components {
                 id: string;
                 label?: string | null;
                 anyOf: string[];
+                /** @description Faux pour une exigence « à fournir pour chaque nouveau dossier » : seules les pièces fournies pour ce dossier (`collectedDocumentIds`) la réunissent. */
+                reusable: boolean;
                 parties: {
                     party?: components["schemas"]["CompletenessParty"] | null;
                     state: components["schemas"]["CompletenessState"];
                     required: number;
                     candidates: components["schemas"]["CompletenessCandidate"][];
+                    /** @description Pièces du bon type qui ne comptent pas, avec le premier motif qui les écarte ; une pièce qui compte n'y figure jamais. */
+                    excluded: components["schemas"]["CompletenessExclusion"][];
                 }[];
             }[];
             toRequest: {

@@ -398,6 +398,18 @@ async function withIdempotencyKey(
 type CompletenessRequest = import("@/shared/completeness/completeness").CompletenessRequest;
 type CompletenessResult = import("@/shared/completeness/completeness").CompletenessResult;
 
+function sijilCandidate(sijilId: string, status: "VALID" | "TO_VERIFY") {
+  return {
+    id: `sijil-${sijilId}`,
+    type: "CIN",
+    source: "SIJIL",
+    status,
+    createdAt: "2026-11-12T09:30:00Z",
+    expiresAt: null,
+    sijilId,
+  };
+}
+
 function completeness(request: CompletenessRequest): CompletenessResult {
   const date = request.evaluationDate ?? "2026-11-22";
   const parties = request.parties.map((party) => {
@@ -407,9 +419,10 @@ function completeness(request: CompletenessRequest): CompletenessResult {
       : date > "2031-03-10"
         ? "EXPIRED"
         : "SATISFIED";
+    const folder = party.id === "CLI-42";
     return {
       party,
-      state,
+      state: folder ? ("SATISFIED" as const) : state,
       required: 1,
       candidates: known
         ? [
@@ -420,6 +433,17 @@ function completeness(request: CompletenessRequest): CompletenessResult {
               status: "VALID" as const,
               createdAt: "2025-03-12T03:41:00Z",
               expiresAt: "2031-03-10",
+              sijilId: null,
+            },
+          ]
+        : folder
+          ? [sijilCandidate("7b0e9f3a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "VALID")]
+          : [],
+      excluded: folder
+        ? [
+            {
+              candidate: sijilCandidate("2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11", "TO_VERIFY"),
+              reason: "TYPE_TO_VERIFY" as const,
             },
           ]
         : [],
@@ -433,7 +457,30 @@ function completeness(request: CompletenessRequest): CompletenessResult {
     partial: false,
     hiddenByAccessPolicy: 0,
     requirements: [
-      { id: "identite", label: "Pièce d'identité", anyOf: ["CIN", "PASSPORT"], parties },
+      {
+        id: "identite",
+        label: "Pièce d'identité",
+        anyOf: ["CIN", "PASSPORT"],
+        reusable: true,
+        parties,
+      },
+      ...(parties.some((p) => p.party.id === "CLI-42")
+        ? [
+            {
+              id: "domicile",
+              label: "Justificatif de domicile",
+              anyOf: ["PROOF_OF_ADDRESS"],
+              reusable: true,
+              parties: parties.map((p) => ({
+                party: p.party,
+                state: "MISSING" as const,
+                required: 1,
+                candidates: [],
+                excluded: [],
+              })),
+            },
+          ]
+        : []),
     ],
     toRequest: parties
       .filter((p) => p.state !== "SATISFIED")

@@ -1,8 +1,11 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 4.3.0
+  version: 4.4.0
   description: |
+    4.4.0 : la complétude relaie de la Vision 360 (3.2.0) les pièces écartées et leur motif
+    (`excluded`), `reusable` par exigence et `sijilId` par pièce Sijil (UX2).
+
     4.3.0 : l'éditeur du catalogue lit les politiques de rétention par `GET /api/retention-policies`
     (`{items}`, dernière version de chaque politique, relayée du catalogue) et propose les politiques
     validées dans une liste, au lieu d'un code saisi à la main (L4D-02-F).
@@ -1951,6 +1954,22 @@ components:
         status: { type: string, enum: [VALID, EXPIRED, TO_VERIFY, REJECTED] }
         createdAt: { type: string, format: date-time }
         expiresAt: { type: [string, 'null'], format: date }
+        sijilId:
+          description: Identifiant Sijil de la pièce, absent pour une autre source.
+          type: [string, 'null']
+    CompletenessExclusion:
+      type: object
+      required: [candidate, reason]
+      additionalProperties: false
+      properties:
+        candidate: { $ref: '#/components/schemas/CompletenessCandidate' }
+        reason: { $ref: '#/components/schemas/ExclusionReason' }
+    ExclusionReason:
+      description: >-
+        Premier motif, dans cet ordre : non fournie pour ce dossier, refusée, expirée, trop
+        ancienne, type à vérifier, niveau de vérification insuffisant.
+      type: string
+      enum: [NOT_COLLECTED, REJECTED, EXPIRED, TOO_OLD, TYPE_TO_VERIFY, INSUFFICIENT_ASSURANCE]
     CompletenessResult:
       description: Repris de `vision360-api.yaml` (CompletenessResult).
       type: object
@@ -1967,17 +1986,22 @@ components:
           type: array
           items:
             type: object
-            required: [id, anyOf, parties]
+            required: [id, anyOf, reusable, parties]
             additionalProperties: false
             properties:
               id: { type: string }
               label: { type: [string, 'null'] }
               anyOf: { type: array, items: { type: string } }
+              reusable:
+                description: >-
+                  Faux pour une exigence « à fournir pour chaque nouveau dossier » : seules les
+                  pièces fournies pour ce dossier (`collectedDocumentIds`) la réunissent.
+                type: boolean
               parties:
                 type: array
                 items:
                   type: object
-                  required: [state, required, candidates]
+                  required: [state, required, candidates, excluded]
                   additionalProperties: false
                   properties:
                     party:
@@ -1989,6 +2013,12 @@ components:
                     candidates:
                       type: array
                       items: { $ref: '#/components/schemas/CompletenessCandidate' }
+                    excluded:
+                      description: >-
+                        Pièces du bon type qui ne comptent pas, avec le premier motif qui les
+                        écarte ; une pièce qui compte n'y figure jamais.
+                      type: array
+                      items: { $ref: '#/components/schemas/CompletenessExclusion' }
         toRequest:
           type: array
           items:

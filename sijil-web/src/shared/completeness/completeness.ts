@@ -1,6 +1,6 @@
 import type { TagVariant } from "@/shared/ui";
 import { api, call, type Schemas } from "@/shared/api";
-import { PARTY_ROLE_LABELS } from "@/shared/labels";
+import { formatDate, PARTY_ROLE_LABELS } from "@/shared/labels";
 
 export type CompletenessRequest = Schemas["CompletenessRequest"];
 export type CompletenessResult = Schemas["CompletenessResult"];
@@ -54,4 +54,49 @@ export function toContext(criteria: Criterion[]): Record<string, string> {
 export function partyLabel(party: CompletenessParty | null | undefined): string {
   if (!party) return "—";
   return `${ROLE_LABELS[party.role]} · ${party.id}`;
+}
+
+export type ExclusionReason = Schemas["ExclusionReason"];
+export type CompletenessExclusion = Schemas["CompletenessExclusion"];
+export type CompletenessRequirement = CompletenessResult["requirements"][number];
+
+export const EXCLUSION_LABELS: Record<ExclusionReason, string> = {
+  NOT_COLLECTED: "doit être fournie pour ce dossier",
+  REJECTED: "refusée",
+  EXPIRED: "expirée",
+  TOO_OLD: "trop ancienne pour cette exigence",
+  TYPE_TO_VERIFY: "type à vérifier",
+  INSUFFICIENT_ASSURANCE: "niveau de vérification insuffisant",
+};
+
+export function exclusionLabel(exclusion: CompletenessExclusion): string {
+  const expiresAt = exclusion.candidate.expiresAt;
+  return exclusion.reason === "EXPIRED" && expiresAt
+    ? `expirée le ${formatDate(expiresAt)}`
+    : EXCLUSION_LABELS[exclusion.reason];
+}
+
+export function requirementMet(requirement: CompletenessRequirement): boolean {
+  return requirement.parties.every((p) => p.state === "SATISFIED" || p.state === "NOT_APPLICABLE");
+}
+
+export function folderProgress(result: CompletenessResult): {
+  satisfied: number;
+  total: number;
+  complete: boolean;
+  checked: CompletenessRequirement[];
+  perFolder: CompletenessRequirement[];
+} {
+  const applicable = result.requirements.filter((r) =>
+    r.parties.some((p) => p.state !== "NOT_APPLICABLE"),
+  );
+  const checked = applicable.filter((r) => r.reusable);
+  const satisfied = checked.filter(requirementMet).length;
+  return {
+    satisfied,
+    total: checked.length,
+    complete: checked.length > 0 && satisfied === checked.length,
+    checked,
+    perFolder: applicable.filter((r) => !r.reusable),
+  };
 }
