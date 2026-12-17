@@ -144,7 +144,7 @@ describe("Exigences documentaires (L7-04)", () => {
     renderAt("/catalogue/exigences/HOME_LOAN_INDIVIDUAL/versions/1");
     expect(await screen.findByLabelText(/Libellé du jeu/)).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Ajouter une exigence" })).not.toBeInTheDocument();
-    await user.type(screen.getByLabelText("Identifiant de la partie 1"), "P0099999");
+    await user.type(screen.getByLabelText(/^Identifiant de la partie 1/), "P0099999");
     await user.click(screen.getByRole("button", { name: "Simuler" }));
 
     expect(await screen.findByText(/\(simulation\)/)).toBeVisible();

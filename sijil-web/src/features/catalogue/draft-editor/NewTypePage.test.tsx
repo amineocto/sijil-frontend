@@ -3,12 +3,14 @@ import { http, HttpResponse } from "msw";
 import userEvent from "@testing-library/user-event";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
+import { expectStarred } from "@/test/required";
 
 describe("Nouveau type", () => {
   it("crée la version 1 en brouillon puis ouvre l'éditeur", async () => {
     const user = userEvent.setup();
     const { container, router } = renderAt("/catalogue/types/nouveau");
     await user.type(await screen.findByLabelText(/Code/), "PASSPORT");
+    expectStarred("Parcours référent");
     await user.type(screen.getByLabelText(/Libellé français/), "Passeport");
     expect(await seriousViolations(container)).toEqual([]);
     await user.click(screen.getByRole("button", { name: "Créer le brouillon" }));
@@ -38,7 +40,7 @@ describe("Nouveau type", () => {
     stub.session = { ...stub.session, domains: ["eer", "autre"] };
     renderAt("/catalogue/types/nouveau");
     await user.type(await screen.findByLabelText(/Code/), "NOUVEAU");
-    await user.selectOptions(screen.getByLabelText("Parcours référent"), "autre");
+    await user.selectOptions(screen.getByLabelText(/^Parcours référent/), "autre");
     await user.type(screen.getByLabelText(/Libellé français/), "Nouveau");
     stub.session = { ...stub.session, domains: ["eer"] };
     await user.click(screen.getByRole("button", { name: "Créer le brouillon" }));
@@ -47,7 +49,7 @@ describe("Nouveau type", () => {
 
   it("nomme les parcours par leur libellé", async () => {
     renderAt("/catalogue/types/nouveau");
-    const referent = await screen.findByLabelText("Parcours référent");
+    const referent = await screen.findByLabelText(/^Parcours référent/);
     expect(await within(referent).findByRole("option", { name: "Entrée en relation" })).toHaveValue(
       "eer",
     );
@@ -76,7 +78,7 @@ describe("Nouveau type", () => {
     await user.type(screen.getByLabelText(/Libellé français/), "Nouveau");
     await user.click(screen.getByRole("button", { name: "Créer le brouillon" }));
 
-    expect(await screen.findByLabelText("Parcours référent")).toHaveAccessibleDescription(
+    expect(await screen.findByLabelText(/^Parcours référent/)).toHaveAccessibleDescription(
       /parcours inconnu/,
     );
     expect(screen.getByLabelText(/Libellé français/)).toHaveAccessibleDescription(/trop long/);

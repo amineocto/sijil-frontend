@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
 import { ChipsField } from "@/shared/ui/ChipsField";
 import { Button, TextField } from "@/shared/ui";
-import { AddIcon } from "@/shared/ui/icons";
+import { AddIcon, CloseIcon } from "@/shared/ui/icons";
+import { IconButton } from "@/shared/ui/IconButton";
 import type { Definition, Scalar } from "@/features/catalogue/requirements/requirementSet";
 import { useRequirementSets } from "@/shared/requirementSets";
 
@@ -42,15 +43,27 @@ export function Conditions({
         ))}
       {!readOnly &&
         entries.map(([key, v]) => (
-          <ChipsField
-            key={key}
-            label={`Quand « ${key} » vaut`}
-            description="L'une de ces valeurs ; retirez-les toutes pour supprimer la condition."
-            values={valuesOf(v).map(String)}
-            onChange={(texts) => {
-              update(key, texts);
-            }}
-          />
+          <div key={key} className="flex items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <ChipsField
+                label={`Quand « ${key} » vaut`}
+                description="L'une de ces valeurs."
+                values={valuesOf(v).map(String)}
+                onChange={(texts) => {
+                  update(key, texts);
+                }}
+              />
+            </div>
+            <IconButton
+              label={`Retirer la condition ${key}`}
+              className="mt-6"
+              onClick={() => {
+                onChange(Object.fromEntries(Object.entries(when).filter(([k]) => k !== key)));
+              }}
+            >
+              <CloseIcon className="size-4" />
+            </IconButton>
+          </div>
         ))}
       {!readOnly && (
         <div className="flex flex-col gap-1.5">

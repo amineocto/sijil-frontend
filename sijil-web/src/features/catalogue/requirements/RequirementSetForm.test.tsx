@@ -12,6 +12,7 @@ import {
 } from "@/features/catalogue/requirements/requirementSet";
 import { renderAt } from "@/test/render";
 import { server } from "@/test/setup";
+import { expectStarred } from "@/test/required";
 
 function Harness({ initial, onValue }: { initial: Definition; onValue: (d: Definition) => void }) {
   const [value, setValue] = useState(initial);
@@ -165,6 +166,11 @@ describe("Formulaire d'un jeu d'exigences", () => {
     expect(value().requirements[0]?.when).toEqual({ canal: 2, segment: "PRO" });
     await user.click(within(card).getByRole("button", { name: "Retirer 2" }));
     expect(value().requirements[0]?.when).toEqual({ segment: "PRO" });
+    await user.type(within(card).getByLabelText(/Nouvelle condition/), "age");
+    await user.click(within(card).getByRole("button", { name: "Ajouter la condition" }));
+    await user.click(within(card).getByRole("button", { name: "Retirer la condition age" }));
+    expect(within(card).queryByLabelText(/Quand « age » vaut/)).not.toBeInTheDocument();
+    expect(value().requirements[0]?.when).toEqual({ segment: "PRO" });
 
     const accepted = within(card).getByRole("list", { name: "Types acceptés" });
     await user.click(within(accepted).getByRole("button", { name: /^Retirer/ }));
@@ -247,6 +253,7 @@ describe("Formulaire d'un jeu d'exigences", () => {
     await user.type(await screen.findByLabelText(/Code du jeu/), "car_loan");
     await user.type(screen.getByLabelText(/Libellé du jeu/), "Prêt automobile");
     const card = screen.getByRole("region", { name: "Exigence 1" });
+    expectStarred("Types de document acceptés");
     await user.type(within(card).getByLabelText("Libellé"), "Pièce d'identité");
     await user.selectOptions(
       within(screen.getByRole("region", { name: "Pièce d'identité" })).getByLabelText(

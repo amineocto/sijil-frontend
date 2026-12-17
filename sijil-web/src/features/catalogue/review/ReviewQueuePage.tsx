@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router";
 import { EmptyState } from "@/shared/ui/states";
 import { api, call } from "@/shared/api";
 import { DataTable, Page } from "@/shared/ui/page";
@@ -10,6 +11,7 @@ import { nextCursorOf } from "@/shared/typeQueries";
 
 export function ReviewQueuePage() {
   const domainLabel = useDomainLabel();
+  const navigate = useNavigate();
   const queue = useInfiniteQuery({
     queryKey: ["types", { status: "IN_REVIEW" }],
     queryFn: ({ pageParam, signal }) =>
@@ -41,6 +43,11 @@ export function ReviewQueuePage() {
               label="Versions en revue, par code de type"
               rows={items}
               rowKey={(t) => t.code}
+              rowAction={(t) => () => {
+                void navigate(
+                  `/catalogue/types/${t.code}/versions/${String(t.latest.version)}/revue`,
+                );
+              }}
               columns={[
                 {
                   header: "Type à revoir",

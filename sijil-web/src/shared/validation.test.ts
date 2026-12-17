@@ -1,4 +1,4 @@
-import type { MetadataField } from "@/shared/metadata";
+import { toMetadata, type MetadataField } from "@/shared/metadata";
 import {
   fileProblem,
   idProblem,
@@ -136,5 +136,12 @@ describe("Contrôles du navigateur", () => {
       "Obligatoire",
       "Format incorrect pour ce champ",
     ]);
+  });
+
+  it("ne refuse jamais une case à cocher non touchée, même obligatoire, et l'envoie décochée", () => {
+    const fields: MetadataField[] = [field({ name: "salarie", kind: "boolean", required: true })];
+    expect(metadataProblems(fields, {})).toEqual({});
+    expect(toMetadata(fields, {})).toEqual({ salarie: false });
+    expect(toMetadata(fields, { salarie: "true" })).toEqual({ salarie: true });
   });
 });

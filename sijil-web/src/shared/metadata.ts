@@ -46,9 +46,9 @@ export function toMetadata(
   const metadata: Record<string, unknown> = {};
   for (const field of fields) {
     const raw = values[field.name]?.trim() ?? "";
-    if (raw === "") continue;
-    if (field.kind === "number") metadata[field.name] = Number(raw);
-    else if (field.kind === "boolean") metadata[field.name] = raw === "true";
+    if (field.kind === "boolean") metadata[field.name] = raw === "true";
+    else if (raw === "") continue;
+    else if (field.kind === "number") metadata[field.name] = Number(raw);
     else metadata[field.name] = raw;
   }
   return metadata;

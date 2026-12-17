@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { CONTRIBUTOR, document, READER } from "@/mocks/data";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
+import { expectStarred } from "@/test/required";
 
 const SHEET = /^Fiche : /;
 
@@ -200,6 +201,7 @@ describe("Dossier client", () => {
     renderAt("/dossiers/client/CLI-42");
     const user = userEvent.setup();
     const form = await screen.findByRole("form", { name: "Bris de glace" });
+    expectStarred("Motif de bris de glace");
     await user.type(within(form).getByRole("textbox", { name: /Motif/ }), "Litige");
     await user.click(
       within(form).getByRole("button", { name: "Inclure les documents restreints" }),

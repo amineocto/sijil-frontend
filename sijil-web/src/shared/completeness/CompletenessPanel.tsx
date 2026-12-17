@@ -20,6 +20,7 @@ export function CompletenessPanel() {
           choice={choice}
           description="Le dernier jeu choisi est repris à la prochaine visite."
           missing={missingSet}
+          required
           showCode
           onChoose={(code) => {
             setMissingSet(false);

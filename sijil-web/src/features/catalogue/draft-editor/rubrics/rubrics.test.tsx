@@ -305,6 +305,16 @@ describe("Rubriques de l'éditeur : saisie", () => {
     const pays = within(panel).getByRole("listitem", { name: /Pays d'émission/ });
     expect(pays).toHaveTextContent("Liste de valeurs · valeurs : MAR, FRA, ESP");
     await user.click(within(pays).getByRole("switch", { name: "Obligatoire au dépôt" }));
+    await user.selectOptions(
+      within(panel).getByLabelText("Métadonnée du dictionnaire"),
+      "salaried",
+    );
+    const salaried = within(panel).getByRole("listitem", { name: /Salarié/ });
+    expect(
+      within(salaried).queryByRole("switch", { name: "Obligatoire au dépôt" }),
+      "une case à cocher reste facultative",
+    ).toBeNull();
+    await user.click(within(panel).getByRole("button", { name: "Retirer Salarié" }));
     await save(user);
 
     expect(definition()["metadataSchema"]).toEqual({

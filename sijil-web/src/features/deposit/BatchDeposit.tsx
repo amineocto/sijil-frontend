@@ -148,6 +148,7 @@ export function BatchDeposit() {
           ) : current ? (
             <form
               aria-label={`Pièce ${current.file.name}`}
+              noValidate
               onSubmit={(event) => {
                 event.preventDefault();
                 go(1);

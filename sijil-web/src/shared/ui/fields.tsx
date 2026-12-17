@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, Ref, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { Checkbox, Radio, Textarea, type TextareaProps } from "@awb/ui";
 import { twMerge } from "tailwind-merge";
-import { CONTROL, Field, type FieldProps } from "@/shared/ui/Field";
+import { CONTROL, Field, RequiredMark, type FieldProps } from "@/shared/ui/Field";
 import { Chevron } from "@/shared/ui/icons";
 
 function present<T extends object>(attributes: T): T {
@@ -177,17 +177,22 @@ export function RadioGroup({
   name,
   options,
   value,
+  required = false,
   onChange,
 }: {
   legend: string;
   name: string;
   options: Option[];
   value: string;
+  required?: boolean;
   onChange: (value: string) => void;
 }) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-2">
-      <legend className="mb-1 text-sm font-medium text-gray-700">{legend}</legend>
+      <legend className="mb-1 text-sm font-medium text-gray-700">
+        {legend}
+        {required && <RequiredMark />}
+      </legend>
       {options.map((o) => (
         <Radio
           key={o.value}

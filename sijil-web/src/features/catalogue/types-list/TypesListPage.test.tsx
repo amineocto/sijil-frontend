@@ -51,11 +51,13 @@ describe("Liste des types", () => {
     expect(screen.queryByRole("button", { name: "Filtrer" })).not.toBeInTheDocument();
   });
 
-  it("signale une recherche d'un seul caractère sans l'appliquer", async () => {
+  it("n'applique pas une recherche d'un seul caractère, sans message d'erreur pendant la saisie", async () => {
     const user = userEvent.setup();
     const { router } = renderAt("/catalogue");
-    await user.type(await screen.findByLabelText(/Recherche \(libellé ou code\)/), "r");
-    expect(await screen.findByText("Deux caractères au moins")).toBeVisible();
+    const field = await screen.findByLabelText(/Recherche \(libellé ou code\)/);
+    await user.type(field, "r");
+    expect(screen.queryByText("Deux caractères au moins")).not.toBeInTheDocument();
+    expect(field).not.toHaveAttribute("aria-invalid");
     expect(router.state.location.search).toBe("");
   });
 

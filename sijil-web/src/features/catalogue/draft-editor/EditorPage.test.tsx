@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
 import { fieldOfPointer, toDefinition, toValues } from "@/features/catalogue/draft-editor/form";
+import { expectStarred } from "@/test/required";
 
 function draftOf(code: string) {
   return stub.types.find((t) => t.code === code)?.versions[0];
@@ -78,13 +79,9 @@ describe("Éditeur de brouillon", () => {
         new RegExp(`^${label}$`),
       );
     await screen.findByRole("tab", { name: /Identité/ });
-    [
-      "Libellé français",
-      "Famille",
-      "Niveau de rattachement",
-      "Rôles des parties attendues",
-    ].forEach(starred);
+    ["Libellé français", "Famille", "Niveau de rattachement"].forEach(starred);
     plain("Libellé arabe");
+    plain("Rôles des parties attendues");
     const tabs: [RegExp, string[], string[]][] = [
       [/Validité/, ["Expiration de la pièce"], []],
       [/Rétention/, ["Point de départ", "Durée de conservation", "À l'échéance"], ["Base légale"]],
@@ -229,9 +226,10 @@ describe("Éditeur de brouillon", () => {
       "FROM_METADATA",
     );
     await user.selectOptions(
-      within(validity).getByLabelText("Métadonnée qui porte la date d'expiration"),
+      within(validity).getByLabelText(/^Métadonnée qui porte la date d'expiration/),
       "expirationDate",
     );
+    expectStarred("Métadonnée qui porte la date d'expiration");
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Brouillon enregistré");

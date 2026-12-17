@@ -11,6 +11,7 @@ export function BreakGlass({ onApply }: { onApply: (access: Access) => void }) {
     <Section title="Documents restreints">
       <form
         aria-label="Bris de glace"
+        noValidate
         className="flex flex-col gap-3 md:flex-row md:items-end"
         onSubmit={(event) => {
           event.preventDefault();
@@ -21,6 +22,7 @@ export function BreakGlass({ onApply }: { onApply: (access: Access) => void }) {
         <div className="flex-1">
           <TextAreaField
             label="Motif de bris de glace"
+            required
             description="Accès exceptionnel, tracé et contrôlé."
             rows={1}
             maxLength={255}

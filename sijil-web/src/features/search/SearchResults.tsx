@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { EmptyState } from "@/shared/ui/states";
 import { folderPath } from "@/shared/paths";
 import { formatDate, PARTY_TYPE_LABELS, SENSITIVITY_LABELS } from "@/shared/labels";
@@ -29,6 +29,7 @@ export function SearchResults({
   moreFailed,
   onMore,
 }: SearchResultsProps) {
+  const navigate = useNavigate();
   const items = pages.flatMap((page) => page.items);
   const folders = matchingParties(items, text);
   if (items.length === 0) {
@@ -64,6 +65,14 @@ export function SearchResults({
         label="Documents trouvés en plein texte"
         rows={items}
         rowKey={(d) => d.id}
+        rowAction={(d) => {
+          const id = d.source.sijilId;
+          return id
+            ? () => {
+                void navigate(`/documents/${id}`);
+              }
+            : undefined;
+        }}
         columns={[
           { header: "Document", cell: (d) => <DocumentCell item={d} /> },
           { header: "Dossier", cell: (d) => <HolderFolder parties={d.parties} /> },

@@ -5,6 +5,7 @@ import { DATA_OFFICE, SESSION } from "@/mocks/catalogue-data";
 import { termProblems } from "@/features/catalogue/dictionary/termValues";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
+import { expectStarred } from "@/test/required";
 
 describe("Dictionnaire de métadonnées (ADR 0038)", () => {
   it("se lit par tous, se filtre, et ne s'écrit pas sans le rôle Data Office, sans violation axe", async () => {
@@ -66,8 +67,15 @@ describe("Dictionnaire de métadonnées (ADR 0038)", () => {
     await user.type(within(form).getByLabelText(/^Nom technique/), "maritalStatus");
     await user.type(within(form).getByLabelText(/^Libellé français/), "Situation familiale");
     await user.selectOptions(within(form).getByLabelText(/^Format/), "ENUM");
-    await user.type(within(form).getByLabelText("Valeurs permises"), "CELIBATAIRE{Enter}");
-    await user.type(within(form).getByLabelText("Valeurs permises"), "MARIE{Enter}");
+    expectStarred("Valeurs permises");
+    await user.type(
+      within(form).getByRole("textbox", { name: "Valeurs permises" }),
+      "CELIBATAIRE{Enter}",
+    );
+    await user.type(
+      within(form).getByRole("textbox", { name: "Valeurs permises" }),
+      "MARIE{Enter}",
+    );
     await user.selectOptions(within(form).getByLabelText(/^Donnée personnelle/), "SENSITIVE");
     await user.click(within(form).getByRole("button", { name: "Enregistrer" }));
 

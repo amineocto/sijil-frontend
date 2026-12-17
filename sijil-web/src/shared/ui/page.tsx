@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router";
 import { NARROW, useMedia } from "@/shared/ui/media";
 
@@ -163,11 +163,26 @@ export interface Column<T> {
   align?: "end";
 }
 
+const OWN_ACTION = "a, button, input, select, textarea, label, [role='switch']";
+
+function rowClick(action: (() => void) | undefined) {
+  if (!action) return {};
+  return {
+    className: "cursor-pointer",
+    onClick: (event: MouseEvent<HTMLElement>) => {
+      const target = event.target as HTMLElement;
+      if (target.closest(OWN_ACTION) || window.getSelection()?.toString()) return;
+      action();
+    },
+  };
+}
+
 export function DataTable<T>({
   label,
   columns,
   rows,
   rowKey,
+  rowAction,
   mobile,
   toolbar,
   footer,
@@ -176,6 +191,7 @@ export function DataTable<T>({
   columns: Column<T>[];
   rows: T[];
   rowKey: (row: T) => string;
+  rowAction?: (row: T) => (() => void) | undefined;
   mobile: (row: T) => ReactNode;
   toolbar?: ReactNode;
   footer?: ReactNode;
@@ -186,11 +202,18 @@ export function DataTable<T>({
       {toolbar && <div className="border-b border-gray-200 p-4">{toolbar}</div>}
       {narrow ? (
         <ul className="divide-y divide-gray-100" aria-label={label}>
-          {rows.map((row) => (
-            <li key={rowKey(row)} className="p-4">
-              {mobile(row)}
-            </li>
-          ))}
+          {rows.map((row) => {
+            const click = rowClick(rowAction?.(row));
+            return (
+              <li
+                key={rowKey(row)}
+                {...click}
+                className={`p-4 hover:bg-orange-25 ${click.className ?? ""}`}
+              >
+                {mobile(row)}
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <div className="overflow-x-auto">
@@ -209,18 +232,25 @@ export function DataTable<T>({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {rows.map((row) => (
-                <tr key={rowKey(row)} className="hover:bg-orange-25">
-                  {columns.map((c) => (
-                    <td
-                      key={c.header}
-                      className={`px-4 py-3 align-middle text-gray-900 ${c.align === "end" ? "text-end" : ""} ${c.className ?? ""}`}
-                    >
-                      {c.cell(row)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              {rows.map((row) => {
+                const click = rowClick(rowAction?.(row));
+                return (
+                  <tr
+                    key={rowKey(row)}
+                    {...click}
+                    className={`hover:bg-orange-25 ${click.className ?? ""}`}
+                  >
+                    {columns.map((c) => (
+                      <td
+                        key={c.header}
+                        className={`px-4 py-3 align-middle text-gray-900 ${c.align === "end" ? "text-end" : ""} ${c.className ?? ""}`}
+                      >
+                        {c.cell(row)}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

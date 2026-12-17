@@ -10,12 +10,14 @@ export function RequirementSetSelect({
   choice,
   description,
   missing = false,
+  required = false,
   showCode = false,
   onChoose,
 }: {
   choice: ReturnType<typeof useRequirementSetChoice>;
   description: string;
   missing?: boolean;
+  required?: boolean;
   showCode?: boolean;
   onChoose: (code: string) => void;
 }) {
@@ -33,6 +35,7 @@ export function RequirementSetSelect({
   return (
     <SelectField
       label="Jeu d'exigences"
+      required={required}
       description={none ? NONE_PUBLISHED : description}
       {...(choice.pending ? { placeholder: "Chargement…" } : {})}
       {...(none ? { placeholder: "Aucun jeu publié" } : {})}

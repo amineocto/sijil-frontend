@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { initialDocuments, READER } from "@/mocks/data";
@@ -57,6 +57,19 @@ describe("Fiche document", () => {
     expect(within(details as HTMLElement).getByText("Détails techniques")).toBeInTheDocument();
     expect(await screen.findByText("Entrée en relation")).toBeInTheDocument();
     expect(screen.getByText("Carte d'identité nationale, version 2 du type")).toBeInTheDocument();
+  });
+
+  it("ouvre le dossier d'une partie d'un clic n'importe où sur sa ligne", async () => {
+    const { router } = renderAt(OWN);
+    const parties = (await screen.findByRole("heading", { name: "Parties" })).closest("section");
+    if (!parties) throw new Error("section des parties absente");
+    const link = within(parties).getByRole("link", { name: "Client CLI-42" });
+    expect(link, "le lien couvre toute la ligne").toHaveClass("after:absolute", "after:inset-0");
+    expect(within(parties).getByText("Titulaire").closest("li")).toHaveClass("relative");
+    fireEvent.click(link);
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/dossiers/client/CLI-42");
+    });
   });
 
   it("nomme le type détecté par son libellé", async () => {

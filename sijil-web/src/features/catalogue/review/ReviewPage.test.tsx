@@ -5,6 +5,7 @@ import { REVIEWER } from "@/mocks/catalogue-data";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
 import { reviewProblems, today, toReview } from "@/features/catalogue/review/form";
+import { expectStarred } from "@/test/required";
 
 const REVIEW = "/catalogue/types/SALARY_CERTIFICATE/versions/2/revue";
 
@@ -124,6 +125,7 @@ describe("Revue d'une version", () => {
     expect(await seriousViolations(container)).toEqual([]);
 
     expect(screen.getByRole("radio", { name: "Approuver et publier" })).not.toBeChecked();
+    expectStarred("Décision");
     await user.click(screen.getByRole("button", { name: "Enregistrer la décision" }));
     expect(screen.getByText("Choisissez une décision")).toBeVisible();
 

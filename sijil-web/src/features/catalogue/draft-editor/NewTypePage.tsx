@@ -121,6 +121,7 @@ function NewTypeForm({ domains }: { domains: string[] }) {
         />
         <SelectField
           label="Parcours référent"
+          required
           options={domains.map((p) => ({ value: p, label: domainLabel(p) }))}
           error={errors.referentDomain}
           value={values.referentDomain}

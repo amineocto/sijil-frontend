@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import { EmptyState } from "@/shared/ui/states";
 import { DataTable, Page } from "@/shared/ui/page";
 import { QueryState } from "@/shared/QueryState";
@@ -9,6 +10,7 @@ import { useRequirementSets } from "@/shared/requirementSets";
 export function RequirementSetsPage() {
   const session = useSession();
   const sets = useRequirementSets();
+  const navigate = useNavigate();
   return (
     <Page
       title="Exigences documentaires"
@@ -40,6 +42,9 @@ export function RequirementSetsPage() {
               label="Dernière version de chaque jeu"
               rows={items}
               rowKey={(s) => s.code}
+              rowAction={(s) => () => {
+                void navigate(`/catalogue/exigences/${s.code}/versions/${String(s.version)}`);
+              }}
               columns={[
                 {
                   header: "Jeu",

@@ -12,8 +12,7 @@ export function PartiesEditor() {
   return (
     <CheckboxGroup
       legend="Rôles des parties attendues"
-      required
-      description="Le titulaire est toujours accepté."
+      description="Le titulaire est toujours accepté. Cochez les autres rôles attendus, s'il y en a."
       options={ROLES}
       values={roles}
       onChange={(next) => {

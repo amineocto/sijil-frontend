@@ -71,6 +71,9 @@ export function Pieces({
       label="Pièces"
       rows={rows}
       rowKey={(d) => d.id}
+      rowAction={(d) => () => {
+        onOpen(d.id);
+      }}
       toolbar={
         <div className="grid grid-cols-2 gap-3 lg:flex lg:items-center">
           <div className="col-span-2 lg:w-80">

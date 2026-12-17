@@ -14,22 +14,29 @@ export function holderOf(document: DocumentView): Party | undefined {
   return document.parties.find((p) => p.role === "HOLDER") ?? document.parties[0];
 }
 
-export function PartyLink({ party }: { party: Party }) {
+export function PartyLink({ party, stretched = false }: { party: Party; stretched?: boolean }) {
   const { kind } = party;
   if (!isFolderKind(kind)) return <span>{partyName(party)}</span>;
-  return <TextLink to={folderPath(kind, party.id)}>{partyName(party)}</TextLink>;
+  return (
+    <TextLink
+      to={folderPath(kind, party.id)}
+      className={stretched ? "after:absolute after:inset-0 after:rounded-md" : undefined}
+    >
+      {partyName(party)}
+    </TextLink>
+  );
 }
 
 export function DocumentParties({ document }: { document: DocumentView }) {
   return (
     <Section title="Parties">
-      <ul className="flex flex-col gap-2 text-sm text-gray-900">
+      <ul className="flex flex-col gap-1 text-sm text-gray-900">
         {document.parties.map((p) => (
           <li
             key={`${p.kind}-${p.id}-${p.role}`}
-            className="flex items-center justify-between gap-3"
+            className="relative -mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-1 hover:bg-orange-25"
           >
-            <PartyLink party={p} />
+            <PartyLink party={p} stretched />
             <Tag>{PARTY_ROLE_LABELS[p.role] ?? p.role}</Tag>
           </li>
         ))}

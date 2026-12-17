@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { ErrorState } from "@/shared/ui/states";
@@ -30,6 +31,7 @@ export function SubmissionPage() {
 
 function Submission({ draft }: { draft: EditableTypeVersion }) {
   const queryClient = useQueryClient();
+  const [attempted, setAttempted] = useState(false);
   const submit = useMutation({
     mutationFn: () =>
       call(
@@ -84,7 +86,7 @@ function Submission({ draft }: { draft: EditableTypeVersion }) {
         attendues dans un dossier : ils se gèrent dans{" "}
         <TextLink to="/catalogue/exigences">l&apos;écran Exigences</TextLink>.
       </p>
-      {pending.length > 0 && (
+      {attempted && pending.length > 0 && (
         <section aria-label="À compléter avant la soumission">
           <Notice tone="warning" title="À compléter avant la soumission" role="note">
             <ChecksByRubric checks={pending} action={(rubric) => tabLink(draft.code, rubric)} />
@@ -94,10 +96,10 @@ function Submission({ draft }: { draft: EditableTypeVersion }) {
       <div>
         <Button
           onClick={() => {
-            submit.mutate();
+            setAttempted(true);
+            if (pending.length === 0) submit.mutate();
           }}
           loading={submit.isPending}
-          disabled={pending.length > 0}
         >
           Lancer les contrôles et soumettre
         </Button>

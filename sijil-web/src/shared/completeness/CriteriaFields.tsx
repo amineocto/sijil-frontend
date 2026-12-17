@@ -25,6 +25,7 @@ export function CriteriaFields({
           <div key={index} className="grid items-start gap-3 md:grid-cols-[1fr_1fr_auto]">
             <TextField
               label={`Critère ${n}`}
+              required
               value={criterion.name}
               maxLength={32}
               error={problems[index]}
@@ -34,6 +35,7 @@ export function CriteriaFields({
             />
             <TextField
               label={`Valeur du critère ${n}`}
+              required
               value={criterion.value}
               onChange={(e) => {
                 update(index, { value: e.currentTarget.value });

@@ -69,6 +69,7 @@ export function metadataProblems(
 ): Problems {
   const problems: Problems = {};
   for (const field of fields) {
+    if (field.kind === "boolean") continue;
     const raw = values[field.name] ?? "";
     const value = field.kind === "text" ? raw : raw.trim();
     if (value.trim() === "") {

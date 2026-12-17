@@ -192,16 +192,13 @@ export function TermForm({
           <ChipsField
             label="Valeurs permises"
             placeholder="Ajouter une valeur"
+            required
+            error={shown("values")}
             values={v.values}
             onChange={(values) => {
               set({ values });
             }}
           />
-        )}
-        {v.format === "ENUM" && shown("values") && (
-          <p className="text-sm text-red-700" role="alert">
-            {shown("values")}
-          </p>
         )}
         {(v.format === "INTEGER" || v.format === "NUMBER") && (
           <div className="grid gap-4 md:grid-cols-2">

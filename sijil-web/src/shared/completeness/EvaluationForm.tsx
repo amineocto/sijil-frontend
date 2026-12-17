@@ -80,7 +80,7 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
     >
       <div className="flex flex-col gap-4">
         {parties.map((party, index) => (
-          <div key={index} className="grid gap-4 md:grid-cols-3">
+          <div key={index} className="grid items-start gap-4 md:grid-cols-[1fr_1fr_1fr_auto]">
             <SelectField
               label={`Partie ${String(index + 1)}`}
               options={PARTY_OPTIONS}
@@ -91,6 +91,7 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
             />
             <TextField
               label={`Identifiant de la partie ${String(index + 1)}`}
+              required={index === 0}
               value={party.id}
               maxLength={32}
               error={
@@ -111,6 +112,19 @@ export function EvaluationForm({ submitLabel, pending, onSubmit }: EvaluationFor
                 update(index, { role: event.currentTarget.value as CompletenessParty["role"] });
               }}
             />
+            {index > 0 ? (
+              <Button
+                variant="ghost"
+                className="md:mt-6"
+                onClick={() => {
+                  setParties(parties.filter((_, i) => i !== index));
+                }}
+              >
+                Retirer la partie {index + 1}
+              </Button>
+            ) : (
+              <span />
+            )}
           </div>
         ))}
         <div>

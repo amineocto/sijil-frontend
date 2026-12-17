@@ -29,6 +29,7 @@ export function AcceptedTypes({
       ) : (
         <SelectField
           label="Types de document acceptés"
+          required
           description="Un seul des types choisis suffit."
           placeholder={available.length ? "Ajouter un type" : "Aucun autre type"}
           options={available}

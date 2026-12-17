@@ -53,8 +53,8 @@ describe("Dépôt en lot", () => {
     expect(await findPieceRow("cin.pdf", "Déposée")).toBeVisible();
     expect(await findPieceRow("rib.pdf", "Déposée")).toBeVisible();
     expect(deposits.map((d) => d.body.metadata)).toEqual([
-      { documentNumber: "EE123456" },
-      { documentNumber: "EE654321" },
+      { documentNumber: "EE123456", recto: false },
+      { documentNumber: "EE654321", recto: false },
     ]);
     expect(new Set(deposits.map((d) => d.key)).size).toBe(2);
     expect(

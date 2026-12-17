@@ -202,6 +202,7 @@ function Decision({
         <RadioGroup
           legend="Décision"
           name="decision"
+          required
           value={form.decision}
           options={[
             { value: "APPROVE", label: "Approuver et publier" },

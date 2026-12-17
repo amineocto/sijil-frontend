@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { EmptyState } from "@/shared/ui/states";
 import { api, call, type TypeStatus } from "@/shared/api";
 import { STATUS_LABELS } from "@/features/catalogue/shared/labels";
@@ -24,6 +24,7 @@ const byLabel = (a: { code: string; label?: string | null }, b: typeof a) =>
 
 export function TypesListPage() {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const filters = {
     domain: params.get("domain") ?? "",
     status: (params.get("status") ?? "") as TypeStatus | "",
@@ -58,7 +59,6 @@ export function TypesListPage() {
     if (text.trim() !== filters.q) setText(filters.q);
   }
   const typed = text.trim();
-  const queryProblem = typed.length === 1 ? "Deux caractères au moins" : undefined;
 
   const applyFilter = (key: "q" | "domain" | "status", value: string) => {
     setParams(
@@ -102,7 +102,6 @@ export function TypesListPage() {
             label="Recherche (libellé ou code)"
             description="La liste se filtre pendant la saisie, dès deux caractères."
             maxLength={100}
-            error={queryProblem}
             value={text}
             onChange={(event) => {
               setText(event.currentTarget.value);
@@ -152,6 +151,9 @@ export function TypesListPage() {
                 label={`${String(items.length)} type${items.length > 1 ? "s" : ""} affiché${items.length > 1 ? "s" : ""}`}
                 rows={items}
                 rowKey={(type) => type.code}
+                rowAction={(type) => () => {
+                  void navigate(`/catalogue/types/${type.code}`);
+                }}
                 columns={[
                   {
                     header: "Type",

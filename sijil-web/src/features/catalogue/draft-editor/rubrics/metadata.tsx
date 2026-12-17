@@ -141,13 +141,15 @@ export function MetadataEditor() {
                     Ce terme n&apos;est plus admis dans une nouvelle version : remplacez-le.
                   </p>
                 )}
-                <Switch
-                  label="Obligatoire au dépôt"
-                  checked={mandatory.includes(name)}
-                  onChange={(value) => {
-                    part.set(required(schema, name, value));
-                  }}
-                />
+                {term?.format !== "BOOLEAN" && (
+                  <Switch
+                    label="Obligatoire au dépôt"
+                    checked={mandatory.includes(name)}
+                    onChange={(value) => {
+                      part.set(required(schema, name, value));
+                    }}
+                  />
+                )}
               </li>
             );
           })}

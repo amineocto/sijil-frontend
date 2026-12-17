@@ -132,6 +132,10 @@ function SharingList({ domain, domainLabel }: { domain: string; domainLabel: str
               label={`Partage des types du parcours ${domainLabel}`}
               rows={rows}
               rowKey={(s) => s.typeCode}
+              rowAction={(s) => () => {
+                setDone(null);
+                setSelected(selected?.typeCode === s.typeCode ? null : s);
+              }}
               toolbar={
                 <div className="grid gap-4 sm:grid-cols-2 lg:max-w-2xl">
                   <TextField

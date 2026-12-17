@@ -5,11 +5,27 @@ import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
 
 describe("Soumission", () => {
-  it("dit d'emblée ce qui reste à compléter, rubrique par rubrique, avec l'onglet à ouvrir", async () => {
+  it("attend le clic pour dire ce qui reste à compléter, rubrique par rubrique, sans soumettre", async () => {
+    const submitted: string[] = [];
+    server.events.on("request:start", ({ request }) => {
+      if (request.method === "POST") submitted.push(new URL(request.url).pathname);
+    });
+    onTestFinished(() => {
+      server.events.removeAllListeners();
+    });
+    const user = userEvent.setup();
     const { container } = renderAt("/catalogue/types/RIB/soumission");
+    const button = await screen.findByRole("button", { name: "Lancer les contrôles et soumettre" });
+    expect(
+      screen.queryByRole("region", { name: "À compléter avant la soumission" }),
+    ).not.toBeInTheDocument();
+    expect(button).toBeEnabled();
+
+    await user.click(button);
     const pending = await screen.findByRole("region", {
       name: "À compléter avant la soumission",
     });
+    expect(submitted).toEqual([]);
     expect(within(pending).getByRole("region", { name: "Rétention" })).toHaveTextContent(
       "Rétention : à renseigner",
     );
@@ -19,9 +35,6 @@ describe("Soumission", () => {
     expect(
       within(pending).getByRole("link", { name: "Compléter l'onglet Rétention" }),
     ).toHaveAttribute("href", "/catalogue/types/RIB/brouillon?rubrique=retention");
-    expect(
-      screen.getByRole("button", { name: "Lancer les contrôles et soumettre" }),
-    ).toBeDisabled();
     expect(await seriousViolations(container)).toEqual([]);
   });
 

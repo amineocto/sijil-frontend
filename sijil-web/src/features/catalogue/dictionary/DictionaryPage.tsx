@@ -78,6 +78,9 @@ export function DictionaryPage() {
               label="Termes du dictionnaire"
               rows={rows}
               rowKey={(t) => t.code}
+              rowAction={(t) => () => {
+                openTerm(t);
+              }}
               toolbar={
                 <div className="grid gap-4 sm:grid-cols-2 lg:max-w-2xl">
                   <TextField

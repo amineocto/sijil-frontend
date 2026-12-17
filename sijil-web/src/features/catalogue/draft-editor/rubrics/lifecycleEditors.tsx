@@ -39,6 +39,7 @@ export function ValidityEditor() {
       {v["expiresAt"] === "FROM_METADATA" && (
         <SelectField
           label="Métadonnée qui porte la date d'expiration"
+          required
           description={
             dateFields.length === 0
               ? "Ajoutez d'abord une métadonnée au format date dans la rubrique Métadonnées."
@@ -117,6 +118,7 @@ export function RetentionEditor() {
       {r["startEvent"] === "BUSINESS_EVENT" && (
         <TextField
           label="Code de l'événement métier"
+          required
           value={text(r["eventCode"])}
           onChange={(e) => {
             update({ eventCode: e.currentTarget.value.toUpperCase() });

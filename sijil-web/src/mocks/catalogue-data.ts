@@ -87,6 +87,7 @@ export function initialTerms(): Term[] {
       personalData: "PERSONAL",
     }),
     term("issuingCountry", "Pays d'émission", { format: "ENUM", values: ["MAR", "FRA", "ESP"] }),
+    term("salaried", "Salarié", { format: "BOOLEAN" }),
   ];
 }
 

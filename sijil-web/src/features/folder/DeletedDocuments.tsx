@@ -102,6 +102,10 @@ export function DeletedDocuments({
               label="Documents supprimés"
               rows={documents}
               rowKey={(d) => d.id}
+              rowAction={(d) => () => {
+                setRestored("");
+                setRestoring(d);
+              }}
               columns={[
                 { header: "Document", cell: name },
                 {
