@@ -29,5 +29,5 @@ test("un contributeur supprime un document, puis le restaure au clavier depuis l
   await expect(page.getByText("Aucun document supprimé")).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
   await page.getByRole("link", { name: /^Documents/ }).click();
-  await expect(page.getByRole("table", { name: "Pièces" })).toContainText("AB12345");
+  await expect(page.getByRole("region", { name: "Pièces du dossier" })).toContainText("AB12345");
 });
