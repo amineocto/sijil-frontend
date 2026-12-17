@@ -2,7 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Navigate, useParams, useSearchParams } from "react-router";
 import { EmptyState } from "@/shared/ui/states";
 import { DocumentDrawer } from "@/features/folder/DocumentDrawer";
-import { countLabel, type LoadedFolder, useFolderDocuments } from "@/features/folder/folderDocuments";
+import {
+  countLabel,
+  type LoadedFolder,
+  useFolderDocuments,
+} from "@/features/folder/folderDocuments";
 import { CompletenessColumn } from "@/features/folder/CompletenessColumn";
 import { NoOpenedPiece, OpenedPiece } from "@/features/folder/OpenedPiece";
 import { usePieceKeys } from "@/features/folder/usePieceKeys";
@@ -95,11 +99,10 @@ function Folder({
   const close = useCallback(() => {
     setSelection({});
   }, [setSelection]);
-  const noop = useCallback(() => undefined, []);
   usePieceKeys(wide && tab === "documents", {
-    previous: previous ?? noop,
-    next: next ?? noop,
-    close: opened ? close : noop,
+    previous,
+    next,
+    close: opened ? close : undefined,
   });
 
   return (
@@ -160,6 +163,7 @@ function Folder({
               </details>
             )}
             <FolderList
+              compact={wide}
               loaded={loaded}
               query={documents}
               types={types}
@@ -196,6 +200,7 @@ function Folder({
 }
 
 function FolderList({
+  compact,
   loaded,
   query,
   types,
@@ -203,6 +208,7 @@ function FolderList({
   onOpen,
   onOrder,
 }: {
+  compact: boolean;
   loaded: LoadedFolder | undefined;
   query: ReturnType<typeof useFolderDocuments>["query"];
   types: ReturnType<typeof useTypeIndex>;
@@ -231,8 +237,8 @@ function FolderList({
               {folder.hasMoreThanLoaded && (
                 <Notice tone="warning" role="status" title="Dossier affiché en partie">
                   Ce dossier contient plus de {String(folder.documents.length)} documents : seuls
-                  les {String(folder.documents.length)} plus récents sont affichés. Les compteurs
-                  « à renouveler » et « expirées » ne portent que sur ces documents. Pour retrouver
+                  les {String(folder.documents.length)} plus récents sont affichés. Les compteurs «
+                  à renouveler » et « expirées » ne portent que sur ces documents. Pour retrouver
                   une pièce plus ancienne, utilisez la recherche globale.
                 </Notice>
               )}
@@ -240,6 +246,7 @@ function FolderList({
                 documents={folder.documents}
                 types={types}
                 current={current}
+                compact={compact}
                 onOpen={onOpen}
                 onOrder={onOrder}
               />

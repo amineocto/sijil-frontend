@@ -9,14 +9,27 @@ function typingIn(target: EventTarget | null): boolean {
 
 export function usePieceKeys(
   enabled: boolean,
-  { previous, next, close }: { previous: () => void; next: () => void; close: () => void },
+  {
+    previous,
+    next,
+    close,
+  }: {
+    previous: (() => void) | undefined;
+    next: (() => void) | undefined;
+    close: (() => void) | undefined;
+  },
 ) {
   useEffect(() => {
     if (!enabled) return undefined;
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       if (typingIn(event.target) || document.querySelector("[role=dialog]")) return;
-      const action = { ArrowUp: previous, ArrowDown: next, Escape: close }[event.key];
+      const actions: Record<string, (() => void) | undefined> = {
+        ArrowUp: previous,
+        ArrowDown: next,
+        Escape: close,
+      };
+      const action = actions[event.key];
       if (!action) return;
       event.preventDefault();
       action();

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { renderAt, seriousViolations } from "@/test/render";
@@ -27,8 +27,12 @@ function wideScreen() {
 
 async function firstRow(): Promise<HTMLElement> {
   const pieces = await screen.findByRole("region", { name: "Pièces du dossier" });
-  const table = await within(pieces).findByRole("table", { name: "Pièces" });
-  const [first] = within(table).getAllByRole("row").slice(1);
+  const lines = await waitFor(() => {
+    const table = within(pieces).queryByRole("table", { name: "Pièces" });
+    if (table) return within(table).getAllByRole("row").slice(1);
+    return [...within(pieces).getByRole("list", { name: "Pièces" }).children] as HTMLElement[];
+  });
+  const [first] = lines;
   if (!first) throw new Error("aucune pièce listée");
   return first;
 }
@@ -96,6 +100,24 @@ describe("Dossier client en trois colonnes", () => {
     });
   });
 
+  it("laisse les flèches et Échap faire défiler la page quand aucune pièce n'est ouverte", async () => {
+    renderAt("/dossiers/client/CLI-42");
+    await firstRow();
+
+    expect(fireEvent.keyDown(document.body, { key: "ArrowDown" })).toBe(true);
+    expect(fireEvent.keyDown(document.body, { key: "ArrowUp" })).toBe(true);
+    expect(fireEvent.keyDown(document.body, { key: "Escape" })).toBe(true);
+  });
+
+  it("laisse la flèche du bas faire défiler la page sur la dernière pièce", async () => {
+    renderAt(`/dossiers/client/CLI-42?document=${VALID}`);
+    const opened = await screen.findByRole("region", { name: "Pièce ouverte" });
+    await within(opened).findByRole("button", { name: "Précédente" });
+
+    expect(fireEvent.keyDown(document.body, { key: "ArrowDown" })).toBe(true);
+    expect(fireEvent.keyDown(document.body, { key: "ArrowUp" })).toBe(false);
+  });
+
   it("ferme la pièce par son bouton", async () => {
     const { router } = renderAt(`/dossiers/client/CLI-42?document=${VALID}`);
     const user = userEvent.setup();
@@ -154,7 +176,9 @@ describe("Dossier client en trois colonnes", () => {
     const user = userEvent.setup();
     const completeness = await screen.findByRole("region", { name: "Complétude du dossier" });
 
-    await user.click(await within(completeness).findByRole("button", { name: /Carte d'identité|CIN/ }));
+    await user.click(
+      await within(completeness).findByRole("button", { name: /Carte d'identité|CIN/ }),
+    );
 
     const opened = await screen.findByRole("region", { name: "Pièce ouverte" });
     expect(router.state.location.search).toBe(`?document=${elsewhere}`);

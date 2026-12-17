@@ -30,13 +30,16 @@ export function Pieces({
   onOpen,
   current,
   onOrder,
+  compact = false,
 }: {
   documents: DocumentView[];
   types: Record<string, TypeInfo>;
   onOpen: (id: string) => void;
   current?: string | null;
   onOrder?: (ids: string[]) => void;
+  compact?: boolean;
 }) {
+  const wideBar = (classes: string) => (compact ? "" : classes);
   const session = useSession();
   const [text, setText] = useState("");
   const [family, setFamily] = useState("");
@@ -84,9 +87,10 @@ export function Pieces({
         onOpen(d.id);
       }}
       rowCurrent={(d) => d.id === current}
+      compact={compact}
       toolbar={
-        <div className="grid grid-cols-2 gap-3 lg:flex lg:items-center">
-          <div className="col-span-2 lg:w-80">
+        <div className={`grid grid-cols-2 gap-3 ${wideBar("lg:flex lg:items-center")}`}>
+          <div className={`col-span-2 ${wideBar("lg:w-80")}`}>
             <TextField
               label="Rechercher une pièce"
               hideLabel
@@ -98,7 +102,7 @@ export function Pieces({
               }}
             />
           </div>
-          <div className="lg:w-52">
+          <div className={wideBar("lg:w-52")}>
             <SelectField
               label="Famille"
               hideLabel
@@ -115,7 +119,7 @@ export function Pieces({
               }}
             />
           </div>
-          <div className="lg:w-56">
+          <div className={wideBar("lg:w-56")}>
             <SelectField
               label="Validité"
               hideLabel
@@ -127,7 +131,7 @@ export function Pieces({
               }}
             />
           </div>
-          <p className="col-span-2 text-sm text-gray-600 lg:ms-auto" role="status">
+          <p className={`col-span-2 text-sm text-gray-600 ${wideBar("lg:ms-auto")}`} role="status">
             {rows.length} sur {documents.length}
           </p>
         </div>
@@ -228,9 +232,7 @@ function States({
   return (
     <span className="flex flex-wrap gap-1.5">
       <DocumentStateTag status={document.lifecycleStatus} />
-      {document.verification && (
-        <Tag variant="warning">{typeConflict(document, types)}</Tag>
-      )}
+      {document.verification && <Tag variant="warning">{typeConflict(document, types)}</Tag>}
       {otherDomain && <Tag>Autre parcours</Tag>}
     </span>
   );

@@ -181,53 +181,55 @@ function Sheet({
           detected={document.verification.detectedType}
         />
       )}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <Panel className="min-w-0 self-start">
-          <Tabs
-            label="Contenu du document"
-            keepVisited
-            tabs={[
-              {
-                id: "apercu",
-                label: "Aperçu",
-                content: <Preview document={document} access={access} label={heading} />,
-              },
-              {
-                id: "historique",
-                label: "Versions et historique",
-                content: <DocumentHistory id={document.id} access={access} />,
-              },
-            ]}
-          />
-        </Panel>
-        <div className="flex min-w-0 flex-col gap-5">
-          <Section title="Informations" flush>
-            <Table bare aria-label="Métadonnées" className="[&_tr:last-child>*]:border-b-0">
-              <tbody>
-                {Object.entries(document.metadata).map(([name, value]) => (
-                  <tr key={name}>
-                    <Th scope="row" className="w-2/5 bg-white font-medium text-gray-600">
-                      {metadataLabel(name)}
-                    </Th>
-                    <Td>{displayValue(value, name)}</Td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          </Section>
-          <DocumentParties document={document} />
-          <DocumentRecord document={document} />
-          {canContribute(session.data, document.domain) ? (
-            <Panel>
-              <DocumentActions document={document} etag={etag} />
-            </Panel>
-          ) : (
-            canChangeVipMarker(session.data) && (
+      <div className="@container">
+        <div className="grid gap-5 @4xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <Panel className="min-w-0 self-start">
+            <Tabs
+              label="Contenu du document"
+              keepVisited
+              tabs={[
+                {
+                  id: "apercu",
+                  label: "Aperçu",
+                  content: <Preview document={document} access={access} label={heading} />,
+                },
+                {
+                  id: "historique",
+                  label: "Versions et historique",
+                  content: <DocumentHistory id={document.id} access={access} />,
+                },
+              ]}
+            />
+          </Panel>
+          <div className="flex min-w-0 flex-col gap-5">
+            <Section title="Informations" flush>
+              <Table bare aria-label="Métadonnées" className="[&_tr:last-child>*]:border-b-0">
+                <tbody>
+                  {Object.entries(document.metadata).map(([name, value]) => (
+                    <tr key={name}>
+                      <Th scope="row" className="w-2/5 bg-white font-medium text-gray-600">
+                        {metadataLabel(name)}
+                      </Th>
+                      <Td>{displayValue(value, name)}</Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            </Section>
+            <DocumentParties document={document} />
+            <DocumentRecord document={document} />
+            {canContribute(session.data, document.domain) ? (
               <Panel>
-                <VipMarkerAction document={document} etag={etag} />
+                <DocumentActions document={document} etag={etag} />
               </Panel>
-            )
-          )}
+            ) : (
+              canChangeVipMarker(session.data) && (
+                <Panel>
+                  <VipMarkerAction document={document} etag={etag} />
+                </Panel>
+              )
+            )}
+          </div>
         </div>
       </div>
     </>

@@ -184,6 +184,7 @@ export function DataTable<T>({
   rowKey,
   rowAction,
   rowCurrent,
+  compact = false,
   mobile,
   toolbar,
   footer,
@@ -194,11 +195,12 @@ export function DataTable<T>({
   rowKey: (row: T) => string;
   rowAction?: (row: T) => (() => void) | undefined;
   rowCurrent?: (row: T) => boolean;
+  compact?: boolean;
   mobile: (row: T) => ReactNode;
   toolbar?: ReactNode;
   footer?: ReactNode;
 }) {
-  const narrow = useMedia(NARROW);
+  const narrow = useMedia(NARROW) || compact;
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs">
       {toolbar && <div className="border-b border-gray-200 p-4">{toolbar}</div>}

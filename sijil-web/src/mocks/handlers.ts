@@ -422,7 +422,7 @@ function completeness(request: CompletenessRequest): CompletenessResult {
     const folder = party.id === "CLI-42";
     return {
       party,
-      state: folder ? ("SATISFIED" as const) : state,
+      state: folder ? ("INSUFFICIENT" as const) : state,
       required: 1,
       candidates: known
         ? [
@@ -436,9 +436,7 @@ function completeness(request: CompletenessRequest): CompletenessResult {
               sijilId: null,
             },
           ]
-        : folder
-          ? [sijilCandidate("7b0e9f3a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "VALID")]
-          : [],
+        : [],
       excluded: folder
         ? [
             {
@@ -468,14 +466,14 @@ function completeness(request: CompletenessRequest): CompletenessResult {
         ? [
             {
               id: "domicile",
-              label: "Justificatif de domicile",
-              anyOf: ["PROOF_OF_ADDRESS"],
+              label: "Pièce d'identité vérifiée par l'agence",
+              anyOf: ["CIN"],
               reusable: true,
               parties: parties.map((p) => ({
                 party: p.party,
-                state: "MISSING" as const,
+                state: "SATISFIED" as const,
                 required: 1,
-                candidates: [],
+                candidates: [sijilCandidate("7b0e9f3a-1c2d-4e5f-8a9b-0c1d2e3f4a5b", "VALID")],
                 excluded: [],
               })),
             },

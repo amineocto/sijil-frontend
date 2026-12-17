@@ -23,8 +23,11 @@ test("sur un téléphone, la recherche, le dossier et sa complétude tiennent da
   expect(await fitsTheScreen(page)).toBe(true);
 
   await page.goto("/dossiers/client/CLI-42/completude");
-  await page.getByRole("button", { name: "Voir le détail" }).click();
-  await expect(page.getByRole("list", { name: "État des exigences" })).toBeVisible();
+  await expect(page).toHaveURL(/\/dossiers\/client\/CLI-42$/);
+  await page.getByText("Complétude du dossier", { exact: true }).first().click();
+  const completeness = page.getByRole("region", { name: "Complétude du dossier" });
+  await expect(completeness.getByText("1 sur 2")).toBeVisible();
+  await expect(completeness.getByText(/type à vérifier/)).toBeVisible();
   expect(await fitsTheScreen(page)).toBe(true);
   expect(await seriousViolations(page)).toEqual([]);
 });

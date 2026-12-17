@@ -15,6 +15,17 @@ import { useTypeIndex } from "@/shared/typeIndex";
 import type { PartyType } from "@/shared/types";
 import { Button, Heading, Notice, Panel, ProgressBar, Tag } from "@/shared/ui";
 
+const VERDICT_TEXT = {
+  complete: "Dossier complet",
+  unconfirmed: "Complétude non confirmée",
+  incomplete: "Dossier incomplet",
+};
+const VERDICT_TONE = {
+  complete: "text-green-700",
+  unconfirmed: "text-amber-700",
+  incomplete: "text-red-700",
+};
+
 export function CompletenessColumn({
   partyType,
   partyId,
@@ -35,6 +46,7 @@ export function CompletenessColumn({
   useEffect(check, [code, partyType, partyId, mutate]);
   const result = run.data;
   const progress = result ? folderProgress(result) : null;
+  const verdict = !progress?.complete ? "incomplete" : result?.partial ? "unconfirmed" : "complete";
 
   return (
     <section aria-label="Complétude du dossier">
@@ -64,9 +76,7 @@ export function CompletenessColumn({
                   label={`${String(progress.satisfied)} exigence(s) réunie(s) sur ${String(progress.total)}`}
                 />
                 <p className="flex items-center justify-between text-sm font-semibold">
-                  <span className={progress.complete ? "text-green-700" : "text-red-700"}>
-                    {progress.complete ? "Dossier complet" : "Dossier incomplet"}
-                  </span>
+                  <span className={VERDICT_TONE[verdict]}>{VERDICT_TEXT[verdict]}</span>
                   <span className="text-gray-700">{`${String(progress.satisfied)} sur ${String(progress.total)}`}</span>
                 </p>
                 <ul className="flex flex-col gap-3">

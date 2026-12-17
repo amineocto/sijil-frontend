@@ -40,7 +40,10 @@ function result(overrides: Partial<CompletenessResult> = {}): CompletenessResult
             required: 1,
             candidates: [],
             excluded: [
-              { candidate: candidate("opaque-1", "2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11"), reason: "TYPE_TO_VERIFY" },
+              {
+                candidate: candidate("opaque-1", "2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11"),
+                reason: "TYPE_TO_VERIFY",
+              },
               { candidate: candidate("opaque-2", null), reason: "REJECTED" },
             ],
           },
@@ -125,11 +128,30 @@ describe("Colonne de complétude du dossier", () => {
     const [identity, address, offer] = result().requirements;
     const met = (r: typeof identity) =>
       r && { ...r, parties: r.parties.map((p) => ({ ...p, state: "SATISFIED" as const })) };
-    answer(result({ requirements: [met(identity), address, offer].filter((r) => r !== undefined) }));
+    answer(
+      result({ requirements: [met(identity), address, offer].filter((r) => r !== undefined) }),
+    );
     const region = await column();
 
     expect(await within(region).findByText("2 sur 2")).toBeVisible();
     expect(within(region).getByText("Dossier complet")).toBeVisible();
+  });
+
+  it("ne dit jamais « Dossier complet » quand une source n'a pas répondu", async () => {
+    const [identity, address] = result().requirements;
+    const met = (r: typeof identity) =>
+      r && { ...r, parties: r.parties.map((p) => ({ ...p, state: "SATISFIED" as const })) };
+    answer(
+      result({
+        partial: true,
+        requirements: [met(identity), address].filter((r) => r !== undefined),
+      }),
+    );
+    const region = await column();
+
+    expect(await within(region).findByText("2 sur 2")).toBeVisible();
+    expect(within(region).queryByText("Dossier complet")).not.toBeInTheDocument();
+    expect(within(region).getByText("Complétude non confirmée")).toBeVisible();
   });
 
   it("n'annonce rien à vérifier quand aucune exigence n'est réutilisable", async () => {
