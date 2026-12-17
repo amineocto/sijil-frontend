@@ -1230,7 +1230,7 @@ components:
         vipDomainMember:
           description: |
             L'utilisateur appartient au domaine VIP de la banque (`sijil.vip.domain`, ADR 0060), seul
-            à lire un document VIP : le dépôt ne propose « Document VIP » qu'à ses membres.
+            à lire un document VIP et à changer le marqueur après le dépôt ; au dépôt, tout déposant peut le poser.
           type: boolean
     TypeStatus:
       type: string

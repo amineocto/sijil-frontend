@@ -52,6 +52,13 @@ export function useBatch() {
       if (!selected) setSelected(added.pieces[pieces.length]?.id);
     },
     select: setSelected,
+    remove: (id: string) => {
+      const index = pieces.findIndex((p) => p.id === id);
+      const rest = pieces.filter((p) => p.id !== id);
+      setPieces(rest);
+      setDuplicates([]);
+      if (selected === id) setSelected((rest[index] ?? rest[index - 1])?.id);
+    },
     update,
     setHolder: (patch: Partial<Holder>) => {
       setHolderState((h) => ({ ...h, ...patch }));

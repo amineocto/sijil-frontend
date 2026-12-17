@@ -125,6 +125,7 @@ export function BatchDeposit() {
           duplicates={batch.duplicates}
           onAdd={batch.add}
           onSelect={batch.select}
+          onRemove={deposit.pending ? undefined : batch.remove}
           onResend={(id) => {
             const piece = batch.pieces.find((p) => p.id === id);
             if (piece) void send([piece]);

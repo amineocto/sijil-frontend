@@ -3,7 +3,6 @@ import { CHANNEL_LABELS } from "@/shared/labels";
 import { fieldsOf } from "@/shared/metadata";
 import { MetadataFields } from "@/shared/MetadataFields";
 import { QueryState } from "@/shared/QueryState";
-import { isVipDomainMember, useSession } from "@/shared/session";
 import { usePublishedTypes } from "@/shared/typeQueries";
 import type { PublishedType } from "@/shared/types";
 import { CheckboxField, SelectField, TextField } from "@/shared/ui";
@@ -101,7 +100,6 @@ export function PieceForm({
   onChange: (patch: Partial<Piece>) => void;
   onType: (code: string | null) => void;
 }) {
-  const vipMember = isVipDomainMember(useSession().data);
   const channels = type ? channelsOf(type) : [];
   return (
     <div className="flex flex-col gap-5">
@@ -133,7 +131,7 @@ export function PieceForm({
           }}
         />
       )}
-      {type && vipMember && (
+      {type && (
         <div className="flex flex-col gap-1">
           <CheckboxField
             label="Document VIP"

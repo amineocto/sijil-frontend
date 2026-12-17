@@ -25,7 +25,7 @@ test("un contributeur dépose deux pièces au clavier pour un client, qui passen
 
   await describePiece(page, "EE778899");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: /cin-verso\.pdf/ })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: /^cin-verso\.pdf/ })).toHaveAttribute(
     "aria-current",
     "true",
   );

@@ -49,9 +49,10 @@ export function EditorForm({ initial }: { initial: EditableTypeVersion }) {
   const form = useForm<EditorValues>({
     resolver: editorResolver,
     defaultValues: initialValues,
-    mode: "onBlur",
+    mode: "onSubmit",
   });
   const parts = usePartsStore(initialValues.parts);
+  const [attempted, setAttempted] = useState(false);
   const dirty = form.formState.isDirty || parts.changed;
   const restored = useRestoredDraft(form, parts, `type:${initial.code}`, dirty);
   const blocker = useLeaveGuard(dirty);
@@ -113,7 +114,8 @@ export function EditorForm({ initial }: { initial: EditableTypeVersion }) {
       noValidate
       aria-label="Définition du type"
       className="flex flex-col gap-4"
-      onSubmit={(event) =>
+      onSubmit={(event) => {
+        setAttempted(true);
         void form.handleSubmit(
           (values) => {
             const full = { ...values, parts: parts.parts };
@@ -125,8 +127,8 @@ export function EditorForm({ initial }: { initial: EditableTypeVersion }) {
             const rubric = rubricOfFirstError(errors);
             if (rubric) setTab(rubric);
           },
-        )(event)
-      }
+        )(event);
+      }}
     >
       <div className="flex flex-wrap items-center gap-3">
         <Tag variant="outline">Version {initial.version}</Tag>
@@ -151,7 +153,7 @@ export function EditorForm({ initial }: { initial: EditableTypeVersion }) {
             readOnly={!editable}
             selected={tab}
             onSelect={setTab}
-            pending={rubricsWithChecks(pending)}
+            pending={attempted ? rubricsWithChecks(pending) : undefined}
           />
         </Panel>
       </div>
@@ -194,7 +196,9 @@ export function EditorForm({ initial }: { initial: EditableTypeVersion }) {
       {form.formState.submitCount > 0 && (
         <ProblemSummary count={problemCountOf(form.formState.errors)} />
       )}
-      {editable && <PendingChecks checks={pending} onOpen={setTab} />}
+      {editable && (attempted || pending.length === 0) && (
+        <PendingChecks checks={pending} onOpen={setTab} />
+      )}
       {editable && (
         <div className="flex flex-wrap gap-3">
           <Button type="submit" loading={save.isPending}>
@@ -203,7 +207,7 @@ export function EditorForm({ initial }: { initial: EditableTypeVersion }) {
           <ButtonLink
             to={`/catalogue/types/${initial.code}/soumission`}
             variant="secondary"
-            disabled={dirty || pending.length > 0}
+            disabled={dirty}
           >
             Soumettre
           </ButtonLink>

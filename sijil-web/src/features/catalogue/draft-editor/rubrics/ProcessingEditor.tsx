@@ -40,6 +40,7 @@ export function ProcessingEditor() {
         </h3>
         <CheckboxGroup
           legend="Parcours qui déposent ce type"
+          required
           options={(domains.data ?? []).map((x) => ({ value: x.code, label: x.label }))}
           values={stringsOf(o["domains"])}
           onChange={(next) => {
@@ -48,6 +49,7 @@ export function ProcessingEditor() {
         />
         <ChipsField
           label="Canaux de collecte"
+          required
           error={channelsProblem}
           description="En majuscules, par exemple BRANCH, ONLINE, CRC."
           values={stringsOf(o["channels"])}

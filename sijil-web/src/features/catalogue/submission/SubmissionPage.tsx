@@ -65,9 +65,24 @@ function Submission({ draft }: { draft: EditableTypeVersion }) {
   const pending = draft.pendingChecks;
   return (
     <Panel className="flex flex-col gap-4">
-      <p className="text-sm text-gray-900">
-        Les contrôles vérifient que la définition de la version {draft.version} est complète, sans
-        valeur provisoire, et que les parcours sont actifs.
+      <ol
+        aria-label="Ce qui se passe à la soumission"
+        className="flex list-decimal flex-col gap-1 ps-5 text-sm text-gray-900"
+      >
+        <li>
+          Sijil contrôle la version {draft.version} : les champs marqués * sont remplis, aucune
+          valeur n&apos;est provisoire et les parcours qui déposent ce type sont actifs.
+        </li>
+        <li>
+          Si tout est bon, la version part en revue : un réviseur du catalogue l&apos;approuve ou
+          demande des modifications. Personne ne publie seul son propre travail.
+        </li>
+        <li>Une fois approuvée, la version est publiée et le type devient déposable.</li>
+      </ol>
+      <p className="text-sm text-gray-700">
+        La soumission ne contrôle pas les jeux d&apos;exigences, c&apos;est-à-dire les pièces
+        attendues dans un dossier : ils se gèrent dans{" "}
+        <TextLink to="/catalogue/exigences">l&apos;écran Exigences</TextLink>.
       </p>
       {pending.length > 0 && (
         <section aria-label="À compléter avant la soumission">

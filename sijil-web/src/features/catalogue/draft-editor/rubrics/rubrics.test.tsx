@@ -159,8 +159,11 @@ describe("Rubriques de l'éditeur : saisie", () => {
   it("règle les origines et les traitements, détection comprise", async () => {
     const { user, panel } = await openRubric("Traitements");
     await user.click(await within(panel).findByRole("checkbox", { name: "Entrée en relation" }));
-    await user.type(within(panel).getByLabelText("Canaux de collecte"), "en ligne{Enter}");
-    await user.type(within(panel).getByLabelText("Canaux de collecte"), "agence");
+    await user.type(
+      within(panel).getByRole("textbox", { name: "Canaux de collecte" }),
+      "en ligne{Enter}",
+    );
+    await user.type(within(panel).getByRole("textbox", { name: "Canaux de collecte" }), "agence");
     await user.click(within(panel).getByRole("switch", { name: /prospect/ }));
     await user.click(within(panel).getByRole("switch", { name: /OCR/ }));
     await user.selectOptions(within(panel).getByLabelText("Extraction de champs"), "MRZ");
@@ -260,7 +263,7 @@ describe("Rubriques de l'éditeur : saisie", () => {
 
   it("calcule la validité d'une durée en années, mois et jours", async () => {
     const { user, panel } = await openRubric("Validité");
-    await user.selectOptions(within(panel).getByLabelText("Expiration de la pièce"), "COMPUTED");
+    await user.selectOptions(within(panel).getByLabelText(/^Expiration de la pièce/), "COMPUTED");
     await user.type(within(panel).getByLabelText("Durée de validité : mois"), "3");
     await save(user);
     expect(definition()["validity"]).toEqual({ expiresAt: "COMPUTED", duration: "P3M" });

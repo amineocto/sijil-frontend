@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { RequiredMark } from "@/shared/ui/Field";
 import { CheckboxField } from "@/shared/ui/fields";
 
 export function CheckboxGroup({
@@ -7,9 +8,11 @@ export function CheckboxGroup({
   options,
   values,
   error,
+  required = false,
   onChange,
 }: {
   legend: string;
+  required?: boolean;
   description?: string;
   options: { value: string; label: string }[];
   values: string[];
@@ -24,7 +27,10 @@ export function CheckboxGroup({
       aria-invalid={error ? true : undefined}
       aria-describedby={described.length > 0 ? described.join(" ") : undefined}
     >
-      <legend className="mb-1.5 text-sm font-medium text-gray-700">{legend}</legend>
+      <legend className="mb-1.5 text-sm font-medium text-gray-700">
+        {legend}
+        {required && <RequiredMark />}
+      </legend>
       <div className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {options.map((o) => (
           <CheckboxField

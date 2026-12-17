@@ -8,7 +8,7 @@ import { seriousViolations } from "@/test/render";
 
 const pdf = (name: string) => new File(["%PDF-1.7"], name, { type: "application/pdf" });
 
-function Queue({ initial = [] as Piece[], onResend = vi.fn() }) {
+function Queue({ initial = [] as Piece[], onResend = vi.fn(), removable = true }) {
   const [pieces, setPieces] = useState(initial);
   const [duplicates, setDuplicates] = useState<string[]>([]);
   const [selected, setSelected] = useState(initial[0]?.id);
@@ -24,6 +24,11 @@ function Queue({ initial = [] as Piece[], onResend = vi.fn() }) {
       }}
       onSelect={setSelected}
       onResend={onResend}
+      {...(removable && {
+        onRemove: (id: string) => {
+          setPieces((current) => current.filter((p) => p.id !== id));
+        },
+      })}
     />
   );
 }
@@ -52,6 +57,27 @@ describe("File des pièces", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
+  it("retire une pièce ajoutée par erreur", async () => {
+    const user = userEvent.setup();
+    render(<Queue initial={[newPiece(pdf("cin.pdf")), newPiece(pdf("rib.pdf"))]} />);
+    await user.click(screen.getByRole("button", { name: "Retirer cin.pdf" }));
+    const rows = screen.getAllByRole("listitem");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent("rib.pdf");
+  });
+
+  it("ne retire ni une pièce en cours d'envoi, ni une pièce déposée", () => {
+    const sending = { ...newPiece(pdf("cin.pdf")), status: "sending" as const };
+    const deposited = { ...newPiece(pdf("rib.pdf")), status: "deposited" as const };
+    render(<Queue initial={[sending, deposited]} />);
+    expect(screen.queryByRole("button", { name: /^Retirer/ })).not.toBeInTheDocument();
+  });
+
+  it("ne propose pas de retirer pendant un dépôt en cours", () => {
+    render(<Queue initial={[newPiece(pdf("cin.pdf"))]} removable={false} />);
+    expect(screen.queryByRole("button", { name: "Retirer cin.pdf" })).not.toBeInTheDocument();
+  });
+
   it("signale un fichier déjà dans la file", async () => {
     const user = userEvent.setup();
     const cin = pdf("cin.pdf");
@@ -64,16 +90,16 @@ describe("File des pièces", () => {
   it("marque la pièce sélectionnée et en change au clic", async () => {
     const user = userEvent.setup();
     render(<Queue initial={[newPiece(pdf("cin.pdf")), newPiece(pdf("rib.pdf"))]} />);
-    expect(screen.getByRole("button", { name: /cin\.pdf/ })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: /^cin\.pdf/ })).toHaveAttribute(
       "aria-current",
       "true",
     );
-    await user.click(screen.getByRole("button", { name: /rib\.pdf/ }));
-    expect(screen.getByRole("button", { name: /rib\.pdf/ })).toHaveAttribute(
+    await user.click(screen.getByRole("button", { name: /^rib\.pdf/ }));
+    expect(screen.getByRole("button", { name: /^rib\.pdf/ })).toHaveAttribute(
       "aria-current",
       "true",
     );
-    expect(screen.getByRole("button", { name: /cin\.pdf/ })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("button", { name: /^cin\.pdf/ })).not.toHaveAttribute("aria-current");
   });
 
   it("dit l'état de chaque pièce", () => {

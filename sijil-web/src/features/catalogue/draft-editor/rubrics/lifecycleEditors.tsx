@@ -25,6 +25,7 @@ export function ValidityEditor() {
     <div className="flex flex-col gap-4">
       <SelectField
         label="Expiration de la pièce"
+        required
         placeholder="Non renseignée"
         options={EXPIRES}
         value={text(v["expiresAt"])}

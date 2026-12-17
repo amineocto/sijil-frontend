@@ -38,14 +38,14 @@ export async function fillCin(user: User, value: string) {
 
 export function pieceRow(name: string, state?: string) {
   return screen.getByRole("button", {
-    name: new RegExp(`${name.replace(".", "\\.")}${state ? `.*${state}` : ""}`),
+    name: new RegExp(`^${name.replace(".", "\\.")}${state ? `.*${state}` : ""}`),
   });
 }
 
 export function findPieceRow(name: string, state: string) {
   return screen.findByRole(
     "button",
-    { name: new RegExp(`${name.replace(".", "\\.")}.*${state}`) },
+    { name: new RegExp(`^${name.replace(".", "\\.")}.*${state}`) },
     { timeout: 5000 },
   );
 }

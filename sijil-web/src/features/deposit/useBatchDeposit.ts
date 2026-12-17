@@ -3,7 +3,6 @@ import { api, call, isApiError } from "@/shared/api";
 import { sendFile } from "@/shared/deposit";
 import { fieldsOf, toMetadata } from "@/shared/metadata";
 import { mutationMessage } from "@/shared/MutationError";
-import { isVipDomainMember, useSession } from "@/shared/session";
 import type { PublishedType } from "@/shared/types";
 import { serverProblems } from "@/shared/validation";
 import type { Holder, Piece, PieceStatus } from "@/features/deposit/batch";
@@ -27,7 +26,6 @@ export function useBatchDeposit(
   update: (id: string, patch: Partial<Piece>) => void,
   onHolderRefused: (message: string) => void,
 ) {
-  const vipMember = isVipDomainMember(useSession().data);
   const attempts = useRef(new Map<string, number>());
   const [pending, setPending] = useState(false);
 
@@ -87,7 +85,7 @@ export function useBatchDeposit(
             uploadSession: session,
             parties: [{ kind: holder.partyType, id: holder.partyId.trim(), role: "HOLDER" }],
             metadata: toMetadata(fieldsOf(type.definition.metadataSchema), piece.values),
-            ...(vipMember && piece.vip && { vip: true }),
+            ...(piece.vip && { vip: true }),
           },
         }),
       );

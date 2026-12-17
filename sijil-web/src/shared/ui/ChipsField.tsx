@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { CONTROL } from "@/shared/ui/Field";
+import { RequiredMark } from "@/shared/ui/Field";
 import { CloseIcon } from "@/shared/ui/icons";
 import { Button } from "@/shared/ui/Button";
 
@@ -10,9 +11,11 @@ export function ChipsField({
   placeholder,
   normalize = (v) => v,
   error,
+  required = false,
   onChange,
 }: {
   label: string;
+  required?: boolean;
   description?: string;
   values: string[];
   placeholder?: string;
@@ -31,6 +34,7 @@ export function ChipsField({
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium text-gray-700">
         {label}
+        {required && <RequiredMark />}
       </label>
       {values.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label={`${label} : valeurs`}>

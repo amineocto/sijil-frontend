@@ -38,7 +38,7 @@ export function Rubrics({
   readOnly: boolean;
   selected?: string;
   onSelect?: (id: string) => void;
-  pending?: ReadonlySet<string>;
+  pending?: ReadonlySet<string> | undefined;
 }) {
   const errors = form.formState.errors;
   return (
@@ -70,6 +70,7 @@ export function Rubrics({
                 {rubric.id === "sensitivity" && (
                   <SelectField
                     label="Sensibilité"
+                    required
                     description="Un document sensible ou restreint n'est visible que des profils habilités."
                     options={[
                       { value: "", label: "Non renseignée" },
@@ -156,12 +157,14 @@ function IdentityFields({ form }: { form: UseFormReturn<EditorValues> }) {
         <TextField label="Libellé anglais" lang="en" {...form.register("labelEn")} />
         <SelectField
           label="Famille"
+          required
           options={[{ value: "", label: "Non renseignée" }, ...families]}
           error={errors.family?.message}
           {...form.register("family")}
         />
         <SelectField
           label="Niveau de rattachement"
+          required
           description="La partie à laquelle chaque document est rattaché."
           options={[
             { value: "", label: "Non renseigné" },

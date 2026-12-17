@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { CIN, CONTRIBUTOR } from "@/mocks/data";
@@ -133,21 +133,32 @@ describe("Dépôt en lot : refus, clavier et sortie", () => {
     });
   });
 
-  it("ne propose « Document VIP » qu'aux membres du parcours VIP", async () => {
+  it("retire la pièce affichée et passe à la suivante", async () => {
+    renderAt(FROM_FOLDER);
+    const user = userEvent.setup();
+    await addPieces(user, pdf("cin.pdf"), pdf("rib.pdf"));
+    expect(screen.getByRole("heading", { name: "Aperçu · cin.pdf" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Retirer cin.pdf" }));
+    expect(screen.getByRole("heading", { name: "Aperçu · rib.pdf" })).toBeVisible();
+    const queue = screen.getByRole("list", { name: "Pièces à déposer" });
+    expect(within(queue).getAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("propose « Document VIP » à tout déposant, décoché par défaut", async () => {
     server.use(receptionIs("ACTIVE"));
     renderAt(FROM_FOLDER);
     const user = userEvent.setup();
     await addPieces(user, pdf("cin.pdf"));
     await fillCin(user, "EE123456");
-    expect(screen.queryByRole("checkbox", { name: "Document VIP" })).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Document VIP" })).not.toBeChecked();
     await user.click(screen.getByRole("button", { name: "Déposer la pièce prête" }));
     expect(await findPieceRow("cin.pdf", "Déposée")).toBeVisible();
     expect(stub.documents.at(-1)?.vip).toBe(false);
   });
 
-  it("dépose un document VIP quand la case est cochée", async () => {
+  it("dépose un document VIP quand la case est cochée, même hors du parcours VIP", async () => {
     server.use(receptionIs("ACTIVE"));
-    stub.session = { ...CONTRIBUTOR, vipDomainMember: true };
+    stub.session = { ...CONTRIBUTOR, vipDomainMember: false };
     const { container } = renderAt(FROM_FOLDER);
     const user = userEvent.setup();
     await addPieces(user, pdf("cin.pdf"));

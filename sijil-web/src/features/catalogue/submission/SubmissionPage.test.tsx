@@ -25,6 +25,19 @@ describe("Soumission", () => {
     expect(await seriousViolations(container)).toEqual([]);
   });
 
+  it("explique ce que vérifient les contrôles et ce qui suit, exigences à part", async () => {
+    renderAt("/catalogue/types/CIN/soumission");
+    const steps = await screen.findByRole("list", { name: "Ce qui se passe à la soumission" });
+    expect(steps).toHaveTextContent(/champs marqués \*/);
+    expect(steps).toHaveTextContent(/réviseur du catalogue/);
+    expect(steps).toHaveTextContent(/devient déposable/);
+    expect(screen.getByText(/ne contrôle pas les jeux d'exigences/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "l'écran Exigences" })).toHaveAttribute(
+      "href",
+      "/catalogue/exigences",
+    );
+  });
+
   it("range les contrôles refusés par le serveur dans leur rubrique", async () => {
     server.use(
       http.post("/api/document-types/:code/versions/:version/submissions", () =>

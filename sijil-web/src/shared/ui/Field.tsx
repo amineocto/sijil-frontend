@@ -28,11 +28,7 @@ export function Field({
     <div className="flex w-full flex-col gap-1.5">
       <label htmlFor={id} className={hideLabel ? "sr-only" : "text-sm font-medium text-gray-700"}>
         {label}
-        {required && (
-          <span className="ms-0.5 text-red-700" aria-hidden="true">
-            *
-          </span>
-        )}
+        {required && <RequiredMark />}
       </label>
       {children({
         id,
@@ -50,6 +46,14 @@ export function Field({
         </p>
       )}
     </div>
+  );
+}
+
+export function RequiredMark() {
+  return (
+    <span className="ms-0.5 text-red-700" aria-hidden="true">
+      *
+    </span>
   );
 }
 

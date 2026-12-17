@@ -64,6 +64,7 @@ export function StorageEditor() {
       />
       <CheckboxGroup
         legend="Formats admis"
+        required
         error={formatsProblem}
         options={KNOWN_FORMATS}
         values={known}

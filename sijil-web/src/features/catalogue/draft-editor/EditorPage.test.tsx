@@ -31,9 +31,20 @@ describe("Éditeur de brouillon", () => {
     expect(puts).toBe(0);
   });
 
-  it("dit ce qui reste à compléter avant la soumission et ouvre l'onglet concerné", async () => {
+  it("ne montre rien à compléter avant le premier enregistrement", async () => {
+    renderAt("/catalogue/types/RIB/brouillon");
+    expect(await screen.findByRole("button", { name: "Enregistrer" })).toBeVisible();
+    expect(
+      screen.queryByRole("region", { name: "À compléter avant la soumission" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Rétention/ })).not.toHaveAccessibleDescription();
+    expect(screen.queryByText(/Le libellé français est obligatoire/)).not.toBeInTheDocument();
+  });
+
+  it("dit ce qui reste à compléter après un enregistrement et ouvre l'onglet concerné", async () => {
     const user = userEvent.setup();
     const { container } = renderAt("/catalogue/types/RIB/brouillon");
+    await user.click(await screen.findByRole("button", { name: "Enregistrer" }));
     const pending = await screen.findByRole("region", {
       name: "À compléter avant la soumission",
     });
@@ -42,22 +53,54 @@ describe("Éditeur de brouillon", () => {
     expect(screen.getByRole("tab", { name: /Rétention/ })).toHaveAccessibleDescription(
       "À compléter avant la soumission",
     );
-    expect(screen.getByRole("link", { name: "Soumettre" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    expect(screen.getByRole("link", { name: "Soumettre" })).not.toHaveAttribute("aria-disabled");
     expect(await seriousViolations(container)).toEqual([]);
 
     await user.click(within(pending).getByRole("button", { name: "Ouvrir l'onglet Rétention" }));
     expect(screen.getByRole("tab", { name: /Rétention/ })).toHaveAttribute("aria-selected", "true");
 
-    await user.selectOptions(screen.getByLabelText("Famille"), "ACCOUNT");
+    await user.selectOptions(screen.getByLabelText(/^Famille/), "ACCOUNT");
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
     await waitFor(() => {
       expect(
         screen.getByRole("region", { name: "À compléter avant la soumission" }),
       ).not.toHaveTextContent("Famille");
     });
+  });
+
+  it("marque d'une étoile les champs exigés à la soumission, et eux seuls", async () => {
+    const user = userEvent.setup();
+    renderAt("/catalogue/types/RIB/brouillon");
+    const starred = (label: string) =>
+      expect(screen.getByText(label, { selector: "label, legend" })).toHaveTextContent(`${label}*`);
+    const plain = (label: string) =>
+      expect(screen.getByText(label, { selector: "label, legend" })).toHaveTextContent(
+        new RegExp(`^${label}$`),
+      );
+    await screen.findByRole("tab", { name: /Identité/ });
+    [
+      "Libellé français",
+      "Famille",
+      "Niveau de rattachement",
+      "Rôles des parties attendues",
+    ].forEach(starred);
+    plain("Libellé arabe");
+    const tabs: [RegExp, string[], string[]][] = [
+      [/Validité/, ["Expiration de la pièce"], []],
+      [/Rétention/, ["Point de départ", "Durée de conservation", "À l'échéance"], ["Base légale"]],
+      [
+        /Stockage/,
+        ["Emplacement de stockage", "Taille maximale d'un fichier (Mo)", "Formats admis"],
+        [],
+      ],
+      [/Traitements/, ["Parcours qui déposent ce type", "Canaux de collecte"], []],
+      [/Sensibilité/, ["Sensibilité"], []],
+    ];
+    for (const [tab, required, optional] of tabs) {
+      await user.click(screen.getByRole("tab", { name: tab }));
+      required.forEach(starred);
+      optional.forEach(plain);
+    }
   });
 
   it("ouvre l'onglet demandé dans l'adresse", async () => {
@@ -101,8 +144,8 @@ describe("Éditeur de brouillon", () => {
 
     await user.clear(label);
     await user.type(label, "RIB du client");
-    await user.selectOptions(screen.getByLabelText("Famille"), "ACCOUNT");
-    await user.selectOptions(screen.getByLabelText("Niveau de rattachement"), "ACCOUNT");
+    await user.selectOptions(screen.getByLabelText(/^Famille/), "ACCOUNT");
+    await user.selectOptions(screen.getByLabelText(/^Niveau de rattachement/), "ACCOUNT");
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Brouillon enregistré");
@@ -182,7 +225,7 @@ describe("Éditeur de brouillon", () => {
     await user.click(screen.getByRole("tab", { name: "Validité" }));
     const validity = screen.getByRole("tabpanel", { name: "Validité" });
     await user.selectOptions(
-      within(validity).getByLabelText("Expiration de la pièce"),
+      within(validity).getByLabelText(/^Expiration de la pièce/),
       "FROM_METADATA",
     );
     await user.selectOptions(
