@@ -58,6 +58,8 @@ export function ChangeTypeForm({
   });
   const server = isApiError(change.error) ? serverProblems(change.error.errorsByField()) : {};
   const errors = checked ? merged(local, server) : server;
+  const shown = new Set(["documentType", "reason", ...fields.map((f) => f.name)]);
+  const elsewhere = Object.entries(server).filter(([field]) => !shown.has(field));
   return (
     <form
       ref={container}
@@ -97,7 +99,15 @@ export function ChangeTypeForm({
         />
         {summary}
         <MutationError error={types.error} title="Liste des types indisponible" />
-        <MutationError error={change.error} stale={DOCUMENT_CHANGED} />
+        <MutationError error={change.error} stale={DOCUMENT_CHANGED}>
+          {elsewhere.length > 0 && (
+            <ul className="list-disc ps-5">
+              {elsewhere.flatMap(([field, messages]) =>
+                messages.map((message) => <li key={`${field}-${message}`}>{message}</li>),
+              )}
+            </ul>
+          )}
+        </MutationError>
         <FormButtons onCancel={onCancel}>
           <Button type="submit" loading={change.isPending}>
             Changer le type

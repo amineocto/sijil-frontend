@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
 import { renderAt } from "@/test/render";
 import { server } from "@/test/setup";
 
@@ -29,5 +30,19 @@ describe("Dossier après une décision sur une pièce", () => {
       expect(evaluations).toBe(2);
     });
     server.events.removeAllListeners();
+  });
+});
+
+describe("Complétude du dossier", () => {
+  it("s'affiche même quand la liste des pièces ne se charge pas", async () => {
+    server.use(
+      http.get("/api/documents", () =>
+        HttpResponse.json({ title: "Indisponible", status: 502 }, { status: 502 }),
+      ),
+    );
+    renderAt("/dossiers/client/CLI-42");
+
+    const column = await screen.findByRole("region", { name: "Complétude du dossier" });
+    expect(await within(column).findByText(/sur \d/)).toBeInTheDocument();
   });
 });

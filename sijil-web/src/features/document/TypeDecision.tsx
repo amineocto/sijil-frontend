@@ -1,21 +1,30 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, call } from "@/shared/api";
 import { useIdempotencyKey } from "@/shared/idempotency";
 import { DOCUMENT_CHANGED, MutationError } from "@/shared/MutationError";
-import { usePublishedType } from "@/shared/typeQueries";
+import { publishedTypeQuery } from "@/shared/typeQueries";
 import type { DocumentView } from "@/shared/types";
 import { Button, Notice, Panel } from "@/shared/ui";
 import { BUTTON_ROW } from "@/shared/ui/focus";
 import { ChangeTypeForm } from "@/features/document/ChangeTypeForm";
 
-export function TypeDecision({ document, etag }: { document: DocumentView; etag: string }) {
+export function TypeDecision({
+  document,
+  etag,
+  compact,
+}: {
+  document: DocumentView;
+  etag: string;
+  compact: boolean;
+}) {
   const [changing, setChanging] = useState(false);
   const [success, setSuccess] = useState("");
   const client = useQueryClient();
   const detected = document.verification?.detectedType;
   const detectedLabel = (
-    usePublishedType(detected ?? "").data?.definition as { labels?: { fr?: string } } | undefined
+    useQuery({ ...publishedTypeQuery(detected ?? ""), enabled: Boolean(detected) }).data
+      ?.definition as { labels?: { fr?: string } } | undefined
   )?.labels?.fr;
   const key = useIdempotencyKey({ confirm: document.id, etag });
   const finish = (message: string) => {
@@ -52,6 +61,7 @@ export function TypeDecision({ document, etag }: { document: DocumentView; etag:
     <div className="flex flex-col gap-3">
       <div role="group" aria-label="Décision sur le type" className={BUTTON_ROW}>
         <Button
+          size={compact ? "sm" : undefined}
           loading={confirm.isPending}
           onClick={() => {
             confirm.mutate();
@@ -61,6 +71,7 @@ export function TypeDecision({ document, etag }: { document: DocumentView; etag:
         </Button>
         <Button
           variant="secondary"
+          size={compact ? "sm" : undefined}
           onClick={() => {
             setChanging(true);
           }}

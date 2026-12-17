@@ -18,9 +18,9 @@ export function VerificationNotice({
       >
         <strong>Type à vérifier</strong> :{" "}
         {detected ? (
-          <DetectedType code={detected} declared={declared} />
+          <DetectedType code={detected} declared={declared} short />
         ) : (
-          `aucun type reconnu dans ce contenu, rien ne confirme « ${declared} ».`
+          "aucun type reconnu."
         )}
       </p>
     );
@@ -36,10 +36,19 @@ export function VerificationNotice({
   );
 }
 
-function DetectedType({ code, declared }: { code: string; declared: string }) {
+function DetectedType({
+  code,
+  declared,
+  short = false,
+}: {
+  code: string;
+  declared: string;
+  short?: boolean;
+}) {
   const definition = usePublishedType(code).data?.definition as
     { labels?: { fr?: string } } | undefined;
   const detected = definition?.labels?.fr;
+  if (short) return detected ? `« ${detected} » détecté.` : "autre type détecté.";
   return detected
     ? `Les traitements ont détecté un document de type « ${detected} », et non « ${declared} ».`
     : `Les traitements ont détecté un autre type de document que « ${declared} ».`;

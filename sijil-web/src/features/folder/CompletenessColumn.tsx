@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { useFolderInvalidations } from "@/features/folder/useFolderInvalidations";
 import {
   evaluate,
   exclusionLabel,
@@ -29,12 +30,10 @@ const VERDICT_TONE = {
 export function CompletenessColumn({
   partyType,
   partyId,
-  refreshedAt,
   onOpen,
 }: {
   partyType: PartyType;
   partyId: string;
-  refreshedAt: number;
   onOpen: (sijilId: string) => void;
 }) {
   const choice = useRequirementSetChoice();
@@ -42,10 +41,11 @@ export function CompletenessColumn({
   const run = useMutation({ mutationFn: evaluate });
   const { mutate } = run;
   const check = () => {
-    if (!code || refreshedAt === 0) return;
+    if (!code) return;
     mutate({ requirementSet: code, parties: [{ kind: partyType, id: partyId, role: "HOLDER" }] });
   };
-  useEffect(check, [code, partyType, partyId, refreshedAt, mutate]);
+  useEffect(check, [code, partyType, partyId, mutate]);
+  useFolderInvalidations(check);
   const result = run.data;
   const progress = result ? folderProgress(result) : null;
   const verdict = !progress?.complete ? "incomplete" : result?.partial ? "unconfirmed" : "complete";

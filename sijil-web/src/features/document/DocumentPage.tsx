@@ -176,16 +176,18 @@ function Sheet({
   );
   const body = (
     <>
-      {document.verification && (
-        <VerificationNotice
-          declared={document.documentType.label}
-          detected={document.verification.detectedType}
-          compact={frame === "drawer"}
-        />
-      )}
-      {canContribute(session.data, document.domain) && (
-        <TypeDecision document={document} etag={etag} />
-      )}
+      <div className={frame === "drawer" ? "flex flex-wrap items-center gap-2" : "contents"}>
+        {document.verification && (
+          <VerificationNotice
+            declared={document.documentType.label}
+            detected={document.verification.detectedType}
+            compact={frame === "drawer"}
+          />
+        )}
+        {canContribute(session.data, document.domain) && (
+          <TypeDecision document={document} etag={etag} compact={frame === "drawer"} />
+        )}
+      </div>
       <div className="@container">
         <div className="grid gap-5 @4xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <Panel className="min-w-0 self-start">

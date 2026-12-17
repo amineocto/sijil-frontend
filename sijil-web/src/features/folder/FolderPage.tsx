@@ -151,24 +151,14 @@ function Folder({
             }
           >
             {wide ? (
-              <CompletenessColumn
-                partyType={partyType}
-                partyId={partyId}
-                refreshedAt={documents.dataUpdatedAt}
-                onOpen={open}
-              />
+              <CompletenessColumn partyType={partyType} partyId={partyId} onOpen={open} />
             ) : (
               <details className="rounded-xl border border-gray-200 bg-white p-3">
                 <summary className="cursor-pointer text-sm font-semibold text-gray-900">
                   Complétude du dossier
                 </summary>
                 <div className="pt-3">
-                  <CompletenessColumn
-                    partyType={partyType}
-                    partyId={partyId}
-                    refreshedAt={documents.dataUpdatedAt}
-                    onOpen={open}
-                  />
+                  <CompletenessColumn partyType={partyType} partyId={partyId} onOpen={open} />
                 </div>
               </details>
             )}

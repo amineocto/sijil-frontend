@@ -166,3 +166,34 @@ describe("Décision sur une pièce à vérifier", () => {
     expect(screen.queryByRole("group", { name: "Décision sur le type" })).not.toBeInTheDocument();
   });
 });
+
+describe("Refus d'un changement de type", () => {
+  it("dit en clair qu'un rôle de la pièce n'est pas admis par le type cible", async () => {
+    publishPassport();
+    server.use(
+      http.post("/api/documents/:id/type-changes", () =>
+        HttpResponse.json(
+          {
+            type: "https://errors.sijil/422",
+            title: "Refus",
+            status: 422,
+            code: "type-change-not-admitted",
+            errors: [{ field: "parties", code: "ROLE_NOT_ALLOWED:CO_HOLDER" }],
+          },
+          { status: 422, headers: { "Content-Type": "application/problem+json" } },
+        ),
+      ),
+    );
+    renderAt(TO_VERIFY);
+    const user = userEvent.setup();
+    await user.click(
+      await within(await decision()).findByRole("button", { name: "Passer en « Passeport »" }),
+    );
+    const form = await screen.findByRole("form", { name: "Changer le type" });
+    await user.type(await within(form).findByRole("textbox", { name: /passeport/ }), "P1234567");
+    await user.type(within(form).getByRole("textbox", { name: /Motif/ }), "Pièce mal classée");
+    await user.click(within(form).getByRole("button", { name: "Changer le type" }));
+
+    expect(await within(form).findByText(/Rôle non admis pour ce type : CO_HOLDER/)).toBeVisible();
+  });
+});

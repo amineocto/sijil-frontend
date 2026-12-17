@@ -141,7 +141,9 @@ describe("Dossier client", () => {
     await user.click(row);
     const drawer = await screen.findByRole("dialog", { name: SHEET });
     expect(within(drawer).getByRole("button", { name: "Fermer la fiche" })).toHaveFocus();
-    expect(await within(drawer).findByText(/Les traitements ont détecté/)).toBeInTheDocument();
+    expect(
+      await within(drawer).findByText(/autre type détecté|« .* » détecté/),
+    ).toBeInTheDocument();
     expect(within(drawer).getByRole("link", { name: "Ouvrir en pleine page" })).toHaveAttribute(
       "href",
       "/documents/2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11",
@@ -228,7 +230,9 @@ describe("Dossier client", () => {
     await user.click(await pieceOf(pieces, "ou Carte d'identité nationale ?"));
 
     const drawer = await screen.findByRole("dialog", { name: SHEET });
-    expect(await within(drawer).findByText(/Les traitements ont détecté/)).toBeInTheDocument();
+    expect(
+      await within(drawer).findByText(/autre type détecté|« .* » détecté/),
+    ).toBeInTheDocument();
     expect(within(drawer).queryByRole("textbox", { name: /Motif/ })).not.toBeInTheDocument();
     expect(reasons).toEqual(["Litige"]);
   });

@@ -77,7 +77,7 @@ function column(onOpen = vi.fn()) {
   render(
     <Providers client={createQueryClient()}>
       <MemoryRouter>
-        <CompletenessColumn partyType="CUSTOMER" partyId="CLI-42" refreshedAt={1} onOpen={onOpen} />
+        <CompletenessColumn partyType="CUSTOMER" partyId="CLI-42" onOpen={onOpen} />
       </MemoryRouter>
     </Providers>,
   );
