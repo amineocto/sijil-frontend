@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   FAMILY_LABELS,
   familyLabel,
+  typeLabel,
   validity,
   type TypeInfo,
   type Validity,
@@ -27,10 +28,14 @@ export function Pieces({
   documents,
   types,
   onOpen,
+  current,
+  onOrder,
 }: {
   documents: DocumentView[];
   types: Record<string, TypeInfo>;
   onOpen: (id: string) => void;
+  current?: string | null;
+  onOrder?: (ids: string[]) => void;
 }) {
   const session = useSession();
   const [text, setText] = useState("");
@@ -52,6 +57,10 @@ export function Pieces({
       );
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const order = rows.map((d) => d.id).join(" ");
+  useEffect(() => {
+    onOrder?.(order ? order.split(" ") : []);
+  }, [order, onOrder]);
   const otherDomain = (d: DocumentView) =>
     session.data !== undefined && !session.data.domains.includes(d.domain);
   const open = (d: DocumentView) => (
@@ -74,6 +83,7 @@ export function Pieces({
       rowAction={(d) => () => {
         onOpen(d.id);
       }}
+      rowCurrent={(d) => d.id === current}
       toolbar={
         <div className="grid grid-cols-2 gap-3 lg:flex lg:items-center">
           <div className="col-span-2 lg:w-80">
@@ -152,7 +162,7 @@ export function Pieces({
         },
         {
           header: "Statut",
-          cell: (d) => <States document={d} otherDomain={otherDomain(d)} />,
+          cell: (d) => <States document={d} otherDomain={otherDomain(d)} types={types} />,
         },
         {
           header: "Confidentialité",
@@ -171,7 +181,7 @@ export function Pieces({
             </span>
             <div className="flex flex-wrap gap-1.5">
               <ValidityTag validity={validity(d, today)} />
-              <States document={d} otherDomain={otherDomain(d)} />
+              <States document={d} otherDomain={otherDomain(d)} types={types} />
               {d.sensitivity !== "STANDARD" && <Confidentiality document={d} />}
             </div>
           </div>
@@ -192,6 +202,13 @@ export function Miniature({ code, family }: { code: string; family: string }) {
   );
 }
 
+export function typeConflict(d: DocumentView, types: Record<string, TypeInfo>): string {
+  const detected = d.verification?.detectedType;
+  return detected
+    ? `${typeLabel(detected, types)} ou ${d.documentType.label} ?`
+    : "Type non reconnu";
+}
+
 export function reference(d: DocumentView): string {
   const number = documentReference(d.metadata);
   return number
@@ -199,11 +216,21 @@ export function reference(d: DocumentView): string {
     : `Version ${String(d.currentVersion)}`;
 }
 
-function States({ document, otherDomain }: { document: DocumentView; otherDomain: boolean }) {
+function States({
+  document,
+  otherDomain,
+  types,
+}: {
+  document: DocumentView;
+  otherDomain: boolean;
+  types: Record<string, TypeInfo>;
+}) {
   return (
     <span className="flex flex-wrap gap-1.5">
       <DocumentStateTag status={document.lifecycleStatus} />
-      {document.verification && <Tag variant="warning">Type à vérifier</Tag>}
+      {document.verification && (
+        <Tag variant="warning">{typeConflict(document, types)}</Tag>
+      )}
       {otherDomain && <Tag>Autre parcours</Tag>}
     </span>
   );

@@ -32,15 +32,12 @@ describe("Dossier client", () => {
     expect(rows.every((r) => r.textContent.includes("Carte d'identité nationale"))).toBe(true);
     expect(rows.every((r) => r.textContent.includes("Identité"))).toBe(true);
     expect(rows.some((r) => r.textContent.includes("Autre parcours"))).toBe(true);
-    expect(rows.some((r) => r.textContent.includes("Type à vérifier"))).toBe(true);
+    expect(rows.some((r) => r.textContent.includes("ou Carte d'identité nationale ?"))).toBe(true);
     expect(screen.getByRole("link", { name: "Déposer pour ce client" })).toHaveAttribute(
       "href",
       "/depot?partyType=CUSTOMER&partie=CLI-42",
     );
-    expect(screen.getByRole("link", { name: "Complétude" })).toHaveAttribute(
-      "href",
-      "/dossiers/client/CLI-42/completude",
-    );
+    expect(screen.queryByRole("link", { name: "Complétude" })).not.toBeInTheDocument();
     expect(rows.every((r) => r.querySelector('[data-type-icon="CIN"]'))).toBe(true);
     expect(requested.filter((path) => path.endsWith("/thumbnail"))).toEqual([]);
     expect(await seriousViolations(container)).toEqual([]);
@@ -139,7 +136,7 @@ describe("Dossier client", () => {
     renderAt("/dossiers/client/CLI-42");
     const user = userEvent.setup();
     const pieces = await screen.findByRole("region", { name: "Pièces du dossier" });
-    const row = await pieceOf(pieces, "Type à vérifier");
+    const row = await pieceOf(pieces, "ou Carte d'identité nationale ?");
 
     await user.click(row);
     const drawer = await screen.findByRole("dialog", { name: SHEET });
@@ -228,7 +225,7 @@ describe("Dossier client", () => {
       within(form).getByRole("button", { name: "Inclure les documents restreints" }),
     );
     const pieces = await screen.findByRole("region", { name: "Pièces du dossier" });
-    await user.click(await pieceOf(pieces, "Type à vérifier"));
+    await user.click(await pieceOf(pieces, "ou Carte d'identité nationale ?"));
 
     const drawer = await screen.findByRole("dialog", { name: SHEET });
     expect(await within(drawer).findByText(/Les traitements ont détecté/)).toBeInTheDocument();

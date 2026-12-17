@@ -183,6 +183,7 @@ export function DataTable<T>({
   rows,
   rowKey,
   rowAction,
+  rowCurrent,
   mobile,
   toolbar,
   footer,
@@ -192,6 +193,7 @@ export function DataTable<T>({
   rows: T[];
   rowKey: (row: T) => string;
   rowAction?: (row: T) => (() => void) | undefined;
+  rowCurrent?: (row: T) => boolean;
   mobile: (row: T) => ReactNode;
   toolbar?: ReactNode;
   footer?: ReactNode;
@@ -208,7 +210,8 @@ export function DataTable<T>({
               <li
                 key={rowKey(row)}
                 {...click}
-                className={`p-4 hover:bg-orange-25 ${click.className ?? ""}`}
+                aria-current={rowCurrent?.(row) || undefined}
+                className={`p-4 hover:bg-orange-25 aria-[current=true]:bg-orange-50 ${click.className ?? ""}`}
               >
                 {mobile(row)}
               </li>
@@ -238,7 +241,8 @@ export function DataTable<T>({
                   <tr
                     key={rowKey(row)}
                     {...click}
-                    className={`hover:bg-orange-25 ${click.className ?? ""}`}
+                    aria-current={rowCurrent?.(row) || undefined}
+                    className={`hover:bg-orange-25 aria-[current=true]:bg-orange-50 ${click.className ?? ""}`}
                   >
                     {columns.map((c) => (
                       <td

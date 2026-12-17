@@ -148,6 +148,25 @@ describe("Colonne de complétude du dossier", () => {
     ).toBeVisible();
   });
 
+  it("évalue le titulaire du dossier par son identifiant avec le jeu publié", async () => {
+    const sent: unknown[] = [];
+    server.use(
+      http.post("/api/completeness-evaluations", async ({ request }) => {
+        sent.push(await request.clone().json());
+        return HttpResponse.json(result());
+      }),
+    );
+    const region = await column();
+
+    await within(region).findByText("1 sur 2");
+    expect(sent).toEqual([
+      {
+        requirementSet: "HOME_LOAN_INDIVIDUAL",
+        parties: [{ kind: "CUSTOMER", id: "CLI-42", role: "HOLDER" }],
+      },
+    ]);
+  });
+
   it("propose de réessayer quand la vérification échoue", async () => {
     let calls = 0;
     server.use(

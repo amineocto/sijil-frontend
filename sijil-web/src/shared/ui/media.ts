@@ -16,3 +16,5 @@ export function useMedia(query: string): boolean {
     () => false,
   );
 }
+
+export const WIDE_FOLDER = "(min-width: 1280px)";

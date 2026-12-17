@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "react-router";
+import { useCallback, useEffect, useState } from "react";
+import { Navigate, useParams, useSearchParams } from "react-router";
 import { EmptyState } from "@/shared/ui/states";
 import { DocumentDrawer } from "@/features/folder/DocumentDrawer";
-import { countLabel, useFolderDocuments } from "@/features/folder/folderDocuments";
-import { FolderCompleteness } from "@/features/folder/FolderCompleteness";
+import { countLabel, type LoadedFolder, useFolderDocuments } from "@/features/folder/folderDocuments";
+import { CompletenessColumn } from "@/features/folder/CompletenessColumn";
+import { NoOpenedPiece, OpenedPiece } from "@/features/folder/OpenedPiece";
+import { usePieceKeys } from "@/features/folder/usePieceKeys";
+import { useMedia, WIDE_FOLDER } from "@/shared/ui/media";
 import { validity } from "@/shared/documentTypes";
 import { folderPath, partyTypeOf } from "@/shared/paths";
 import { rememberFolder } from "@/shared/recentFolders";
@@ -22,7 +25,7 @@ import { BreakGlass } from "@/features/folder/BreakGlass";
 import { Pieces } from "@/features/folder/FolderPieces";
 import { DeletedDocuments } from "@/features/folder/DeletedDocuments";
 
-type FolderTab = "documents" | "completude" | "supprimes";
+type FolderTab = "documents" | "supprimes";
 
 export function FolderPage({ tab = "documents" }: { tab?: FolderTab }) {
   const params = useParams();
@@ -42,7 +45,7 @@ export function FolderPage({ tab = "documents" }: { tab?: FolderTab }) {
   );
 }
 
-export const FolderCompletenessPage = () => <FolderPage tab="completude" />;
+export const FolderCompletenessPage = () => <Navigate to=".." relative="path" replace />;
 export const FolderDeletedPage = () => <FolderPage tab="supprimes" />;
 
 function Folder({
@@ -70,6 +73,34 @@ function Folder({
   const openedDocument = loaded?.documents.find((d) => d.id === opened);
   const base = folderPath(partyType, partyId);
   const contributor = canContribute(session.data);
+  const wide = useMedia(WIDE_FOLDER);
+  const [order, setOrder] = useState<string[]>([]);
+  const position = opened ? order.indexOf(opened) : -1;
+  const open = useCallback(
+    (id: string) => {
+      setSelection({ document: id });
+    },
+    [setSelection],
+  );
+  const step = (by: number) => {
+    const target = position >= 0 ? order[position + by] : undefined;
+    return target
+      ? () => {
+          open(target);
+        }
+      : undefined;
+  };
+  const previous = step(-1);
+  const next = step(1);
+  const close = useCallback(() => {
+    setSelection({});
+  }, [setSelection]);
+  const noop = useCallback(() => undefined, []);
+  usePieceKeys(wide && tab === "documents", {
+    previous: previous ?? noop,
+    next: next ?? noop,
+    close: opened ? close : noop,
+  });
 
   return (
     <Page
@@ -94,14 +125,11 @@ function Folder({
           to: base,
           end: true,
         },
-        { label: "Complétude", to: `${base}/completude` },
         ...(contributor ? [{ label: "Supprimés", to: `${base}/supprimes` }] : []),
       ]}
       tabsLabel="Rubriques du dossier"
     >
-      {tab === "completude" ? (
-        <FolderCompleteness partyType={partyType} partyId={partyId} />
-      ) : tab === "supprimes" ? (
+      {tab === "supprimes" ? (
         contributor ? (
           <DeletedDocuments partyType={partyType} partyId={partyId} types={types} />
         ) : (
@@ -112,56 +140,114 @@ function Folder({
       ) : (
         <>
           {canBreakGlass(session.data) && <BreakGlass onApply={setAccess} />}
-          <section aria-label="Pièces du dossier">
-            <QueryState
-              query={{
-                data: loaded,
-                error: documents.error,
-                isPending: documents.isPending,
-                refetch: documents.refetch,
-              }}
-            >
-              {(folder) =>
-                folder.documents.length === 0 ? (
-                  <EmptyState
-                    title="Aucun document"
-                    description="Aucun document consultable avec vos droits pour cette partie."
-                  />
-                ) : (
-                  <>
-                    {folder.hasMoreThanLoaded && (
-                      <Notice tone="warning" role="status" title="Dossier affiché en partie">
-                        Ce dossier contient plus de {String(folder.documents.length)} documents :
-                        seuls les {String(folder.documents.length)} plus récents sont affichés. Les
-                        compteurs « à renouveler » et « expirées » ne portent que sur ces documents.
-                        Pour retrouver une pièce plus ancienne, utilisez la recherche globale.
-                      </Notice>
-                    )}
-                    <Pieces
-                      documents={folder.documents}
-                      types={types}
-                      onOpen={(id) => {
-                        setSelection({ document: id });
-                      }}
-                    />
-                  </>
-                )
-              }
-            </QueryState>
-          </section>
+          <div
+            className={
+              wide
+                ? "grid grid-cols-[18rem_minmax(0,1fr)_minmax(0,1.1fr)] items-start gap-4"
+                : "flex flex-col gap-4"
+            }
+          >
+            {wide ? (
+              <CompletenessColumn partyType={partyType} partyId={partyId} onOpen={open} />
+            ) : (
+              <details className="rounded-xl border border-gray-200 bg-white p-3">
+                <summary className="cursor-pointer text-sm font-semibold text-gray-900">
+                  Complétude du dossier
+                </summary>
+                <div className="pt-3">
+                  <CompletenessColumn partyType={partyType} partyId={partyId} onOpen={open} />
+                </div>
+              </details>
+            )}
+            <FolderList
+              loaded={loaded}
+              query={documents}
+              types={types}
+              current={opened}
+              onOpen={open}
+              onOrder={setOrder}
+            />
+            {wide &&
+              (opened ? (
+                <OpenedPiece
+                  id={opened}
+                  title={openedDocument ? openedDocument.documentType.label : "Document"}
+                  access={access}
+                  onPrevious={previous}
+                  onNext={next}
+                  onClose={close}
+                />
+              ) : (
+                <NoOpenedPiece />
+              ))}
+          </div>
         </>
       )}
-      {opened && (
+      {opened && !wide && tab === "documents" && (
         <DocumentDrawer
           id={opened}
           title={openedDocument ? openedDocument.documentType.label : "Document"}
           access={access}
-          onClose={() => {
-            setSelection({});
-          }}
+          onClose={close}
         />
       )}
     </Page>
+  );
+}
+
+function FolderList({
+  loaded,
+  query,
+  types,
+  current,
+  onOpen,
+  onOrder,
+}: {
+  loaded: LoadedFolder | undefined;
+  query: ReturnType<typeof useFolderDocuments>["query"];
+  types: ReturnType<typeof useTypeIndex>;
+  current: string | null;
+  onOpen: (id: string) => void;
+  onOrder: (ids: string[]) => void;
+}) {
+  return (
+    <section aria-label="Pièces du dossier" className="min-w-0">
+      <QueryState
+        query={{
+          data: loaded,
+          error: query.error,
+          isPending: query.isPending,
+          refetch: query.refetch,
+        }}
+      >
+        {(folder) =>
+          folder.documents.length === 0 ? (
+            <EmptyState
+              title="Aucun document"
+              description="Aucun document consultable avec vos droits pour cette partie."
+            />
+          ) : (
+            <>
+              {folder.hasMoreThanLoaded && (
+                <Notice tone="warning" role="status" title="Dossier affiché en partie">
+                  Ce dossier contient plus de {String(folder.documents.length)} documents : seuls
+                  les {String(folder.documents.length)} plus récents sont affichés. Les compteurs
+                  « à renouveler » et « expirées » ne portent que sur ces documents. Pour retrouver
+                  une pièce plus ancienne, utilisez la recherche globale.
+                </Notice>
+              )}
+              <Pieces
+                documents={folder.documents}
+                types={types}
+                current={current}
+                onOpen={onOpen}
+                onOrder={onOrder}
+              />
+            </>
+          )
+        }
+      </QueryState>
+    </section>
   );
 }
 
