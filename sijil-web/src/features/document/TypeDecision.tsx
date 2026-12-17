@@ -19,6 +19,7 @@ export function TypeDecision({
   compact: boolean;
 }) {
   const [changing, setChanging] = useState(false);
+  const [initialType, setInitialType] = useState("");
   const [success, setSuccess] = useState("");
   const client = useQueryClient();
   const detected = document.verification?.detectedType;
@@ -57,27 +58,68 @@ export function TypeDecision({
     );
   }
   if (!document.verification) return null;
+  const size = compact ? "sm" : undefined;
+  const openForm = (type: string) => {
+    setInitialType(type);
+    setChanging(true);
+  };
   return (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label="Décision sur le type" className={BUTTON_ROW}>
-        <Button
-          size={compact ? "sm" : undefined}
-          loading={confirm.isPending}
-          onClick={() => {
-            confirm.mutate();
-          }}
-        >
-          {`Confirmer « ${document.documentType.label} »`}
-        </Button>
-        <Button
-          variant="secondary"
-          size={compact ? "sm" : undefined}
-          onClick={() => {
-            setChanging(true);
-          }}
-        >
-          {detected && detectedLabel ? `Passer en « ${detectedLabel} »` : "Changer de type"}
-        </Button>
+      <div
+        role="group"
+        aria-label="Décision sur le type"
+        className={`flex flex-col rounded-md border border-amber-300 bg-amber-50 px-3 text-sm text-amber-900 ${compact ? "gap-1.5 py-1.5" : "gap-2 py-2"}`}
+      >
+        <p role="status">
+          <strong>Type à vérifier</strong> :{" "}
+          {compact
+            ? shortVerdict(detected, detectedLabel)
+            : verdict(document.documentType.label, detected, detectedLabel)}
+        </p>
+        <div className={BUTTON_ROW}>
+          <Button
+            variant="secondary"
+            size={size}
+            loading={confirm.isPending}
+            onClick={() => {
+              confirm.mutate();
+            }}
+          >
+            {`Confirmer « ${document.documentType.label} »`}
+          </Button>
+          {detected && detectedLabel ? (
+            <>
+              <Button
+                variant="secondary"
+                size={size}
+                onClick={() => {
+                  openForm(detected);
+                }}
+              >
+                {`Passer en « ${detectedLabel} »`}
+              </Button>
+              <Button
+                variant="neutral"
+                size={size}
+                onClick={() => {
+                  openForm("");
+                }}
+              >
+                Autre type…
+              </Button>
+            </>
+          ) : (
+            <Button
+              variant="secondary"
+              size={size}
+              onClick={() => {
+                openForm("");
+              }}
+            >
+              Changer de type
+            </Button>
+          )}
+        </div>
       </div>
       <MutationError error={confirm.error} stale={DOCUMENT_CHANGED} />
       {changing && (
@@ -85,7 +127,8 @@ export function TypeDecision({
           <ChangeTypeForm
             document={document}
             etag={etag}
-            initialType={detectedLabel ? (detected ?? "") : ""}
+            key={initialType}
+            initialType={initialType}
             onCancel={() => {
               setChanging(false);
             }}
@@ -97,4 +140,16 @@ export function TypeDecision({
       )}
     </div>
   );
+}
+
+function verdict(declared: string, detected?: string, detectedLabel?: string): string {
+  if (!detected) return `aucun type reconnu dans ce contenu : rien ne confirme « ${declared} ».`;
+  return detectedLabel
+    ? `détecté « ${detectedLabel} », déclaré « ${declared} ».`
+    : `un autre type de document que « ${declared} » a été détecté.`;
+}
+
+function shortVerdict(detected?: string, detectedLabel?: string): string {
+  if (!detected) return "aucun type reconnu.";
+  return detectedLabel ? `« ${detectedLabel} » détecté.` : "autre type détecté.";
 }

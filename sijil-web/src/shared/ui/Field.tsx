@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { CircleAlert } from "lucide-react";
 
 export interface FieldProps {
   label: string;
@@ -41,7 +42,8 @@ export function Field({
         </p>
       )}
       {error && (
-        <p id={`${id}-erreur`} className="text-sm text-red-700">
+        <p id={`${id}-erreur`} className="flex items-start gap-1 text-sm text-red-700">
+          <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           {error}
         </p>
       )}

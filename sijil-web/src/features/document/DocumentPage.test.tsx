@@ -37,7 +37,7 @@ describe("Fiche document", () => {
       .getAllByRole("status")
       .find((n) => n.textContent.includes("Type à vérifier"));
     expect(notice).toHaveTextContent(
-      "Les traitements n'ont reconnu aucun type de document dans ce contenu",
+      "aucun type reconnu dans ce contenu : rien ne confirme « Carte d'identité nationale »",
     );
     expect(notice).not.toHaveTextContent("undefined");
   });
@@ -87,7 +87,7 @@ describe("Fiche document", () => {
     await screen.findByText("Type à vérifier");
     await waitFor(() => {
       expect(screen.getByRole("status")).toHaveTextContent(
-        "un document de type « Passeport », et non « Carte d'identité nationale »",
+        "détecté « Passeport », déclaré « Carte d'identité nationale »",
       );
     });
   });

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, call, isApiError } from "@/shared/api";
 import { fieldsOf, toMetadata, toValues } from "@/shared/metadata";
+import { documentReference } from "@/shared/reference";
 import { MetadataFields } from "@/shared/MetadataFields";
 import { DOCUMENT_CHANGED, MutationError } from "@/shared/MutationError";
 import { useRefusedSubmit } from "@/shared/refusedSubmit";
@@ -73,6 +74,7 @@ export function ChangeTypeForm({
       }}
     >
       <div className="flex max-w-xl flex-col gap-4">
+        <p className="text-sm text-gray-700">{pieceOf(document)}</p>
         <SelectField
           label="Nouveau type"
           required
@@ -116,4 +118,9 @@ export function ChangeTypeForm({
       </div>
     </form>
   );
+}
+
+function pieceOf(document: DocumentView): string {
+  const number = documentReference(document.metadata);
+  return number ? `${document.documentType.label} · ${number}` : document.documentType.label;
 }

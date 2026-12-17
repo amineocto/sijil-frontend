@@ -13,7 +13,7 @@ export function FormButtons({
     <div className={BUTTON_ROW}>
       {children}
       {onCancel && (
-        <Button variant="secondary" onClick={onCancel}>
+        <Button variant="neutral" onClick={onCancel}>
           Annuler
         </Button>
       )}

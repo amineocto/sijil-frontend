@@ -197,3 +197,47 @@ describe("Refus d'un changement de type", () => {
     expect(await within(form).findByText(/Rôle non admis pour ce type : CO_HOLDER/)).toBeVisible();
   });
 });
+
+describe("Bandeau de décision (avis Gemini et Nano Banana)", () => {
+  it("réunit l'alerte et des décisions de même poids dans un seul encadré", async () => {
+    publishPassport();
+    renderAt(TO_VERIFY);
+    const box = await decision();
+
+    expect(
+      await within(box).findByText(/détecté « Passeport », déclaré « Carte d'identité nationale »/),
+    ).toBeInTheDocument();
+    const confirm = within(box).getByRole("button", {
+      name: "Confirmer « Carte d'identité nationale »",
+    });
+    const pass = within(box).getByRole("button", { name: "Passer en « Passeport »" });
+    expect(confirm.className).toBe(pass.className);
+    expect(screen.getAllByText(/Type à vérifier/)).toHaveLength(1);
+  });
+
+  it("propose « Autre type… » pour choisir un type que le traitement n'a pas détecté", async () => {
+    publishPassport();
+    renderAt(TO_VERIFY);
+    const user = userEvent.setup();
+    await user.click(await within(await decision()).findByRole("button", { name: "Autre type…" }));
+
+    const form = await screen.findByRole("form", { name: "Changer le type" });
+    expect(within(form).getByRole("combobox", { name: /Nouveau type/ })).toHaveValue("");
+  });
+
+  it("rappelle la pièce concernée en tête du formulaire, et Annuler reste discret", async () => {
+    publishPassport();
+    renderAt(TO_VERIFY);
+    const user = userEvent.setup();
+    await user.click(
+      await within(await decision()).findByRole("button", { name: "Passer en « Passeport »" }),
+    );
+
+    const form = await screen.findByRole("form", { name: "Changer le type" });
+    expect(within(form).getByText("Carte d'identité nationale · N° AB12345")).toBeInTheDocument();
+    const cancel = within(form).getByRole("button", { name: "Annuler" });
+    const submit = within(form).getByRole("button", { name: "Changer le type" });
+    expect(cancel.className).not.toBe(submit.className);
+    expect(cancel.className).not.toMatch(/border-orange-300/);
+  });
+});

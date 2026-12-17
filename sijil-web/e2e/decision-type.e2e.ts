@@ -19,8 +19,8 @@ test("un conseiller confirme le type d'une pièce à vérifier depuis le dossier
   await expect(opened.getByText("Type confirmé : l'alerte est levée.")).toBeVisible();
   await expect(opened.getByText("Type à vérifier")).toHaveCount(0);
   await opened.getByRole("tab", { name: "Versions et historique" }).click();
-  const history = opened.getByRole("table", { name: "Changements de type" });
-  await expect(history.getByRole("row").nth(1)).toContainText("Confirmation");
+  const history = opened.getByRole("list", { name: "Changements de type" });
+  await expect(history.getByRole("listitem").first()).toContainText("Confirmation");
 });
 
 test("le changement de type ne signale le motif manquant qu'à la soumission", async ({ page }) => {

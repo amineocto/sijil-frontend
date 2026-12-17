@@ -4,7 +4,8 @@ import { api, call } from "@/shared/api";
 import { formatDate } from "@/shared/labels";
 import { QueryState } from "@/shared/QueryState";
 import { usePublishedTypesByCode } from "@/shared/typeQueries";
-import { Heading, Table, Td, Th } from "@/shared/ui";
+import { Heading } from "@/shared/ui";
+import { HistoryRows } from "@/features/document/HistoryRows";
 import { EmptyState } from "@/shared/ui/states";
 
 const KINDS = { CHANGE: "Changement", CONFIRMATION: "Confirmation" } as const;
@@ -22,7 +23,15 @@ function useTypeChanges(id: string, access: Access) {
   });
 }
 
-export function TypeChangeHistory({ id, access }: { id: string; access: Access }) {
+export function TypeChangeHistory({
+  id,
+  access,
+  compact,
+}: {
+  id: string;
+  access: Access;
+  compact: boolean;
+}) {
   const changes = useTypeChanges(id, access);
   const codes = (changes.data?.items ?? []).flatMap((c) => [c.typeBefore, c.typeAfter]);
   const types = usePublishedTypesByCode(codes);
@@ -40,32 +49,25 @@ export function TypeChangeHistory({ id, access }: { id: string; access: Access }
               headingLevel={4}
             />
           ) : (
-            <Table aria-label="Changements de type">
-              <thead>
-                <tr>
-                  <Th scope="col">Le</Th>
-                  <Th scope="col">Décision</Th>
-                  <Th scope="col">Type</Th>
-                  <Th scope="col">Motif</Th>
-                  <Th scope="col">Par</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((c) => (
-                  <tr key={c.revision}>
-                    <Td>{formatDate(c.changedAt)}</Td>
-                    <Td>{KINDS[c.kind]}</Td>
-                    <Td>
-                      {c.kind === "CONFIRMATION"
-                        ? label(c.typeAfter)
-                        : `${label(c.typeBefore)} → ${label(c.typeAfter)}`}
-                    </Td>
-                    <Td>{c.reason ?? "—"}</Td>
-                    <Td>{c.author}</Td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
+            <HistoryRows
+              label="Changements de type"
+              compact={compact}
+              items={items}
+              rowKey={(c) => c.revision}
+              columns={[
+                { header: "Le", cell: (c) => formatDate(c.changedAt) },
+                { header: "Décision", cell: (c) => KINDS[c.kind] },
+                {
+                  header: "Type",
+                  cell: (c) =>
+                    c.kind === "CONFIRMATION"
+                      ? label(c.typeAfter)
+                      : `${label(c.typeBefore)} → ${label(c.typeAfter)}`,
+                },
+                { header: "Motif", cell: (c) => c.reason ?? "—" },
+                { header: "Par", cell: (c) => c.author },
+              ]}
+            />
           )
         }
       </QueryState>

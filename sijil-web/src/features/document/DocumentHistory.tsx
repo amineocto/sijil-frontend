@@ -4,7 +4,8 @@ import { accessHeaders, type Access } from "@/shared/access";
 import { api, call } from "@/shared/api";
 import { formatDate, formatSize, statusLabel } from "@/shared/labels";
 import { QueryState } from "@/shared/QueryState";
-import { Heading, Table, Tag, Td, Th } from "@/shared/ui";
+import { Heading, Tag } from "@/shared/ui";
+import { HistoryRows } from "@/features/document/HistoryRows";
 import { formatLabel } from "@/shared/validation";
 import { TypeChangeHistory } from "@/features/document/TypeChangeHistory";
 
@@ -51,67 +52,65 @@ function useUsages(id: string, access: Access) {
   });
 }
 
-export function DocumentHistory({ id, access }: { id: string; access: Access }) {
+export function DocumentHistory({
+  id,
+  access,
+  compact = false,
+}: {
+  id: string;
+  access: Access;
+  compact?: boolean;
+}) {
   const versions = useVersions(id, access);
   const revisions = useRevisions(id, access);
   const usages = useUsages(id, access);
   return (
     <div className="flex flex-col gap-4">
+      <TypeChangeHistory id={id} access={access} compact={compact} />
       <Heading level={3}>Versions</Heading>
       <QueryState query={versions}>
         {({ items }) => (
-          <Table aria-label="Versions">
-            <thead>
-              <tr>
-                <Th scope="col">Version</Th>
-                <Th scope="col">Reçue le</Th>
-                <Th scope="col">État</Th>
-                <Th scope="col">Contenu</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((v) => (
-                <tr key={v.number}>
-                  <Td>
+          <HistoryRows
+            label="Versions"
+            compact={compact}
+            items={items}
+            rowKey={(v) => v.number}
+            columns={[
+              {
+                header: "Version",
+                cell: (v) => (
+                  <>
                     {v.number} {v.current && <Tag variant="primary">courante</Tag>}
-                  </Td>
-                  <Td>{formatDate(v.receivedAt)}</Td>
-                  <Td>{statusLabel(v.status)}</Td>
-                  <Td>
-                    {formatLabel(v.mediaType)}, {formatSize(v.size)}
-                  </Td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
+                  </>
+                ),
+              },
+              { header: "Reçue le", cell: (v) => formatDate(v.receivedAt) },
+              { header: "État", cell: (v) => statusLabel(v.status) },
+              {
+                header: "Contenu",
+                cell: (v) => `${formatLabel(v.mediaType)}, ${formatSize(v.size)}`,
+              },
+            ]}
+          />
         )}
       </QueryState>
       <Heading level={3}>Historique des métadonnées</Heading>
       <QueryState query={revisions}>
         {({ items }) => (
-          <Table aria-label="Historique des métadonnées">
-            <thead>
-              <tr>
-                <Th scope="col">Révision</Th>
-                <Th scope="col">Le</Th>
-                <Th scope="col">Par</Th>
-                <Th scope="col">Motif</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((r) => (
-                <tr key={r.number}>
-                  <Td>{r.number}</Td>
-                  <Td>{formatDate(r.revisedAt)}</Td>
-                  <Td>{r.author}</Td>
-                  <Td>{r.reason ?? "Dépôt"}</Td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
+          <HistoryRows
+            label="Historique des métadonnées"
+            compact={compact}
+            items={items}
+            rowKey={(r) => r.number}
+            columns={[
+              { header: "Révision", cell: (r) => r.number },
+              { header: "Le", cell: (r) => formatDate(r.revisedAt) },
+              { header: "Par", cell: (r) => r.author },
+              { header: "Motif", cell: (r) => r.reason ?? "Dépôt" },
+            ]}
+          />
         )}
       </QueryState>
-      <TypeChangeHistory id={id} access={access} />
       <Heading level={3}>Usages par d&apos;autres parcours</Heading>
       <QueryState query={usages}>
         {({ items }) =>
@@ -122,24 +121,17 @@ export function DocumentHistory({ id, access }: { id: string; access: Access }) 
               headingLevel={4}
             />
           ) : (
-            <Table aria-label="Usages">
-              <thead>
-                <tr>
-                  <Th scope="col">Parcours</Th>
-                  <Th scope="col">Jour</Th>
-                  <Th scope="col">Finalité</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((u) => (
-                  <tr key={`${u.domain}-${u.day}-${u.clientId}`}>
-                    <Td>{u.domain}</Td>
-                    <Td>{formatDate(u.day)}</Td>
-                    <Td>{u.purpose}</Td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
+            <HistoryRows
+              label="Usages"
+              compact={compact}
+              items={items}
+              rowKey={(u) => `${u.domain}-${u.day}-${u.clientId}`}
+              columns={[
+                { header: "Parcours", cell: (u) => u.domain },
+                { header: "Jour", cell: (u) => formatDate(u.day) },
+                { header: "Finalité", cell: (u) => u.purpose },
+              ]}
+            />
           )
         }
       </QueryState>
