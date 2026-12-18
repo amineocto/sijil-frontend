@@ -111,7 +111,10 @@ export function BatchDeposit() {
           parcours={(session.data?.domains ?? []).map(domainLabel).join(" / ")}
           count={batch.pieces.length}
           {...(holderError && { error: holderError })}
-          locked={batch.pieces.some((p) => p.status === "deposited")}
+          locked={
+            deposit.pending ||
+            batch.pieces.some((p) => p.status === "sending" || p.status === "deposited")
+          }
           onChange={(patch) => {
             setHolderRefusal(undefined);
             batch.setHolder(patch);

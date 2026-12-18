@@ -203,6 +203,34 @@ describe("Dépôt en lot : corrections de la relecture", () => {
     expect(await findPieceRow("rib.pdf", "Déposée")).toBeVisible();
   });
 
+  it("fige le titulaire dès que le passage commence (AUD-20261217-F1)", async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.put(UPLOAD_URL, async () => {
+        await gate;
+        return new HttpResponse(null, { status: 200, headers: UPLOAD_CORS });
+      }),
+    );
+    renderAt("/depot");
+    const user = userEvent.setup();
+    await addPieces(user, pdf("cin.pdf"));
+    await fillCin(user, "EE123456");
+    await user.type(screen.getByRole("textbox", { name: /Identifiant du titulaire/ }), "CLI-1");
+    await user.click(screen.getByRole("button", { name: "Déposer la pièce prête" }));
+    expect(await findPieceRow("cin.pdf", "Envoi")).toBeVisible();
+
+    expect(screen.queryByRole("textbox", { name: /Identifiant du titulaire/ })).toBeNull();
+    expect(screen.getByRole("heading", { name: /CLI-1/ })).toBeVisible();
+    release();
+    expect(await findPieceRow("cin.pdf", "Déposée")).toBeVisible();
+    expect(stub.documents.at(-1)?.parties).toEqual([
+      expect.objectContaining({ id: "CLI-1", role: "HOLDER" }),
+    ]);
+  });
+
   it("garde le titulaire du lot une fois une pièce déposée", async () => {
     renderAt("/depot");
     const user = userEvent.setup();
