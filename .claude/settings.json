@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push *--force*)",
+      "Bash(git push --delete*)",
+      "Bash(git push *--delete*)",
+      "Bash(git * --no-verify*)",
+      "Bash(git config core.hooksPath*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore *)",
+      "Bash(git stash drop*)",
+      "Bash(gh pr merge *)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/git-hooks/**)",
+      "Edit(/scripts/ci-proof.sh)"
+    ]
+  }
+}

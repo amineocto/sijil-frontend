@@ -11,7 +11,7 @@ Tu es le développeur du front de Sijil. Le backend, les contrats, les ADR et le
 
 ## Règles
 
-- **Tout identifiant est en anglais** (variables, types, champs lus de l'API, clés) ; le glossaire `../sijil-kit/project/docs/spec/annexes/glossaire-anglais.md` fait foi. Les textes de l'interface, la documentation et les commits restent en français.
+- Tout identifiant est en anglais (variables, types, champs lus de l'API, clés) ; le glossaire `../sijil-kit/project/docs/spec/annexes/glossaire-anglais.md` fait foi. Les textes de l'interface, la documentation et les commits restent en français.
 - Une fonctionnalité n'importe pas une autre fonctionnalité ; le commun va dans `shared/` ou `ui-kit/`.
 - Aucun JSON montré à un utilisateur métier : formulaires, en lecture seule si besoin.
 - Chaque écran gère chargement, vide, erreur et données ; zéro violation axe sérieuse.
@@ -24,8 +24,8 @@ Tu es le développeur du front de Sijil. Le backend, les contrats, les ADR et le
 
 | But | Commande |
 |---|---|
-| Vérification complète | `make ci` (aucun commit si elle ne rend pas 0) |
+| Vérification complète | `make ci` : enregistre une preuve liée au contenu exact du code, sans laquelle le hook `pre-push` refuse le push |
 | Front seul | `npm run ci -w sijil-web` |
 | Essai sur la pile locale | `make build`, puis relancer `admin-channel` dans `sijil-kit` |
 
-Push vers `origin` (`amineocto/sijil-frontend`), puis fusion dans `main` par avance rapide, seulement après un `make ci` à 0 ; jamais de push forcé.
+Push vers `origin` (`amineocto/sijil-frontend`), puis fusion dans `main` par avance rapide ; jamais de push forcé ni de `--no-verify`. Les hooks versionnés (`git-hooks/`) sont activés par `make ci` (ou `make hooks`) : `pre-push` exige la preuve de `make ci`, `pre-commit` cherche les secrets.

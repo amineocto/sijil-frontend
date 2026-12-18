@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Aucun secret dans un commit : gitleaks sur les changements indexés.
+set -euo pipefail
+gitleaks git --pre-commit --staged --no-banner --redact --config .gitleaks.toml .

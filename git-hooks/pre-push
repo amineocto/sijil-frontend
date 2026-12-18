@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Refuse de pousser un contenu qui n'a pas passé make ci (scripts/ci-proof.sh).
+set -euo pipefail
+proof="$(git rev-parse --show-toplevel)/scripts/ci-proof.sh"
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+  if ! "$proof" check "$local_sha"; then
+    echo "Push refusé : le contenu de $(git rev-parse --short "$local_sha") ($local_ref) n'a pas passé make ci." >&2
+    echo "Lancez make ci sur ce contenu, puis poussez." >&2
+    exit 1
+  fi
+done
