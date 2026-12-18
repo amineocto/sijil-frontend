@@ -1,8 +1,10 @@
 openapi: 3.1.0
 info:
   title: admin-channel
-  version: 4.5.0
+  version: 5.0.0
   description: |
+    5.0.0 : la finalité (`X-Access-Purpose`) devient un code du catalogue, choisi dans
+    `GET /api/access-purposes` (ADR 0066) ; le texte libre est refusé par `sijil-api`.
     4.5.0 : décision sur une pièce « à vérifier » (UX2) : `POST /api/documents/{id}/type-confirmations`
     garde le type et lève l'alerte, `POST /api/documents/{id}/type-changes` change le type avec un
     motif et les métadonnées du type cible ; `GET /api/documents/{id}/type-changes` rend l'historique
@@ -1131,6 +1133,18 @@ paths:
         '401': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '502': { $ref: '#/components/responses/Problem' }
+  /api/access-purposes:
+    get:
+      operationId: listAccessPurposes
+      summary: Finalités d'accès actives du catalogue (ADR 0066), pour choisir la finalité d'une lecture
+      responses:
+        '200':
+          description: Finalités actives
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessPurposeList' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
   /api/retention-policies:
     get:
       operationId: listRetentionPolicies
@@ -1274,10 +1288,9 @@ components:
       name: X-Access-Purpose
       in: header
       description: |
-        Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
-        telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
-        une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
-      schema: { type: string, maxLength: 2295 }
+        Finalité choisie par l'utilisateur pour un document d'un autre parcours (ADR 0018, ADR 0066) :
+        un code de la liste `GET /api/access-purposes`, relayé tel quel à `sijil-api`.
+      schema: { type: string, pattern: '^[A-Z][A-Z_]{2,39}$' }
     BreakGlassReason:
       name: X-Break-Glass-Reason
       in: header
@@ -1514,6 +1527,22 @@ components:
       additionalProperties: false
       properties:
         items: { type: array, items: { $ref: '#/components/schemas/Domain' } }
+    AccessPurposeList:
+      description: Liste dans une enveloppe `{items}`, jamais nue.
+      type: object
+      required: [items]
+      additionalProperties: false
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AccessPurpose' } }
+    AccessPurpose:
+      description: Repris de `sijil-catalogue.yaml`.
+      type: object
+      required: [code, label, active]
+      additionalProperties: false
+      properties:
+        code: { type: string, pattern: '^[A-Z][A-Z_]{2,39}$' }
+        label: { type: string }
+        active: { type: boolean }
     RetentionPolicyList:
       description: Liste dans une enveloppe `{items}`, jamais nue.
       type: object

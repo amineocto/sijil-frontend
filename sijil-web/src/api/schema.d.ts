@@ -637,6 +637,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/access-purposes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Finalités d'accès actives du catalogue (ADR 0066), pour choisir la finalité d'une lecture */
+        get: operations["listAccessPurposes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/retention-policies": {
         parameters: {
             query?: never;
@@ -866,6 +883,16 @@ export interface components {
         /** @description Liste dans une enveloppe `{items}`, jamais nue. */
         DomainList: {
             items: components["schemas"]["Domain"][];
+        };
+        /** @description Liste dans une enveloppe `{items}`, jamais nue. */
+        AccessPurposeList: {
+            items: components["schemas"]["AccessPurpose"][];
+        };
+        /** @description Repris de `sijil-catalogue.yaml`. */
+        AccessPurpose: {
+            code: string;
+            label: string;
+            active: boolean;
         };
         /** @description Liste dans une enveloppe `{items}`, jamais nue. */
         RetentionPolicyList: {
@@ -1388,9 +1415,8 @@ export interface components {
         /** @description Clé de rejeu d'une même intention, tirée par l'écran ; obligatoire, le BFF n'en invente jamais (04-conventions-api, AUD-20261120-240, AUD-20261120-345). */
         RequiredIdempotencyKey: string;
         /**
-         * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
-         *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
-         *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+         * @description Finalité choisie par l'utilisateur pour un document d'un autre parcours (ADR 0018, ADR 0066) :
+         *     un code de la liste `GET /api/access-purposes`, relayé tel quel à `sijil-api`.
          */
         AccessPurpose: string;
         /**
@@ -1851,9 +1877,8 @@ export interface operations {
             };
             header?: {
                 /**
-                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
-                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
-                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 * @description Finalité choisie par l'utilisateur pour un document d'un autre parcours (ADR 0018, ADR 0066) :
+                 *     un code de la liste `GET /api/access-purposes`, relayé tel quel à `sijil-api`.
                  */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
@@ -2011,9 +2036,8 @@ export interface operations {
             query?: never;
             header?: {
                 /**
-                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
-                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
-                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 * @description Finalité choisie par l'utilisateur pour un document d'un autre parcours (ADR 0018, ADR 0066) :
+                 *     un code de la liste `GET /api/access-purposes`, relayé tel quel à `sijil-api`.
                  */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
@@ -2213,9 +2237,8 @@ export interface operations {
             };
             header?: {
                 /**
-                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
-                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
-                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 * @description Finalité choisie par l'utilisateur pour un document d'un autre parcours (ADR 0018, ADR 0066) :
+                 *     un code de la liste `GET /api/access-purposes`, relayé tel quel à `sijil-api`.
                  */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
@@ -2312,9 +2335,8 @@ export interface operations {
             query?: never;
             header?: {
                 /**
-                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
-                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
-                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 * @description Finalité choisie par l'utilisateur pour un document d'un autre parcours (ADR 0018, ADR 0066) :
+                 *     un code de la liste `GET /api/access-purposes`, relayé tel quel à `sijil-api`.
                  */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
             };
@@ -2345,9 +2367,8 @@ export interface operations {
             query?: never;
             header?: {
                 /**
-                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
-                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
-                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 * @description Finalité choisie par l'utilisateur pour un document d'un autre parcours (ADR 0018, ADR 0066) :
+                 *     un code de la liste `GET /api/access-purposes`, relayé tel quel à `sijil-api`.
                  */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
@@ -2423,9 +2444,8 @@ export interface operations {
             query?: never;
             header?: {
                 /**
-                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
-                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
-                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 * @description Finalité choisie par l'utilisateur pour un document d'un autre parcours (ADR 0018, ADR 0066) :
+                 *     un code de la liste `GET /api/access-purposes`, relayé tel quel à `sijil-api`.
                  */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
@@ -2538,9 +2558,8 @@ export interface operations {
             query?: never;
             header?: {
                 /**
-                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
-                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
-                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 * @description Finalité choisie par l'utilisateur pour un document d'un autre parcours (ADR 0018, ADR 0066) :
+                 *     un code de la liste `GET /api/access-purposes`, relayé tel quel à `sijil-api`.
                  */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
@@ -2615,9 +2634,8 @@ export interface operations {
             query?: never;
             header?: {
                 /**
-                 * @description Finalité saisie par l'utilisateur pour un document d'un autre parcours (ADR 0018), relayée
-                 *     telle quelle. Texte UTF-8 encodé en pourcentage (RFC 3986, comme `encodeURIComponent`), 255 caractères au plus
-                 *     une fois décodé ; une valeur qui n'est pas un encodage valide est lue telle quelle (AUD-20261214-F1).
+                 * @description Finalité choisie par l'utilisateur pour un document d'un autre parcours (ADR 0018, ADR 0066) :
+                 *     un code de la liste `GET /api/access-purposes`, relayé tel quel à `sijil-api`.
                  */
                 "X-Access-Purpose"?: components["parameters"]["AccessPurpose"];
                 /**
@@ -2921,6 +2939,28 @@ export interface operations {
             };
             401: components["responses"]["Problem"];
             403: components["responses"]["Problem"];
+            502: components["responses"]["Problem"];
+        };
+    };
+    listAccessPurposes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Finalités actives */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessPurposeList"];
+                };
+            };
+            401: components["responses"]["Problem"];
             502: components["responses"]["Problem"];
         };
     };

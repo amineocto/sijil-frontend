@@ -5,6 +5,7 @@ import { initialDocuments, READER } from "@/mocks/data";
 import type { DocumentView } from "@/shared/types";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
+import { choosePurpose, purposeField } from "@/test/purpose";
 
 const OWN = "/documents/2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11";
 const OTHER = "/documents/7b0e9f3a-1c2d-4e5f-8a9b-0c1d2e3f4a5b";
@@ -181,8 +182,8 @@ describe("Fiche document", () => {
     expect(await screen.findByText("Accès à justifier")).toBeInTheDocument();
     expect(screen.queryByText(/X-Access/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Consulter avec ce motif" }));
-    expect(screen.getByText("Indiquez pourquoi vous consultez ce document")).toBeVisible();
-    await user.type(screen.getByRole("textbox", { name: /Finalité/ }), "Contrôle interne");
+    expect(screen.getByText("Choisissez pourquoi vous consultez ce document")).toBeVisible();
+    await choosePurpose(user, "KYC");
     await user.click(screen.getByRole("button", { name: "Consulter avec ce motif" }));
 
     expect(await screen.findByRole("table", { name: "Métadonnées" })).toHaveTextContent("CD67890");
@@ -191,14 +192,23 @@ describe("Fiche document", () => {
 
   it("dit quel motif d'accès est exigé : la finalité seule, ou l'un des deux au bris de glace", async () => {
     renderAt(OTHER);
-    const purpose = await screen.findByRole("textbox", { name: /Finalité/ });
+    const purpose = await purposeField();
     expect(purpose).toBeRequired();
+    expect(
+      within(purpose)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual([
+      "Choisir une finalité",
+      "Relation client",
+      "Octroi de crédit",
+      "Connaissance du client (KYC)",
+    ]);
     cleanupAndSwitchToBreakGlass();
     renderAt(OTHER);
     const group = await screen.findByRole("group", { name: /Au moins un des deux motifs/ });
-    const both = within(group).getAllByRole("textbox");
-    expect(both).toHaveLength(2);
-    expect(both.every((field) => !(field as HTMLTextAreaElement).required)).toBe(true);
+    expect(within(group).getByRole("combobox", { name: /Finalité/ })).not.toBeRequired();
+    expect(within(group).getByRole("textbox", { name: /bris de glace/ })).not.toBeRequired();
     expect(within(group).getByText(/Exigée pour un document d'un autre parcours/)).toBeVisible();
     expect(within(group).getByText(/Exigé pour un document restreint/)).toBeVisible();
     const user = userEvent.setup();
@@ -220,7 +230,7 @@ describe("Fiche document", () => {
     renderAt(OTHER);
     const user = userEvent.setup();
 
-    await user.type(await screen.findByRole("textbox", { name: /Finalité/ }), "Contrôle interne");
+    await choosePurpose(user, "KYC");
     await user.click(screen.getByRole("button", { name: "Consulter avec ce motif" }));
 
     expect(await screen.findByText("Document introuvable, ou motif refusé")).toBeVisible();

@@ -13,6 +13,12 @@ import { problem, TypeStub } from "@/mocks/type-handlers";
 
 const CORRELATION = { "X-Correlation-Id": "demo-correlation-id" };
 
+const ACCESS_PURPOSES = [
+  { code: "CLIENT_RELATIONSHIP", label: "Relation client", active: true },
+  { code: "CREDIT_GRANTING", label: "Octroi de crédit", active: true },
+  { code: "KYC", label: "Connaissance du client (KYC)", active: true },
+];
+
 export class CatalogueStub extends TypeStub {
   requirementSets: Schemas["RequirementSet"][] = initialRequirementSets();
   sharing: Schemas["TypeSharing"][] = initialSharing();
@@ -30,6 +36,7 @@ export class CatalogueStub extends TypeStub {
   handlers() {
     return [
       http.get("/api/domains", () => HttpResponse.json({ items: DOMAIN })),
+      http.get("/api/access-purposes", () => HttpResponse.json({ items: ACCESS_PURPOSES })),
       http.get("/api/retention-policies", () =>
         HttpResponse.json({ items: initialRetentionPolicies() }),
       ),

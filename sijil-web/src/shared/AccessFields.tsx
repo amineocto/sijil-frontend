@@ -1,6 +1,7 @@
 import type { Access } from "@/shared/access";
 import { canBreakGlass, useSession } from "@/shared/session";
-import { TextAreaField } from "@/shared/ui";
+import { useAccessPurposes } from "@/shared/accessPurposes";
+import { SelectField, TextAreaField } from "@/shared/ui";
 import { ACCESS_REASON_MAX } from "@/shared/validation";
 
 export function AccessFields({
@@ -14,17 +15,18 @@ export function AccessFields({
 }) {
   const session = useSession();
   const breakGlass = canBreakGlass(session.data);
+  const purposes = useAccessPurposes();
   const purpose = (
-    <TextAreaField
+    <SelectField
       label="Finalité (document d'un autre parcours)"
       description={
         breakGlass
           ? "Exigée pour un document d'un autre parcours. Elle est enregistrée."
-          : "Pourquoi consultez-vous ce document ? Elle est enregistrée."
+          : "Pourquoi consultez-vous ce document ? Votre choix est enregistré."
       }
       required={!breakGlass}
-      rows={1}
-      maxLength={ACCESS_REASON_MAX}
+      placeholder="Choisir une finalité"
+      options={(purposes.data ?? []).map((p) => ({ value: p.code, label: p.label }))}
       error={breakGlass ? undefined : error}
       value={value.purpose ?? ""}
       onChange={(e) => {
@@ -62,5 +64,5 @@ export function accessProblem(access: Access, breakGlass = false): string | unde
   if (access.purpose?.trim() || access.breakGlassReason?.trim()) return undefined;
   return breakGlass
     ? "Indiquez la finalité, le motif de bris de glace, ou les deux"
-    : "Indiquez pourquoi vous consultez ce document";
+    : "Choisissez pourquoi vous consultez ce document";
 }

@@ -169,15 +169,14 @@ describe("Dossier client", () => {
 
     await user.click(row);
     const drawer = await screen.findByRole("dialog", { name: SHEET });
-    await user.type(
-      await within(drawer).findByRole("textbox", { name: /Finalité/ }),
-      "Instruction du dossier",
-    );
+    const field = await within(drawer).findByRole("combobox", { name: /Finalité/ });
+    await within(field).findByRole("option", { name: "Octroi de crédit" });
+    await user.selectOptions(field, "CREDIT_GRANTING");
     await user.click(within(drawer).getByRole("button", { name: "Consulter avec ce motif" }));
     expect(
       await within(drawer).findByText("Partagé dans le portefeuille client"),
     ).toBeInTheDocument();
-    expect(purpose).toBe("Instruction du dossier");
+    expect(purpose).toBe("CREDIT_GRANTING");
   });
 
   it("ne propose le bris de glace qu'au rôle dédié", async () => {

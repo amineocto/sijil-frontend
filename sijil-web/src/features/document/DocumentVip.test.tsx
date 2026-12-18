@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { CONTRIBUTOR } from "@/mocks/data";
 import { renderAt, seriousViolations } from "@/test/render";
 import { server, stub } from "@/test/setup";
+import { choosePurpose } from "@/test/purpose";
 
 const OWN = "/documents/2f1c2a54-7c1e-4a3b-9d55-0b2f5e9b1a11";
 const OTHER = "/documents/7b0e9f3a-1c2d-4e5f-8a9b-0c1d2e3f4a5b";
@@ -186,7 +187,7 @@ describe("Documents VIP (ADR 0060)", () => {
     const bodies = captureRevisions();
     const { container } = renderAt(OTHER);
     const user = userEvent.setup();
-    await user.type(await screen.findByRole("textbox", { name: /Finalité/ }), "Banque privée");
+    await choosePurpose(user, "CLIENT_RELATIONSHIP");
     await user.click(screen.getByRole("button", { name: "Consulter avec ce motif" }));
     await screen.findByRole("table", { name: "Métadonnées" });
 
@@ -212,7 +213,7 @@ describe("Documents VIP (ADR 0060)", () => {
     const bodies = captureRevisions();
     renderAt(OTHER);
     const user = userEvent.setup();
-    await user.type(await screen.findByRole("textbox", { name: /Finalité/ }), "Banque privée");
+    await choosePurpose(user, "CLIENT_RELATIONSHIP");
     await user.click(screen.getByRole("button", { name: "Consulter avec ce motif" }));
     await user.click(await screen.findByRole("button", { name: "Changer le marqueur VIP" }));
     const form = screen.getByRole("form", { name: "Changer le marqueur VIP" });
@@ -228,7 +229,7 @@ describe("Documents VIP (ADR 0060)", () => {
   it("ne propose rien sur le document d'un autre parcours hors du parcours VIP", async () => {
     renderAt(OTHER);
     const user = userEvent.setup();
-    await user.type(await screen.findByRole("textbox", { name: /Finalité/ }), "Contrôle");
+    await choosePurpose(user, "CLIENT_RELATIONSHIP");
     await user.click(screen.getByRole("button", { name: "Consulter avec ce motif" }));
     await screen.findByRole("table", { name: "Métadonnées" });
     expect(screen.queryByRole("button", { name: "Changer le marqueur VIP" })).toBeNull();

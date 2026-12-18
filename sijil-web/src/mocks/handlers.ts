@@ -241,11 +241,11 @@ export class SijilStub extends CatalogueStub {
   private read(id: string, request: Request, ok: (d: DocumentView) => Response) {
     const d = this.find(id);
     if (!d) return problem(404, "Document inconnu.");
-    if (!this.session.domains.includes(d.domain) && !request.headers.get("X-Access-Purpose")) {
-      return problem(
-        403,
-        "Finalité (X-Access-Purpose) obligatoire pour un document d'un autre parcours.",
-      );
+    const purpose = request.headers.get("X-Access-Purpose");
+    if (purpose && !/^[A-Z][A-Z_]{2,39}$/.test(purpose))
+      return problem(400, "Finalité : code attendu.");
+    if (!this.session.domains.includes(d.domain) && !purpose) {
+      return problem(403, "Finalité (X-Access-Purpose) obligatoire pour un autre parcours.");
     }
     return ok(d);
   }
