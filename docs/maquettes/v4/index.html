@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sijil — maquette v4</title>
+<link rel="stylesheet" href="sijil.css?v=14">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side" id="side">
+    <button class="collapse" id="collapse" aria-label="Réduire le menu" title="Réduire le menu"></button>
+    <div class="brand"><span class="mark">سجل</span><a class="name" href="#home">Sijil</a></div>
+    <nav id="nav" aria-label="Navigation principale"></nav>
+    <div class="sidefoot">
+      <div class="who" title="Samira Benali · Conseillère, parcours Agence"><span class="avatar">SB</span><div class="whotext"><b>Samira Benali</b><small>Conseillère · agence Maarif</small></div></div>
+      <a class="navitem tourlink" data-toast="Visite guidée (maquette)"><span class="ico" id="tourIcon"></span><span class="lbl">Visite guidée</span></a>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="gsearch" id="gsearch"><span id="searchIcon"></span><span class="ph">Client, personne, compte, dossier, n° de pièce…</span><kbd>Ctrl K</kbd></div>
+      <div class="topright">
+        <div class="domain" id="domain" title="Parcours de travail">Parcours <b>Agence</b> ▾</div>
+        <button class="iconbtn bell" id="bell" title="Alertes" aria-label="Alertes, 4 nouvelles"><span id="bellIcon"></span><b class="badge">4</b></button>
+        <button class="logout" id="logout" title="Se déconnecter"><span id="logoutIcon"></span><span>Déconnexion</span></button>
+      </div>
+    </header>
+    <main id="view"></main>
+  </div>
+</div>
+<div class="drawer" id="drawer"><div class="dh"><b id="dtitle"></b><span class="x" id="dclose">✕</span></div><div id="dbody"></div></div>
+<div class="alerts" id="alerts"></div>
+<div class="palette" id="palette"></div>
+<div class="toast" id="toast"></div>
+<div class="mocknote">Maquette · données fictives</div>
+<script src="icons.js?v=14"></script>
+<script src="data.js?v=14"></script>
+<script src="ui.js?v=14"></script>
+<script src="screens-consult.js?v=14"></script>
+<script src="screens-document.js?v=14"></script>
+<script src="screens-deposit.js?v=14"></script>
+<script src="screens-catalogue.js?v=14"></script>
+<script src="screens-admin.js?v=14"></script>
+<script src="app.js?v=14"></script>
+</body>
+</html>
