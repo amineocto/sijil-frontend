@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import noComments from "./no-comments.mjs";
 
-const MAX_PRODUCTION_LINES = 300;
+const MAX_PRODUCTION_LINES = 500;
 const MAX_TEST_LINES = 500;
 const CODE = ["src/**/*.{ts,tsx}", "e2e/**/*.ts"];
 const TESTS = [

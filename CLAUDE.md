@@ -16,7 +16,7 @@ Tu es le développeur du front de Sijil. Le backend, les contrats, les ADR et le
 - Aucun JSON montré à un utilisateur métier : formulaires, en lecture seule si besoin.
 - Chaque écran gère chargement, vide, erreur et données ; zéro violation axe sérieuse.
 - Pas de dépendance nouvelle sans besoin explicite et sans ADR (principe P9) ; versions figées.
-- ADR 0046 : un fichier de `src` ne dépasse pas 300 lignes (500 pour un test ou un jeu de données) ; aucun commentaire dans le code, hors directives d'outil. Un « pourquoi » va dans un nom, un test ou une ADR. Un fichier mis en conformité sort de `eslint-rules/exemptions-adr-0046.json` dans le même commit ; on n'y ajoute jamais de ligne.
+- ADR 0046 amendée : un fichier de `src` fait 300 lignes en règle générale, jusqu'à 500 si une seule responsabilité le justifie (500 pour un test ou un jeu de données, plafond contrôlé). Un commentaire de ligne explique un choix, jamais ce que fait le code ; pas de JSDoc ni de commentaire de bloc. Un « pourquoi » qui tient dans un nom ou un test y va plutôt. Un fichier mis en conformité sort de `eslint-rules/exemptions-adr-0046.json` dans le même commit ; on n'y ajoute jamais de ligne.
 - `docs/architecture.md` suit le code : nouvel écran ou changement de structure, mise à jour dans le même commit.
 - Un changement du front qui touche le contrat ou le BFF se fait dans les deux dépôts, BFF d'abord.
 

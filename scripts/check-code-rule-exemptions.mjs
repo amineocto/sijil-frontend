@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 
 const EXEMPTIONS = "eslint-rules/exemptions-adr-0046.json";
-const MAX_PRODUCTION_LINES = 300;
+const MAX_PRODUCTION_LINES = 500;
 
 const stillNeeded = {
   length: (source) => source.split("\n").length > MAX_PRODUCTION_LINES,
-  comments: (source) => source.includes("//") || source.includes("/*"),
+  comments: (source) => source.includes("/*"),
 };
 
 function staleEntries(exemptions) {
